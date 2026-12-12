@@ -2235,6 +2235,7 @@ import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 import ExoticS4.Paper.Manifold.GenusTwoRegions
 import ExoticS4.Paper.Manifold.GenusTwoSmooth
 import ExoticS4.Paper.Manifold.GenusTwoSurface
+import ExoticS4.Paper.Manifold.GenusTwoSwapSelfCuffs
 import ExoticS4.Paper.Manifold.GlobalBarTransport
 import ExoticS4.Paper.Manifold.HandleBarEuler
 import ExoticS4.Paper.Manifold.HandleBarsVanKampen
