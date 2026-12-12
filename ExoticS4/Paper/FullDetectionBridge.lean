@@ -1231,7 +1231,26 @@ theorem exists_full_exotic_s4_of_fullPackage (P : FullDetectionPackage.{u, v}) :
 
 /-- Conditional negation of Mathlib's 4-dimensional smooth Poincaré statement
 (`ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere`), given `P : FullDetectionPackage`.
-Does not construct an inhabitant of `FullDetectionPackage`. -/
+
+The proof discards 14 of the 16 conjuncts of `exists_full_exotic_s4_of_fullPackage P` and uses
+only `DetectionSetup.isEmpty_diffeo` (applied to `D := P.toSetup`, which yields
+`IsEmpty (D.sphere.X.Diffeo standardS4)`) together with the homotopy equivalence
+`D.sphere.X ≃ₕ S⁴` (from `P.c6.sphere.homotopyEquiv_sphere`, i.e., `KnotBarEulerCover`).
+
+It does not construct an inhabitant of `FullDetectionPackage` or discharge `ExoticS4/Main.lean`.
+Specifically, `P : FullDetectionPackage` takes the following assumed inputs:
+* `c3 : C3GluingSource ℂ` (assembling `DerivedGluingTheory ℂ`);
+* `c6 : EulerCoveredDetectionManifold` (closed smooth 4-manifold, cut, torus caps, bar groups,
+  free exterior `π₁`, `SimplyConnectedSpace`, `KnotBarEulerCover`, and `SphereGroupMarking`);
+* `c7 : SatellitePinData ℂ` (affine-rigid satellite `MatchedPinData ℂ` and placed narrow Heegaard
+  markings);
+* `c8 : DetectionVacuum` (ordinary comparison, vacuum sewing, and three-page refinement) and
+  `c8WidthReg : WidthRegularizationWitness` (not used by `P.toSetup` or `isEmpty_diffeo`);
+* `c9 : AnnularHeartPackage ℂ` with `c9Disk` and `c9Vanish : c9.VanishingWitness`;
+* `c10 : CleavedPolygonPackage` with `c10Annular`, `c10Comparison`,
+  `c10SectorData : CleavedSectorData`, `c10Markings : SeamVolume.GeometricModules`, and
+  `c10TraceData : MatchedArcTraceData`;
+* `c11CubeEstimates : CubePageEstimateData`. -/
 theorem smooth_poincare_dimension_four_false_of_fullPackage (P : FullDetectionPackage.{u, v}) :
     ¬ ∀ (M : Type) [TopologicalSpace M] [T2Space M],
       ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4 := by
