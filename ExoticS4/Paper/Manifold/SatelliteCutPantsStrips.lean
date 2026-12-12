@@ -153,6 +153,16 @@ def openRimParam : Ioo (-(2:ℝ)) 2 ≃ₜ openRim where
       ((continuous_snd.comp (trace_cont.comp continuous_subtypeVal)).subtype_mk _)
   continuous_invFun := level_cont.subtype_mk _
 
+/-- Given `x ∈ (-3/2, -1/2]`, `openRimParam x` lies on the bottom edge of the
+radius-height square with radial coordinate `x + 3/2` and height `0`
+(X l.652–656, 864–883). -/
+theorem openRimParam_lowerEnd (x : Ioo (-(2 : ℝ)) 2)
+    (hl : -(3 / 2) < x.val) (hu : x.val ≤ -(1 / 2)) :
+    (openRimParam x).val.1.val = x.val + 3 / 2 ∧ (openRimParam x).val.2 = 0 := by
+  have he : trace x.val = (x.val + 3 / 2, 0) := by
+    rw [trace, ite_eq_right hl.not_ge, ite_eq_left hu]
+  exact ⟨congrArg Prod.fst he, Subtype.ext (congrArg Prod.snd he)⟩
+
 /-- The outer edge occupies the closed middle interval of the opened square. -/
 theorem openRimParam_outer (x : Ioo (-(2:ℝ)) 2) : (openRimParam x).val.1 = 1 ↔ |x.val| ≤ 1/2 := by
   change (along x).val.1=1 ↔ _
