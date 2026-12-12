@@ -2654,6 +2654,7 @@ import ExoticS4.Paper.SkeinWidth.PackingCount
 import ExoticS4.Paper.SkeinWidth.PackingTensors
 import ExoticS4.Paper.SkeinWidth.Rematching
 import ExoticS4.Paper.SkeinWidth.RematchingCount
+import ExoticS4.Paper.SkeinWidth.ReorderingBraid
 import ExoticS4.Paper.SkeinWidth.SkeinWidthAssembly
 import ExoticS4.Paper.Survival.PairedComparison
 import ExoticS4.Paper.Survival.ProductCap
