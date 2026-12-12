@@ -313,18 +313,29 @@ private theorem expandNormal_continuous :
   exact (hh.subtype_mk (fun p : C ↦ (expandNormal p.2.val p.2.property p.1).1.property)).prodMk
     (continuous_snd.comp (continuous_subtypeVal.comp continuous_snd))
 
-private theorem radialCircle_torus (r : ℝ) (hr : r ∈ Ioo (11 / 12 : ℝ) 1) (h : EntersHalfTube r) :
-    (radialCircle r hr.1.le hr.2).Homotopic (boundaryIncluded.comp (torusLoopCoordinates r hr h)) := by
-  let q (u : Circle) : {q : SolidTorus // (q.1 : ℂ) ≠ 0} :=
-    ⟨atRadius r hr h u, tubeRead_normal_ne_zero r hr h u⟩
-  have hq : Continuous q :=
-    (atRadius r hr h).continuous.subtype_mk (tubeRead_normal_ne_zero r hr h)
-  let input (p : I × Circle) : I × {q : SolidTorus // (q.1 : ℂ) ≠ 0} := (p.1, q p.2)
-  have ht : Continuous input := continuous_fst.prodMk (hq.comp continuous_snd)
+/-- The boundary coordinates obtained by normalizing the nonzero normal coordinate
+in the actual crossing tube (X, lines 953–958). -/
+def crossingTubeBoundaryCoordinates {X : Type*} [TopologicalSpace X]
+    (q : C(X, SolidTorus)) (hn : ∀ x, (q x).1.val ≠ 0) : C(X, Circle × Circle) :=
+  (normPhaseMap.comp ⟨fun x ↦ ⟨(q x).1.val, hn x⟩,
+    ((continuous_subtypeVal.comp continuous_fst).comp q.continuous).subtype_mk hn⟩).prodMk
+    (ContinuousMap.snd.comp q)
+
+/-- Radially move a map in the punctured crossing tube to its compact boundary
+as a single homotopy, so every marked loop uses the same base track
+(X, lines 953–958). -/
+theorem crossingTube_expand_to_boundary {X : Type*} [TopologicalSpace X]
+    (p : C(X, LinkComplement)) (q : C(X, SolidTorus))
+    (hq : ∀ x, crossingTube (q x) = (p x).val) (hn : ∀ x, (q x).1.val ≠ 0) :
+    p.Homotopic (boundaryIncluded.comp (crossingTubeBoundaryCoordinates q hn)) := by
+  let q' (x : X) : {q : SolidTorus // (q.1 : ℂ) ≠ 0} := ⟨q x, hn x⟩
+  have hcq : Continuous q' := q.continuous.subtype_mk hn
+  let input (p : I × X) : I × {q : SolidTorus // (q.1 : ℂ) ≠ 0} := (p.1, q' p.2)
+  have ht : Continuous input := continuous_fst.prodMk (hcq.comp continuous_snd)
   let F := (fun p : I × {q : SolidTorus // (q.1 : ℂ) ≠ 0} ↦
     expandNormal p.2.val p.2.property p.1) ∘ input
   have hc : Continuous F := expandNormal_continuous.comp ht
-  let e : C(I × Circle, LinkComplement) :=
+  let e : C(I × X, LinkComplement) :=
     ⟨fun p ↦ ⟨crossingTube (F p), crossingTube_mem_linkComplement (F p)
       (expandNormal_ne_zero _ _ _)⟩,
       (crossingTube_isNeighborhood.isEmbedding.continuous.comp hc).subtype_mk _⟩
@@ -333,17 +344,20 @@ private theorem radialCircle_torus (r : ℝ) (hr : r ∈ Ioo (11 / 12 : ℝ) 1) 
     continuous_toFun := e.continuous
     map_zero_left := ?_
     map_one_left := ?_ }⟩
-  · intro u
+  · intro x
     apply Subtype.ext
-    change crossingTube (expandNormal (atRadius r hr h u)
-      (tubeRead_normal_ne_zero r hr h u) 0) = radialCrossing (r, u)
-    exact (congrArg crossingTube (expandNormal_zero _ _)).trans
-      (crossingTube_read r h _)
-  · intro u
+    change crossingTube (expandNormal (q x) (hn x) 0) = (p x).val
+    exact (congrArg crossingTube (expandNormal_zero _ _)).trans (hq x)
+  · intro x
     apply Subtype.ext
-    change crossingTube (expandNormal (atRadius r hr h u)
-      (tubeRead_normal_ne_zero r hr h u) 1) = _
+    change crossingTube (expandNormal (q x) (hn x) 1) = _
     exact congrArg crossingTube (expandNormal_one _ _)
+
+private theorem radialCircle_torus (r : ℝ) (hr : r ∈ Ioo (11 / 12 : ℝ) 1) (h : EntersHalfTube r) :
+    (radialCircle r hr.1.le hr.2).Homotopic (boundaryIncluded.comp (torusLoopCoordinates r hr h)) :=
+  crossingTube_expand_to_boundary (radialCircle r hr.1.le hr.2) (atRadius r hr h)
+    (fun u ↦ crossingTube_read r h (⟨r, le_rfl, hr.2.le⟩, u))
+    (tubeRead_normal_ne_zero r hr h)
 
 private def inflateRadius (r : ℝ) (t : I) : ℝ :=
   11 / 12 + (t : ℝ) * (r - 11 / 12)
@@ -379,10 +393,13 @@ private theorem radialCircle_homotopic (r : ℝ) (hr : r ∈ Ioo (11 / 12 : ℝ)
     change radialCrossing (inflateRadius r 1, u) = radialCrossing (r, u)
     simp [inflateRadius]
 
-private def rotateCrossingParameter : C(Circle, Circle) :=
+/-- Rotate the crossing parameter to the upper disk mark (X, lines 947–958). -/
+def rotateCrossingParameter : C(Circle, Circle) :=
   ⟨fun u ↦ Circle.exp (Real.pi / 2) * u, continuous_const.mul continuous_id⟩
 
-private theorem rotateCrossingParameter_homotopic :
+/-- Rotating to the marked point preserves the axial orientation
+(X, lines 947–958). -/
+theorem rotateCrossingParameter_homotopic :
     rotateCrossingParameter.Homotopic (ContinuousMap.id Circle) := by
   refine ⟨{
     toFun := fun p ↦ Circle.exp ((1 - (p.1 : ℝ)) * (Real.pi / 2)) * p.2
@@ -453,7 +470,8 @@ theorem crossingDiskParallel_to_tube :
   rw [radialCircleRotate_eq]
   rfl
 
-private theorem torusCurve_degree (a b : ℤ) :
+/-- The two winding numbers of a parametrized torus slope (X, lines 953–958). -/
+theorem torusCurve_degree (a b : ℤ) :
     Circle.degree ((torusCurve a b).map continuous_fst) = a ∧
       Circle.degree ((torusCurve a b).map continuous_snd) = b := by
   constructor
@@ -474,12 +492,13 @@ private theorem torusCurve_degree (a b : ℤ) :
           ring_nf
       _ = b := by simp [Circle.degree_map_zpow, Circle.degree_expLoop]
 
-private theorem move_to_torusCurve {x : Circle × Circle} (γ : Path x x)
-    (hb : Circle.degree (γ.map continuous_snd) = 1) :
-    ∃ p : Path x (1, 1),
-      (γ.trans p).Homotopic (p.trans (torusCurve (Circle.degree (γ.map continuous_fst)) 1)) := by
-  let p := PathConnectedSpace.somePath x ((1 : Circle), (1 : Circle))
-  let δ := torusCurve (Circle.degree (γ.map continuous_fst)) 1
+/-- Move a loop of the boundary torus to the reference point along any given
+path, retaining its two winding numbers (X, lines 953–958). -/
+theorem crossing_torusCurve_transport {x : Circle × Circle} (γ : Path x x)
+    (p : Path x (1, 1)) :
+    (γ.trans p).Homotopic (p.trans (torusCurve
+      (Circle.degree (γ.map continuous_fst)) (Circle.degree (γ.map continuous_snd)))) := by
+  let δ := torusCurve (Circle.degree (γ.map continuous_fst)) (Circle.degree (γ.map continuous_snd))
   have hh : (p.symm.trans (γ.trans p)).Homotopic δ := by
     rw [← Path.Homotopic.Quotient.eq]
     have hEq : torusFundamentalGroupMulEquiv (1, 1)
@@ -488,13 +507,19 @@ private theorem move_to_torusCurve {x : Circle × Circle} (γ : Path x x)
       rw [torusFundamentalGroupMulEquiv_fromPath, torusFundamentalGroupMulEquiv_fromPath]
       simp only [Path.map_trans, ← Path.map_symm, Circle.degree_symm_trans_trans]
       exact Prod.ext (congrArg Multiplicative.ofAdd (torusCurve_degree _ _).1.symm)
-        (congrArg Multiplicative.ofAdd (hb.trans (torusCurve_degree _ _).2.symm))
+        (congrArg Multiplicative.ofAdd (torusCurve_degree _ _).2.symm)
     exact congrArg FundamentalGroup.toPath ((torusFundamentalGroupMulEquiv _).injective hEq)
-  refine ⟨p, ?_⟩
   rw [← Path.Homotopic.Quotient.eq] at hh ⊢
   simp only [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm] at hh ⊢
   rw [← hh, ← Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.trans_symm,
     Path.Homotopic.Quotient.refl_trans]
+
+private theorem move_to_torusCurve {x : Circle × Circle} (γ : Path x x)
+    (hb : Circle.degree (γ.map continuous_snd) = 1) :
+    ∃ p : Path x (1, 1),
+      (γ.trans p).Homotopic (p.trans (torusCurve (Circle.degree (γ.map continuous_fst)) 1)) := by
+  let p := PathConnectedSpace.somePath x ((1 : Circle), (1 : Circle))
+  exact ⟨p, by simpa only [hb] using crossing_torusCurve_transport γ p⟩
 
 private theorem degree_comp_expLoop_homotopic_id {f : C(Circle, Circle)}
     (hf : f.Homotopic (ContinuousMap.id Circle)) : Circle.degree (Circle.expLoop.map f.continuous) = 1 := by
@@ -508,7 +533,9 @@ private theorem degree_comp_expLoop_homotopic_id {f : C(Circle, Circle)}
   · intro t
     exact congrArg (fun u ↦ H (t, u)) (Circle.expLoop.source.trans Circle.expLoop.target.symm)
 
-private theorem join_basedComparisons {X : Type*} [TopologicalSpace X] {a b c : X}
+/-- Compose two homotopies comparing loops along basepoint paths
+(X, lines 953–958). -/
+theorem join_basedComparisons {X : Type*} [TopologicalSpace X] {a b c : X}
     {γ : Path a a} {δ : Path b b} {θ : Path c c} (p : Path a b) (q : Path b c)
     (hp : (γ.trans p).Homotopic (p.trans δ)) (hq : (δ.trans q).Homotopic (q.trans θ)) :
     (γ.trans (p.trans q)).Homotopic ((p.trans q).trans θ) := by
@@ -624,13 +651,13 @@ theorem crossingPreferredLoop_apply (t : I) :
   · change Circle.exp (2 * Real.pi * (1 * (t : ℝ))) = Circle.exp (2 * Real.pi * (t : ℝ))
     rw [one_mul]
 
-/-- The positive preferred longitude on the geometric satellite attaching
-torus is homotopic to the crossing-disk parallel through the link complement,
-with the corresponding basepoint transport (X l.953–958, l.1034–1037). -/
-theorem crossingDiskParallel_preferredLongitude :
-    ∃ p : Path crossingParallelBase (exteriorInComplement (boundaryMap 1 (1, 1))),
-      (crossingDiskParallel.trans p).Homotopic (p.trans crossingPreferredLoop) := by
-  obtain ⟨n, p, hp⟩ := crossingDiskParallel_to_rawSlope
+/-- A based boundary slope with longitudinal winding one transported from the disk parallel
+is the preferred longitude, with the same basepoint path (X, lines 953–958). -/
+theorem crossingDiskParallel_rawSlope_preferred {n : ℤ}
+    {p : Path crossingParallelBase (exteriorInComplement (boundaryMap 1 (1, 1)))}
+    (hp : (crossingDiskParallel.trans p).Homotopic
+      (p.trans ((torusCurve n 1).map (exteriorInComplement.comp (boundaryMap 1)).continuous))) :
+    (crossingDiskParallel.trans p).Homotopic (p.trans crossingPreferredLoop) := by
   have h := (crossingTube_isNeighborhood.boundaryHomologyMap_eq_zero_iff sphereHOne sphereHTwo
     (FramedBoundaryTorus.torusCurveClass crossingTube_isNeighborhood.exteriorFrontierHomeomorph
       n 1)).mp (crossingRawSlope_homology_zero n p hp)
@@ -638,8 +665,16 @@ theorem crossingDiskParallel_preferredLongitude :
   have he : n = -crossingFramingNumber := by
     change n + crossingFramingNumber * 1 = 0 at h
     omega
-  rw [he] at hp
-  exact ⟨p, hp⟩
+  simpa only [he, crossingPreferredLoop] using hp
+
+/-- The positive preferred longitude on the geometric satellite attaching
+torus is homotopic to the crossing-disk parallel through the link complement,
+with the corresponding basepoint transport (X l.953–958, l.1034–1037). -/
+theorem crossingDiskParallel_preferredLongitude :
+    ∃ p : Path crossingParallelBase (exteriorInComplement (boundaryMap 1 (1, 1))),
+      (crossingDiskParallel.trans p).Homotopic (p.trans crossingPreferredLoop) := by
+  obtain ⟨n, p, hp⟩ := crossingDiskParallel_to_rawSlope
+  exact ⟨p, crossingDiskParallel_rawSlope_preferred hp⟩
 
 /-- The preferred longitude on the geometric crossing boundary is represented
 by the ordered two disk loops at the crossing-disk basepoint

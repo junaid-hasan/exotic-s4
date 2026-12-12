@@ -20,7 +20,9 @@ noncomputable section
 def exteriorCrossingLongitude : Path (boundaryMap 1 (1, 1)) (boundaryMap 1 (1, 1)) :=
   (torusCurve (-crossingFramingNumber) 1).map (boundaryMap 1).continuous
 
-private theorem exteriorCrossingLongitude_map :
+/-- Inclusion takes the compact exterior longitude to the preferred boundary loop
+in the link complement (X, lines 953–958). -/
+theorem exteriorCrossingLongitude_map :
     exteriorCrossingLongitude.map exteriorInComplement.continuous = crossingPreferredLoop :=
   Path.map_map _ _ _
 
@@ -32,7 +34,9 @@ def capExteriorRead
   ((MulEquiv.ofBijective (FundamentalGroup.map exteriorInComplement (boundaryMap 1 (1, 1)))
     (exterior_inclusion_pi1_bijective _)).trans pathGroupEquiv.symm).trans (PathGroup.conjPath q)
 
-private theorem capExteriorRead_path
+/-- Under `capExteriorRead`, an included exterior path maps to the inverse of its
+conjugated path class to account for the two multiplication conventions (X, lines 947–961). -/
+theorem capExteriorRead_path
     (q : Path capTwistBase (exteriorInComplement (boundaryMap 1 (1, 1))))
     (p : Path (boundaryMap 1 (1, 1)) (boundaryMap 1 (1, 1))) :
     capExteriorRead q (FundamentalGroup.fromPath (.mk p)) =

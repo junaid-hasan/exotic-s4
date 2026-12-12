@@ -20,10 +20,8 @@ private def normalPlot (u : Circle) : ℂ × ℝ :=
 
 private theorem normalPlot_sphere (u : Circle) :
     chart (normalPlot u) = (crossingPeripheralTorus (u, 1)).val := by
-  change chart (normalPlot u) =
-    chart ((1 - (u : ℂ).re / 12) • (Complex.I * ((1 : Circle) : ℂ)) - 1, (u : ℂ).im / 12)
-  rw [Circle.coe_one, mul_one]
-  rfl
+  change chart (normalPlot u) = chart (crossingNormalCoord 1 (u, 1))
+  simp only [normalPlot, crossingNormalCoord, one_mul, Circle.coe_one, mul_one]
 
 private theorem normalPlot_mem (u : Circle) : normalPlot u ∈ ChartLinkComplement := by
   intro hu

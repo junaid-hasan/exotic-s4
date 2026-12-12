@@ -2198,6 +2198,7 @@ import ExoticS4.Paper.Manifold.FourPlatCrossingAnnularTurnWord
 import ExoticS4.Paper.Manifold.FourPlatCrossingArcs
 import ExoticS4.Paper.Manifold.FourPlatCrossingAssembly
 import ExoticS4.Paper.Manifold.FourPlatCrossingBandStraighten
+import ExoticS4.Paper.Manifold.FourPlatCrossingCompactMeridian
 import ExoticS4.Paper.Manifold.FourPlatCrossingCover
 import ExoticS4.Paper.Manifold.FourPlatCrossingCoverMarking
 import ExoticS4.Paper.Manifold.FourPlatCrossingCutoffInclusions
