@@ -2284,6 +2284,7 @@ import ExoticS4.Paper.Manifold.PolygonCircuits
 import ExoticS4.Paper.Manifold.PolygonFrame
 import ExoticS4.Paper.Manifold.PolygonMeridianReading
 import ExoticS4.Paper.Manifold.PolygonSectorCollar
+import ExoticS4.Paper.Manifold.PolygonSectorMeridians
 import ExoticS4.Paper.Manifold.PolygonWords
 import ExoticS4.Paper.Manifold.PrintedBarZeroThree
 import ExoticS4.Paper.Manifold.PrintedCableWord
