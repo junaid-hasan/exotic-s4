@@ -2388,6 +2388,7 @@ import ExoticS4.Paper.Manifold.SatelliteDrilledTube
 import ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
 import ExoticS4.Paper.Manifold.SatelliteExchangedLegs
 import ExoticS4.Paper.Manifold.SatelliteExteriorAtlas
+import ExoticS4.Paper.Manifold.SatelliteExteriorCollarRadius
 import ExoticS4.Paper.Manifold.SatelliteExteriorConnected
 import ExoticS4.Paper.Manifold.SatelliteExteriorOrientation
 import ExoticS4.Paper.Manifold.SatelliteExteriorPolarTransition
