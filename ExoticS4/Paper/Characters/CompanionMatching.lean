@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.Recovery
-import Mathlib.GroupTheory.PresentedGroup
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.ConjugacyClasses
+module
+
+public import ExoticS4.Paper.Characters.Recovery
+public import Mathlib.GroupTheory.PresentedGroup
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.ConjugacyClasses
 
 /-!
 # Matching a torus-knot companion to a prescribed meridian
@@ -18,7 +20,7 @@ with the displayed model. This gives existence and uniqueness of the
 companion character in X §3, following Lemma 3.1.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open Matrix
 open scoped MatrixGroups

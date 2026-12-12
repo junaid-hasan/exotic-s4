@@ -145,7 +145,7 @@ theorem exists_regular_second_bar_meridian (g h : SL₂ E) (g₀ h₀ : SL₂ L)
       (by simpa using hpin) (by simpa using hCY))
 
 /-- The four squared traces used in (3.8) and the projective Fricke formula. -/
-def freePairTraceSquares {K : Type*} [Field K] (g h : SL₂ K) : Fin 4 → K :=
+@[expose] def freePairTraceSquares {K : Type*} [Field K] (g h : SL₂ K) : Fin 4 → K :=
   ![tr g ^ 2, tr h ^ 2, tr (g * h) ^ 2, tr (g * h⁻¹) ^ 2]
 
 private noncomputable def externalTracePolynomial (b : L) : MvPolynomial (Fin 4) L :=

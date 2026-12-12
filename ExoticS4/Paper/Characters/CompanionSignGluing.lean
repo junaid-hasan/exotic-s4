@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.CompanionMatching
-import ExoticS4.Paper.Manifold.SatelliteGroup
+module
+
+public import ExoticS4.Paper.Characters.CompanionMatching
+public import ExoticS4.Paper.Manifold.SatelliteGroup
 
 /-!
 # The sign change and peripheral gluing in X §3.1
@@ -14,7 +16,7 @@ words of (3.1). Identifying the slope quotient with a particular geometric
 `D(±2p)` depends on the filling convention and the marked link exterior.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open Matrix
 open scoped MatrixGroups

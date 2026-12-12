@@ -1810,6 +1810,7 @@ import ExoticS4.Paper.Characters.CompanionCharacter
 import ExoticS4.Paper.Characters.CompanionMatching
 import ExoticS4.Paper.Characters.CompanionPinActivity
 import ExoticS4.Paper.Characters.CompanionSignGluing
+import ExoticS4.Paper.Characters.ComplexPinData
 import ExoticS4.Paper.Characters.ComplexRigidPin
 import ExoticS4.Paper.Characters.ConcreteBarPresentations
 import ExoticS4.Paper.Characters.ConcreteMatchedPin
@@ -1867,6 +1868,7 @@ import ExoticS4.Paper.Characters.MatchedCoordinateRing
 import ExoticS4.Paper.Characters.MatchedExternalCharacterRigidityAssembly
 import ExoticS4.Paper.Characters.MatchedFreeDensity
 import ExoticS4.Paper.Characters.MatchedPinRigidity
+import ExoticS4.Paper.Characters.MatchedPinTransport
 import ExoticS4.Paper.Characters.MatchedPoint
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.MatchingFamily
@@ -1920,6 +1922,7 @@ import ExoticS4.Paper.Characters.ReducedPoint
 import ExoticS4.Paper.Characters.RetainedIntegralRealization
 import ExoticS4.Paper.Characters.RetainedThetaTraces
 import ExoticS4.Paper.Characters.RuledDifferential
+import ExoticS4.Paper.Characters.SL2BaseChange
 import ExoticS4.Paper.Characters.SL2TraceFiniteness
 import ExoticS4.Paper.Characters.SatellitePinActivity
 import ExoticS4.Paper.Characters.SatellitePinMatchingAssembly

@@ -1,9 +1,11 @@
-import ExoticS4.Paper.Characters.ActiveLinkFamily
-import ExoticS4.Paper.Characters.AffineRigidity
-import ExoticS4.Paper.Characters.CompanionCharacter
-import ExoticS4.Paper.Characters.CompanionPinActivity
-import ExoticS4.Paper.Characters.MarkedSatellitePresentation
-import ExoticS4.Paper.Characters.MatchingTracePoint
+module
+
+public import ExoticS4.Paper.Characters.ActiveLinkFamily
+public import ExoticS4.Paper.Characters.AffineRigidity
+public import ExoticS4.Paper.Characters.CompanionCharacter
+public import ExoticS4.Paper.Characters.CompanionPinActivity
+public import ExoticS4.Paper.Characters.MarkedSatellitePresentation
+public import ExoticS4.Paper.Characters.MatchingTracePoint
 
 /-!
 # Rigidity of a marked matching pin
@@ -14,6 +16,8 @@ traces. Constancy on the shared gluing meridian then fixes the full companion
 character (X 1279–1291). The signed matching-surface theorem gives the
 remaining external traces (X 1292–1313).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedPoint
 

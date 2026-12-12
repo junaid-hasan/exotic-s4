@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Characters.ConstituentDensity
-import ExoticS4.Paper.Manifold.SatelliteLink
+module
+
+public import ExoticS4.Paper.Characters.ConstituentDensity
+public import ExoticS4.Paper.Manifold.SatelliteLink
 
 /-! # Dense restrictions on the marked active satellite presentation (X l.1195–1204) -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

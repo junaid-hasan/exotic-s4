@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.Recovery
-import ExoticS4.Paper.Characters.TraceDescent
-import ExoticS4.Paper.Manifold.SatelliteCompanion
+module
+
+public import ExoticS4.Paper.Characters.Recovery
+public import ExoticS4.Paper.Characters.TraceDescent
+public import ExoticS4.Paper.Manifold.SatelliteCompanion
 
 /-!
 # Companion activity at the generic point of a pinned family
@@ -10,6 +12,8 @@ core. By (3.8), its four squared traces determine the signed commutator trace
 when two is invertible. A pin with commutator trace different from two
 therefore forces the generic companion to be active (X 1276–1283).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

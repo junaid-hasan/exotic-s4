@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.ActiveLinkCharacter
-import ExoticS4.Paper.Characters.FilledKnotFamily
-import ExoticS4.Paper.Characters.FreePairTrace
+module
+
+public import ExoticS4.Paper.Characters.ActiveLinkCharacter
+public import ExoticS4.Paper.Characters.FilledKnotFamily
+public import ExoticS4.Paper.Characters.FreePairTrace
 
 /-!
 # Constant external link characters on the active satellite
@@ -10,6 +12,8 @@ slope. Its image is controlled by the three filled-knot Fricke coordinates.
 Recovering those coordinates before applying rational rigidity keeps the
 argument over the original parameter curve (X 1279–1291).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

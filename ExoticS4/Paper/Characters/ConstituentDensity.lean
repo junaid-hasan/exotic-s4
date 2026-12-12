@@ -1,8 +1,12 @@
-import ExoticS4.Paper.Handles.ConstantCuffDensity
-import ExoticS4.Paper.Characters.CompanionSignGluing
-import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
+module
+
+public import ExoticS4.Paper.Handles.ConstantCuffDensity
+public import ExoticS4.Paper.Characters.CompanionSignGluing
+public import ExoticS4.Paper.Characters.DoubleTwistGenericRepresentation
 
 /-! # Density witnesses on the constituents of the matched bars (X l.1195–1207) -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

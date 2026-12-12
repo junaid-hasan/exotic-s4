@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.ConcreteMatchedPin
-import ExoticS4.Paper.Characters.ConcretePinExternalRigidity
+module
+
+public import ExoticS4.Paper.Characters.ConcreteMatchedPin
+public import ExoticS4.Paper.Characters.ConcretePinExternalRigidity
 
 /-!
 # Arbitrarily large two-prime rigid matched pins (I.19 and Proposition 3.2)
@@ -24,6 +26,8 @@ and the external-rigidity and finite-word pole-exclusion consequences of
    `exists_infinitely_many_rigid_matchedPin_prime_pairs`, and
    `infinite_rigid_matchedPin_prime_pairs` record the finite-test and infinite-family corollaries.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

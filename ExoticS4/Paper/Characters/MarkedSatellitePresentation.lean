@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Characters.ConcreteBarPresentations
+module
+
+public import ExoticS4.Paper.Characters.ConcreteBarPresentations
 
 /-!
 # Marked satellite presentations of the knot bars
@@ -7,6 +9,8 @@ The two constituent identifications preserve the crossing-circle peripheral
 words and the filled-knot meridian (X 956–961, 1009–1027). They supplement the
 marked free pair and longitude already in `KnotBarPresentation`.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedPoint
 

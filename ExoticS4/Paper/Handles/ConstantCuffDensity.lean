@@ -1,9 +1,13 @@
-import ExoticS4.Paper.Characters.TranscendentalDensity
-import ExoticS4.Paper.Handles.CuffMarking
-import ExoticS4.Paper.Handles.TraceCharts
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import ExoticS4.Paper.Characters.TranscendentalDensity
+public import ExoticS4.Paper.Handles.CuffMarking
+public import ExoticS4.Paper.Handles.TraceCharts
+public import Mathlib.LinearAlgebra.Trace
 
 /-! # Constant cuff holonomies on the localized pants chart -/
+
+@[expose] public section
 
 namespace ExoticS4.Handles
 

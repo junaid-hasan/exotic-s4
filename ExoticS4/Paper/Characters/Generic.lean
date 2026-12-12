@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.Matching
-import ExoticS4.Paper.Characters.External
-import Mathlib.RingTheory.Polynomial.Resultant.Basic
+module
+
+public import ExoticS4.Paper.Characters.Matching
+public import ExoticS4.Paper.Characters.External
+public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 /-!
 # The quartic invariants for generic parameters (Proposition 3.2, lines 1218–1235)
@@ -24,6 +26,8 @@ parameters." This file proves these statements.
   nonvanishing is the paper's open condition.
 * `j_degree_of_disc_ne_zero`: if `disc ≠ 0` then `j` has degree 36 and `4I³ - J₄² ≠ 0`.
 -/
+
+@[expose] public section
 
 open Polynomial
 

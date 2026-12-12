@@ -1,7 +1,11 @@
-import ExoticS4.Paper.MatchedPin
-import ExoticS4.Paper.Characters.Recovery
+module
+
+public import ExoticS4.Paper.MatchedPin
+public import ExoticS4.Paper.Characters.Recovery
 
 /-! # Irreducibility of the oriented cuff pair at a narrow pin -/
+
+@[expose] public section
 
 namespace ExoticS4
 

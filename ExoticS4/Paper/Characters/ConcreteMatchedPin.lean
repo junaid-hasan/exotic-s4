@@ -1,13 +1,15 @@
-import ExoticS4.Paper.Characters.ConcreteBarPresentations
-import ExoticS4.Paper.Characters.Descent
-import ExoticS4.Paper.Characters.MatchedFreeDensity
-import ExoticS4.Paper.Characters.MatchedPinRigidity
-import ExoticS4.Paper.Characters.Matching
-import ExoticS4.Paper.Characters.PresentedSatelliteDensity
-import ExoticS4.Paper.Characters.SatelliteRealization
-import ExoticS4.Paper.Characters.TwoPrimeCharacters
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import ExoticS4.Paper.Characters.ConcreteBarPresentations
+public import ExoticS4.Paper.Characters.Descent
+public import ExoticS4.Paper.Characters.MatchedFreeDensity
+public import ExoticS4.Paper.Characters.MatchedPinRigidity
+public import ExoticS4.Paper.Characters.Matching
+public import ExoticS4.Paper.Characters.PresentedSatelliteDensity
+public import ExoticS4.Paper.Characters.SatelliteRealization
+public import ExoticS4.Paper.Characters.TwoPrimeCharacters
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Concrete rigid matched pin on the satellite bar groups (Proposition 3.2)
@@ -17,6 +19,8 @@ algebraically closed characteristic-zero field `K` and proves `pin.Rigid`, disch
 symbolic Jacobian rank-three criterion, constituent density, and existence of a rigid matched pin
 (paper X, Proposition 3.2(1)–(2), lines 1117–1313; `PLAN.md` I.15, I.18–I.22).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
@@ -897,7 +901,7 @@ private abbrev PinBaseField := AlgebraicClosure ℚ
 private abbrev PinKnotField :=
   DoubleTwist.SpecializationField (DoubleTwist.SpecializationField PinBaseField)
 
-local instance pinBaseRatFuncTower₁ :
+private local instance pinBaseRatFuncTower₁ :
     IsScalarTower PinBaseField PinKnotField (RatFunc PinKnotField) := by
   refine ⟨fun a b c => ?_⟩
   rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, ← mul_assoc]
@@ -907,12 +911,12 @@ local instance pinBaseRatFuncTower₁ :
       RatFunc.mk (Polynomial.C b) 1
   rw [Polynomial.C_mul, RatFunc.mk_one, RatFunc.mk_one, RatFunc.mk_one, map_mul]
 
-local instance pinBaseRatFuncTower₂ :
+private local instance pinBaseRatFuncTower₂ :
     IsScalarTower PinBaseField PinKnotField (RatFunc (RatFunc PinKnotField)) :=
   ⟨fun a b c => c.induction_on' fun p q _ => by
     rw [← RatFunc.mk_smul, ← RatFunc.mk_smul, ← RatFunc.mk_smul, smul_assoc]⟩
 
-local instance pinBaseTower :
+private local instance pinBaseTower :
     IsScalarTower PinBaseField PinKnotField
       (AlgebraicClosure (RatFunc (RatFunc PinKnotField))) := by
   refine ⟨fun a b c => ?_⟩

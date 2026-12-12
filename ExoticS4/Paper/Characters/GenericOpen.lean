@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Characters.Generic
+module
+
+public import ExoticS4.Paper.Characters.Generic
 
 /-!
 # The degree-36 condition holds on a nonempty Zariski open set (Proposition 3.2)
@@ -24,6 +26,8 @@ The statements are for fields in `Type`, the universe of the pin's field in
 `c = q + q⁻¹`, `C = Q + Q⁻¹`; the descent of the condition to `(c, h, C, H')` (lines 1233–1235)
 is `ExoticS4.Characters.Descent.exists_open_j_degree_descended`.
 -/
+
+@[expose] public section
 
 open Polynomial
 

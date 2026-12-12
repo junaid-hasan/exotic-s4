@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Characters.GenericOpen
-import ExoticS4.Paper.Characters.JointTorsionPoints
-import Mathlib.RingTheory.Polynomial.Chebyshev
-import Mathlib.Algebra.Polynomial.Reverse
-import Mathlib.RingTheory.Localization.FractionRing
+module
+
+public import ExoticS4.Paper.Characters.GenericOpen
+public import ExoticS4.Paper.Characters.JointTorsionPoints
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.Algebra.Polynomial.Reverse
+public import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
 # Descent of the open condition from `(q, Q)` to `(c, C)` (Proposition 3.2)
@@ -30,6 +32,8 @@ the norm `P(q) P(q⁻¹)` written as a polynomial in `c = q + q⁻¹`.
   meet this open over the given algebraically closed characteristic-zero field, for all
   choices of their meridian eigenvalues.
 -/
+
+@[expose] public section
 
 open Polynomial
 

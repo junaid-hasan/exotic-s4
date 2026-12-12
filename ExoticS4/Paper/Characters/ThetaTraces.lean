@@ -1,8 +1,12 @@
-import ExoticS4.Paper.Characters.Trace
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.Combinatorics.Matroid.Rank.ENat
+module
+
+public import ExoticS4.Paper.Characters.Trace
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.Combinatorics.Matroid.Rank.ENat
 
 /-! # The trace coordinates of the two bar-45 theta pants (X l.1619–1629) -/
+
+@[expose] public section
 
 open Set Algebra
 open scoped Matrix

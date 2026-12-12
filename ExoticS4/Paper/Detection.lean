@@ -10,6 +10,7 @@ public import ExoticS4.Paper.GeometricDetectionModules
 public import ExoticS4.Paper.Manifold.EulerCharacteristic
 public import ExoticS4.Paper.Handles.CleavedPolygonAssembly
 public import ExoticS4.Paper.Heart.PageInputs
+public import ExoticS4.Paper.Characters.ComplexPinData
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -54,6 +55,63 @@ structure DetectionPin (m : DetectionManifold) where
   pin_bar : ∀ i, (pin.marking i).bar = (m.sphere.placedBar i).marked
   /-- Based representatives of the page loops (X 1998–2004). -/
   loops : BasedPageLoops pin
+
+/-- Narrow Heegaard marking data directly on the placed bar `(m.sphere.placedBar i).marked` of a
+`DetectionManifold m`. Converting via `toNarrowMarking` satisfies `pin_bar` definitionally
+(Proposition 3.4, X 1330–1468). -/
+structure PlacedBarNarrowMarking (m : DetectionManifold) (i : Fin 3)
+    (ρ : m.sphere.bars.H i →* Matrix.SpecialLinearGroup (Fin 2) k) where
+  /-- The genus of the Heegaard surface. -/
+  genus : ℕ
+  two_le_genus : 2 ≤ genus
+  /-- The images of `x₀ = 1, x₁, …, x_g` in `π₁ H`. -/
+  word : Fin (genus + 1) → m.sphere.bars.H i
+  word_zero : word 0 = 1
+  generates : Subgroup.closure (Set.range word) = ⊤
+  /-- The two vertices of each edge of the triangulation. -/
+  edge : Fin (3 * genus - 3) → Fin (genus + 1) × Fin (genus + 1)
+  /-- The three edges of each triangle. -/
+  pants : Fin (2 * genus - 2) → Fin 3 → Fin (3 * genus - 3)
+  triangle : ∀ P, ∃ a b c : Fin (genus + 1), a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
+    s((edge (pants P 0)).1, (edge (pants P 0)).2) = s(a, b) ∧
+    s((edge (pants P 1)).1, (edge (pants P 1)).2) = s(b, c) ∧
+    s((edge (pants P 2)).1, (edge (pants P 2)).2) = s(a, c)
+  two_faces : ∀ e, (Finset.univ.filter fun P => ∃ t, pants P t = e).card = 2
+  /-- A relative splitting of the placed bar factor and both complete disk systems. -/
+  splitting : KnotBar.BarHeegaardSplitting (m.sphere.placedBar i).marked.space genus
+  /-- Embedded cuffs and complementary pants on that splitting surface. -/
+  embeddedPants : KnotBar.BarPantsDecomposition splitting.surface pants
+  /-- The cuff words match the based, oriented embedded cuffs. -/
+  cuffClass_eq : ∀ e, (m.sphere.placedBar i).marked.groupEquiv (embeddedPants.cuffClass e) =
+    word (edge e).1 * (word (edge e).2)⁻¹
+  narrow : ∀ e, ∃ (j : Fin 3) (g : m.sphere.bars.H i),
+    g * (word (edge e).1 * (word (edge e).2)⁻¹) * g⁻¹ ∈ (m.sphere.bars.incl i j).range
+  independent : ∀ (P : Fin (2 * genus - 2)) (r : Fin 3 → AlgebraicClosure k),
+    (∀ t, r t ≠ 0 ∧ r t + (r t)⁻¹ = algebraMap k (AlgebraicClosure k)
+      ((ρ (word (edge (pants P t)).1 * (word (edge (pants P t)).2)⁻¹)).val.trace ^ 2 - 2)) →
+    ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ t, r t ^ e t)
+
+/-- Convert placed-bar narrow marking data to a `NarrowMarking` whose `bar` field is definitionally
+`(m.sphere.placedBar i).marked`. -/
+def PlacedBarNarrowMarking.toNarrowMarking {m : DetectionManifold} {i : Fin 3}
+    {ρ : m.sphere.bars.H i →* Matrix.SpecialLinearGroup (Fin 2) k}
+    (M : PlacedBarNarrowMarking m i ρ) :
+    NarrowMarking m.sphere.bars i ρ where
+  genus := M.genus
+  two_le_genus := M.two_le_genus
+  word := M.word
+  word_zero := M.word_zero
+  generates := M.generates
+  edge := M.edge
+  pants := M.pants
+  triangle := M.triangle
+  two_faces := M.two_faces
+  bar := (m.sphere.placedBar i).marked
+  splitting := M.splitting
+  embeddedPants := M.embeddedPants
+  cuffClass_eq := M.cuffClass_eq
+  narrow := M.narrow
+  independent := M.independent
 
 /-- The knot-bar sphere, pin and marked vacuum sewing for one member of the
 family (construct nodes C6–C8). The ordinary coefficient comparison and chosen
@@ -248,32 +306,60 @@ def ReducedKnotBarSphere.toKnotBarSphere {p₁ p₂ : ℕ}
   simplyConnected := s.simplyConnected
   euler := s.eulerCover.eulerChar4_eq_two
 
-/-- Reduced C6 manifold inputs, replacing `KnotBarSphere.euler` by `KnotBarEulerCover`. -/
-structure ReducedDetectionManifold where
-  /-- The knot primes chosen in X 1103–1116. -/
-  (p₁ p₂ : ℕ)
-  prime₁ : p₁.Prime
-  prime₂ : p₂.Prime
-  distinct : p₁ ≠ p₂
-  five_le₁ : 5 ≤ p₁
-  five_le₂ : 5 ≤ p₂
+/-- Reduced C6 manifold inputs on fixed knot primes `(p₁, p₂)`, replacing `KnotBarSphere.euler`
+by `KnotBarEulerCover`. The prime pair itself is chosen unconditionally by
+`Characters.exists_two_prime_rigid_matchedPin_complex_rat` (X 815–963, 1103–1116). -/
+structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
   /-- The marked knot-bar sphere with its Mayer–Vietoris cover. -/
   sphere : ReducedKnotBarSphere p₁ p₂
   /-- Based exterior and bar-group comparisons (X 816–963). -/
   groups : SphereGroupMarking sphere.toKnotBarSphere
 
-/-- Assemble `DetectionManifold` from `ReducedDetectionManifold`. -/
-def ReducedDetectionManifold.toDetectionManifold (m : ReducedDetectionManifold) :
+/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the unconditionally chosen
+prime witnesses. -/
+def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
+    (m : ReducedDetectionManifold p₁ p₂) (hp₁ : p₁.Prime) (hp₂ : p₂.Prime)
+    (hne : p₁ ≠ p₂) (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂) :
     DetectionManifold where
-  p₁ := m.p₁
-  p₂ := m.p₂
-  prime₁ := m.prime₁
-  prime₂ := m.prime₂
-  distinct := m.distinct
-  five_le₁ := m.five_le₁
-  five_le₂ := m.five_le₂
+  p₁ := p₁
+  p₂ := p₂
+  prime₁ := hp₁
+  prime₂ := hp₂
+  distinct := hne
+  five_le₁ := h5₁
+  five_le₂ := h5₂
   sphere := m.sphere.toKnotBarSphere
   groups := m.groups
+
+/-- Reduced C7 pin inputs: given an unconditionally constructed affine-rigid complex pin `pin₀` on
+`satelliteBarGroups`, assembling `DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
+Heegaard/pants markings and page-loop basepoints and basing tails (Proposition 3.4, X 1330–1468,
+1998–2004). `MatchedPinData`, `AffineRigid`, and `pin_bar` are discharged automatically. -/
+structure ReducedDetectionPin (m : DetectionManifold)
+    (pin₀ : MatchedPinData ℂ
+      (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)) where
+  /-- Narrow Heegaard and pants markings on the three placed bars (Proposition 3.4, X 1330–1468). -/
+  marking : ∀ i, PlacedBarNarrowMarking (k := ℂ) m i
+    ((pin₀.transport m.groups.bars.symm).ρ i)
+  /-- Basepoints on the three embedded Heegaard surfaces (X 1998–2004). -/
+  base : ∀ i, (marking i).splitting.surface.carrier
+  /-- Basing paths from each placed bar basepoint to the corresponding Heegaard surface. -/
+  tail : ∀ i, Path (m.sphere.placedBar i).marked.space.basepoint
+    ((marking i).splitting.surface.incl (base i))
+
+/-- Assemble `DetectionPin (k := ℂ) m` from `ReducedDetectionPin` and `pin₀.AffineRigid`,
+discharging `MatchedPinData`, `AffineRigid`, and `pin_bar` (satisfied definitionally). -/
+noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
+    {pin₀ : MatchedPinData ℂ
+      (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    (p : ReducedDetectionPin m pin₀) (hrigid : pin₀.AffineRigid) :
+    DetectionPin (k := ℂ) m where
+  pin :=
+    { toMatchedPinData := pin₀.transport m.groups.bars.symm
+      affineRigid := hrigid.transport m.groups.bars.symm
+      marking := fun i => (p.marking i).toNarrowMarking }
+  pin_bar _ := rfl
+  loops := { base := p.base, tail := p.tail }
 
 open scoped TensorProduct in
 /-- Reduced C8 vacuum inputs: replaces `RationalFillingComparison` (6 fields) with the 4
@@ -552,18 +638,28 @@ noncomputable def ReducedPageEstimateData.toPageEstimateData {G : DerivedGluingT
 Composes only the genuine, satisfiable, zero-unconsumed-obligation reductions available
 below `Detection.lean`:
 * C6: `KnotBarEulerCover` discharges `eulerChar4 X = 2` via Mayer–Vietoris;
+* C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
+  unconditionally supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
+  `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
+  `BasedPageLoops` (`ReducedDetectionPin`);
 * C8: `RationalFillingComparison.ofBallComparison` discharges `fillings` and `filling_eq`;
 * C9/C10: `CleavedPolygonPackage` discharges `afDomain`, `thm_10_6_N`, `word`, `skel`, and
   `v0_lowest`, projects `c9`/`c9Comparison` directly without duplication, and
   `PolygonTraceLocalization.ofMatchedArcs` discharges 9 of 15 trace-localization fields;
 * C11: `PageTestModel.ofSupportInputs` discharges `pageTests` from `SupportInputs`. -/
-structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ) where
-  /-- Reduced C6 manifold and Mayer–Vietoris Euler-cover data. -/
-  c6 : ReducedDetectionManifold
-  /-- C7 matched rigid pin over `ℂ`. -/
-  c7 : DetectionPin (k := ℂ) c6.toDetectionManifold
+structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ)
+    {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
+    (hp₁_p : p₁.Prime) (hp₂_p : p₂.Prime) (hne : p₁ ≠ p₂)
+    (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂)
+    (pin₀ : MatchedPinData ℂ (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂))
+    (haff : pin₀.AffineRigid) where
+  /-- Reduced C6 manifold and Mayer–Vietoris Euler-cover data on the chosen primes `(p₁, p₂)`. -/
+  c6 : ReducedDetectionManifold p₁ p₂
+  /-- Reduced C7 geometric narrow markings and page basepoints/tails for the transported pin. -/
+  c7 : ReducedDetectionPin (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂) pin₀
   /-- Reduced C8 rational ball comparison and vacuum sewing data. -/
-  c8 : ReducedDetectionVacuum G c6.toDetectionManifold c7
+  c8 : ReducedDetectionVacuum G (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂)
+    (c7.toDetectionPin haff)
   /-- Bundled C9/C10 cleaved polygon Koszul package. -/
   c10Cleaved : CleavedPolygonPackage c8.sewing
   /-- Sector splitting of `c10Cleaved.Rf` into `±1` volume eigensectors. -/
@@ -587,9 +683,15 @@ structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ) where
 
 /-- Assemble `DetectionInputs G` from `ReducedDetectionInputs G`, with every field consumed. -/
 noncomputable def ReducedDetectionInputs.toDetectionInputs {G : DerivedGluingTheory ℂ}
-    (inputs : ReducedDetectionInputs G) : DetectionInputs G where
-  c6 := inputs.c6.toDetectionManifold
-  c7 := inputs.c7
+    {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
+    {hp₁_p : p₁.Prime} {hp₂_p : p₂.Prime} {hne : p₁ ≠ p₂}
+    {h5₁ : 5 ≤ p₁} {h5₂ : 5 ≤ p₂}
+    {pin₀ : MatchedPinData ℂ (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂)}
+    {haff : pin₀.AffineRigid}
+    (inputs : ReducedDetectionInputs G hp₁_p hp₂_p hne h5₁ h5₂ pin₀ haff) :
+    DetectionInputs G where
+  c6 := inputs.c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂
+  c7 := inputs.c7.toDetectionPin haff
   c8 := inputs.c8.toDetectionVacuum
   c9 := inputs.c10Cleaved.annular
   c9Comparison := inputs.c10Cleaved.annularTie
@@ -604,17 +706,21 @@ noncomputable def ReducedDetectionInputs.toDetectionInputs {G : DerivedGluingThe
 /-- **Construct nodes C3, C6–C11** (F Sections 1–2; X Sections 2–13):
 one local theory over `ℂ` has the named, compatible detection inputs.
 
-The conditional assembly is proved above; the remaining admission is joint
-existence of `ReducedDetectionInputs` on the theory obtained from C3. Local C3 data
-alone do not construct the chosen evaluation or the nonvanishing comparisons
-(review `blueprint/astra-skeleton-review.md`, item 4). This scaffolding does
-not establish their geometric existence or certify a numerical good prime.
-The field is `ℂ` because C7 needs eigenvalue ratios multiplicatively independent
-modulo algebraic constants (Proposition 3.4(2), X 1464–1468). -/
+The conditional assembly and the existence of distinct odd primes `5 ≤ p₁ < p₂` with an
+affine-rigid complex matched pin `pin₀` on `satelliteBarGroups p₁ p₂` are proved above; the
+remaining admission is joint existence of `ReducedDetectionInputs` on the theory obtained from C3
+and the unconditionally chosen primes and complex pin. Local C3 data alone do not construct the
+chosen evaluation or the nonvanishing comparisons (review `blueprint/astra-skeleton-review.md`,
+item 4). This scaffolding does not establish their geometric existence or certify a numerical good
+prime. The field is `ℂ` because C7 needs eigenvalue ratios multiplicatively independent modulo
+algebraic constants (Proposition 3.4(2), X 1464–1468). -/
 theorem exists_detectionSetup :
     ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) := by
   obtain ⟨G⟩ := exists_derivedGluingTheory ℂ
-  obtain ⟨inputs⟩ : Nonempty (ReducedDetectionInputs G) := by sorry
+  obtain ⟨p₁, p₂, hp₁, hp₂, pin₀, hp₁_p, hp₂_p, _, hp₁5, hp12, -, haff, -, -⟩ :=
+    Characters.exists_two_prime_rigid_matchedPin_complex_rat 5 1 one_ne_zero
+  obtain ⟨inputs⟩ : Nonempty (ReducedDetectionInputs G hp₁_p hp₂_p
+    (Nat.ne_of_lt hp12) hp₁5 (le_trans hp₁5 (le_of_lt hp12)) pin₀ haff) := by sorry
   exact ⟨G, exists_detectionSetup_of_inputs G inputs.toDetectionInputs⟩
 
 namespace DetectionSetup

@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Characters.Companion
-import ExoticS4.Paper.Characters.DoubleTwist
-import Mathlib.Algebra.Polynomial.Bivariate
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
+module
+
+public import ExoticS4.Paper.Characters.Companion
+public import ExoticS4.Paper.Characters.DoubleTwist
+public import Mathlib.Algebra.Polynomial.Bivariate
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
 
 /-!
 # Irreducibility, the longitude, sign recovery and density (Section 3 of the paper)
@@ -33,6 +35,8 @@ which are used in the proof of Proposition 3.2 and around it.
   a polynomial in `(c, h)` vanishing on infinitely many irreducible curves, on none of which `h`
   vanishes identically and which pass through points `(c_n, 0)` with distinct `c_n`, is zero.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 open scoped Polynomial.Bivariate

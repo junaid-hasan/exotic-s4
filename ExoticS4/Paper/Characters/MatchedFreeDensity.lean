@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Characters.ConstituentDensity
-import ExoticS4.Paper.Characters.ThetaTraces
+module
+
+public import ExoticS4.Paper.Characters.ConstituentDensity
+public import ExoticS4.Paper.Characters.ThetaTraces
 
 /-! # Free-constituent witnesses from the matched polygon coordinates -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

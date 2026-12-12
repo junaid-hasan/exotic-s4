@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.MatchedPoint
-import ExoticS4.Paper.Manifold.SatelliteBarGroups
+module
+
+public import ExoticS4.Paper.Characters.MatchedPoint
+public import ExoticS4.Paper.Manifold.SatelliteBarGroups
 
 /-!
 # The marked presentations of the concrete satellite bars
@@ -9,6 +11,8 @@ comparisons supply the presentation data for realizations and rigidity on the
 two satellite bars and the marked generators of the product bar (X 857–888,
 956–961, 1292–1313).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.MatchedPoint
 

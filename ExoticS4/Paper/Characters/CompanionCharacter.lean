@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.FreePairConstancy
-import ExoticS4.Paper.Characters.Recovery
+module
+
+public import ExoticS4.Paper.Characters.FreePairConstancy
+public import ExoticS4.Paper.Characters.Recovery
 
 /-!
 # Rational characters of the torus-knot companions
@@ -9,6 +11,8 @@ For `p = 2m+1`, the exceptional generator `b` and the inverse axis power
 On the active locus the axis is torsion. This leaves only the squared meridian
 trace to control rational squared traces on the companion (X 1289–1292).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
