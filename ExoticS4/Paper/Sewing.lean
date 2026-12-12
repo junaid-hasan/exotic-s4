@@ -221,26 +221,62 @@ structure VacuumSewing (G : DerivedGluingTheory k) {p₁ p₂ : ℕ} (K : KnotBa
     initialSewing.pasteEmpty (initialNeg.mapH
       ((eval.capNeg.obj eval.face.vacObj).cls eval.emptyNeg eval.emptyNeg_closed)) ∘ₗ
     initialPos.mapH ∘ₗ capToPos.mapH = rootedSewing.inclNeutral.mapH ∘ₗ capToNeutral
-  /-- Paste the cap with the full middle diagonal after the `D` pairing (X l.3464-3472). -/
-  capToMid : polygonCap.C.H →ₗ[k] Wmid.H
-  /-- Paste the same cap with the middle vacuum in the common comparison
-  (X l.3388-3395, 3414-3420). -/
-  capToCommon : polygonCap.C.H →ₗ[k] Wcommon.H
-  /-- Placement of the common marked cap gives the neutral marked cap (X l.3390-3395,
-  3414-3419). -/
-  cap_common_neutral : commonToNeutral.mapH ∘ₗ capToCommon = capToNeutral
-  /-- The forward diagonal square after pairing, with the same cap inserted in both
-  inputs (X l.3414-3420, 3447-3472). -/
-  cap_common_forward : locMid.mapH ∘ₗ capToMid =
-    extendD.mapH ∘ₗ commonToVert.mapH ∘ₗ capToCommon
-  /-- Exterior locality of the maps following the inverse comparison (X l.3752-3774). -/
-  cap_cleave : vertFromMid.mapH ∘ₗ capToMid =
-    (DGCat.barPairWith N Kmod pt kO kO_closed kO_deg).mapH ∘ₗ capToN.mapH
+  /-- Exterior locality of the cleaved comparison on every cap coefficient
+  (X l.3390–3420, 3447–3472, 3751–3774). The common and full-middle cap maps
+  are the unique preimages under the two indicated quasi-isomorphisms. -/
+  cap_cleave : vertFromMid.mapH ∘ₗ
+    (LinearEquiv.ofBijective locMid.mapH lemma_6_6).symm.toLinearMap ∘ₗ
+    extendD.mapH ∘ₗ commonToVert.mapH ∘ₗ
+    (LinearEquiv.ofBijective commonToNeutral.mapH commonToNeutral_qi).symm.toLinearMap ∘ₗ
+    capToNeutral =
+      (DGCat.barPairWith N Kmod pt kO kO_closed kO_deg).mapH ∘ₗ capToN.mapH
 
 namespace VacuumSewing
 
 variable {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
   {pin : MatchedPin k K.bars} (S : VacuumSewing G K pin)
+
+/-- The unique cap class in the common vacuum pairing which maps to the
+neutral cap class (X l.3390–3395, 3414–3419). -/
+noncomputable def capToCommon : S.polygonCap.C.H →ₗ[k] S.Wcommon.H :=
+  (LinearEquiv.ofBijective S.commonToNeutral.mapH S.commonToNeutral_qi).symm.toLinearMap ∘ₗ
+    S.capToNeutral
+
+/-- Placement of the common cap class gives the neutral cap class. This
+follows from the comparison quasi-isomorphism (X l.3390–3395, 3414–3419). -/
+theorem cap_common_neutral : S.commonToNeutral.mapH ∘ₗ S.capToCommon = S.capToNeutral :=
+  LinearMap.ext fun z =>
+    (LinearEquiv.ofBijective S.commonToNeutral.mapH S.commonToNeutral_qi).apply_symm_apply
+      (S.capToNeutral z)
+
+/-- The unique full-middle cap class mapping to the forward image of the
+common cap class (X l.3414–3420, 3447–3472). -/
+noncomputable def capToMid : S.polygonCap.C.H →ₗ[k] S.Wmid.H :=
+  (LinearEquiv.ofBijective S.locMid.mapH S.lemma_6_6).symm.toLinearMap ∘ₗ
+    S.extendD.mapH ∘ₗ S.commonToVert.mapH ∘ₗ S.capToCommon
+
+/-- The forward middle-diagonal square on every cap coefficient follows
+from the comparison quasi-isomorphism (X l.3414–3420, 3447–3472). -/
+theorem cap_common_forward : S.locMid.mapH ∘ₗ S.capToMid =
+    S.extendD.mapH ∘ₗ S.commonToVert.mapH ∘ₗ S.capToCommon :=
+  LinearMap.ext fun z =>
+    (LinearEquiv.ofBijective S.locMid.mapH S.lemma_6_6).apply_symm_apply
+      (S.extendD.mapH (S.commonToVert.mapH (S.capToCommon z)))
+
+/-- Any common cap map with the prescribed neutral image agrees with the
+inverse-defined cap map (X l.3390–3395, 3414–3419). -/
+theorem capToCommon_unique (f : S.polygonCap.C.H →ₗ[k] S.Wcommon.H)
+    (hf : S.commonToNeutral.mapH ∘ₗ f = S.capToNeutral) : f = S.capToCommon :=
+  LinearMap.ext fun z => S.commonToNeutral_qi.1
+    ((LinearMap.congr_fun hf z).trans (LinearMap.congr_fun S.cap_common_neutral z).symm)
+
+/-- Any full-middle cap map with the prescribed forward image agrees with
+the inverse-defined cap map (X l.3414–3420, 3447–3472). -/
+theorem capToMid_unique (f : S.polygonCap.C.H →ₗ[k] S.Wmid.H)
+    (hf : S.locMid.mapH ∘ₗ f =
+      S.extendD.mapH ∘ₗ S.commonToVert.mapH ∘ₗ S.capToCommon) : f = S.capToMid :=
+  LinearMap.ext fun z => S.lemma_6_6.1
+    ((LinearMap.congr_fun hf z).trans (LinearMap.congr_fun S.cap_common_forward z).symm)
 
 /-- The field case of **Theorem 5.A** follows from the enhanced quotient and
 the common-prime signed cap realizations at occupied positive width tuples

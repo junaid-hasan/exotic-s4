@@ -1945,6 +1945,7 @@ import ExoticS4.Paper.Detection
 import ExoticS4.Paper.DetectionAssemblyWiring
 import ExoticS4.Paper.DetectionCapLift
 import ExoticS4.Paper.DetectionComparison
+import ExoticS4.Paper.DetectionPageGeometry
 import ExoticS4.Paper.DetectionPageSewing
 import ExoticS4.Paper.DetectionRationalFillings
 import ExoticS4.Paper.DetectionSheetReading

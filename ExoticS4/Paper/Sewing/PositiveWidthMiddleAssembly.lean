@@ -1370,7 +1370,8 @@ structure C8SewingSupportPackage (G : DerivedGluingTheory k) (K : KnotBarSphere 
 
 /-- Construct a complete `VacuumSewing G K pin` from a `C8SewingSupportPackage`, feeding
 `signedWidthTests` from `widthTests.toHasSignedWidthTests` and `lemma_6_6` from
-`middleLoc.locMid_quasiIso`. -/
+`middleLoc.locMid_quasiIso`. The old common and middle cap maps are identified
+with the unique inverse-comparison maps (X l.3390–3420, 3447–3472, 3751–3774). -/
 def C8SewingSupportPackage.toVacuumSewing {G : DerivedGluingTheory k}
     {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
     (P : C8SewingSupportPackage G K pin) : VacuumSewing G K pin where
@@ -1427,11 +1428,21 @@ def C8SewingSupportPackage.toVacuumSewing {G : DerivedGluingTheory k}
   capToNeutral := P.base.capToNeutral
   cap_initial := P.base.capInitial
   cap_neutral := P.base.capNeutral
-  capToMid := P.base.capToMid
-  capToCommon := P.base.capToCommon
-  cap_common_neutral := P.base.capCommonNeutral
-  cap_common_forward := P.base.capCommonForward
-  cap_cleave := P.base.capCleave
+  cap_cleave := by
+    have common :
+        (LinearEquiv.ofBijective P.base.commonToNeutral.mapH
+          P.base.commonToNeutralQi).symm.toLinearMap ∘ₗ P.base.capToNeutral =
+            P.base.capToCommon :=
+      LinearMap.ext fun z => (LinearEquiv.symm_apply_eq _).2
+        (LinearMap.congr_fun P.base.capCommonNeutral z).symm
+    have middle :
+        (LinearEquiv.ofBijective P.base.locMid.mapH
+          P.middleLoc.locMid_quasiIso).symm.toLinearMap ∘ₗ
+            P.base.extendD.mapH ∘ₗ P.base.commonToVert.mapH ∘ₗ P.base.capToCommon =
+              P.base.capToMid :=
+      LinearMap.ext fun z => (LinearEquiv.symm_apply_eq _).2
+        (LinearMap.congr_fun P.base.capCommonForward z).symm
+    simpa only [common, middle] using P.base.capCleave
 
 /-- **Combined C8 sewing-support theorem**:
 for any `P : C8SewingSupportPackage G K pin`, the constructed `S := P.toVacuumSewing`

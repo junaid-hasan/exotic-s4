@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Paper.DetectionComparison
+public import ExoticS4.Paper.DetectionPageGeometry
 public import ExoticS4.Paper.BasedPageLoops
 
 /-!
@@ -15,6 +15,8 @@ loops inserted into a specified tuple (X l.1991–2038, 8160–8173).
 
 namespace ExoticS4
 
+open TensorProduct
+
 variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
   {S : VacuumSewing G K pin}
@@ -25,14 +27,10 @@ is empty and its integral homotopy is constant (X l.8164–8169). -/
 theorem CapLift.exterior_empty {L : LasagnaTheory k}
     {E : ClosedEvaluation k L K.X K.o K.cutY} {j : ℕ} (D : CapLift E j) :
     (CutTangle.ofFilling D.transverse D.lift).lift.tube = ∅ ∧
-      ∀ t x, (CutTangle.ofFilling D.transverse D.lift).lift.path (t, x) = E.thom.zero := by
-  have outside (x : K.cutY.Face) : x.val ∉ (K.cap 0).closedDisk := by
-    rintro ⟨p, _, hp⟩
-    have hz : K.cutY.f x.val = 0 := x.property
-    exact (K.cap_pos 0 p).ne' ((congrArg K.cutY.f hp).trans hz)
-  refine ⟨Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_, fun t x => ?_⟩
-  · exact outside x (D.tube_cap (D.transverse.includeExterior x) hx)
-  · exact D.path_cap t (D.transverse.includeExterior x) (outside x)
+      ∀ t x, (CutTangle.ofFilling D.transverse D.lift).lift.path (t, x) = E.thom.zero :=
+  D.empty_on_clear_cut K.cutY
+    (fun x ⟨p, _, hp⟩ =>
+      (K.cap_pos 0 p).ne' ((congrArg K.cutY.f hp).trans x.property)) D.transverse
 
 /-- The tuple before localization and after placing the adapted presentations. -/
 abbrev VacuumSewing.Tuple (S : VacuumSewing G K pin) :=
@@ -53,17 +51,14 @@ structure PageFractionMap {R : Type} [CommRing R] (D : Submonoid R) {V W : Type}
   torsion : ∀ v, f v = 0 ↔ ∃ d : D, ordinaryAction d.val v = 0
 
 /-- Refinement, signed page coefficients, and the localization of both caps on the
-fixed initial sewing (F l.3118–3158, X l.1991–2028, 8164–8169). -/
+fixed initial sewing (F l.3118–3158, X l.1991–2028, 8164–8169).
+
+The supported polygon filling enters through `refineMarked`. Transversality and
+empty lifted restrictions at the page cuts are not separate hypotheses of the
+detection argument; their geometric statements are proved in
+`DetectionPageGeometry.lean` under the actual cap-clearance condition. -/
 structure DetectionPageSewing (S : VacuumSewing G K pin) (loops : BasedPageLoops pin)
     (lifts : ∀ j, CapLift S.eval j) where
-  transverse : ∀ i j, (K.polygonPairs G.lasagna j).TransverseAt (S.pageMarking.cut i)
-  /-- The restriction has empty normal tube and the constant integral trivialization;
-  the defining germ of an empty surface may have arbitrary extension away from it. -/
-  page_tube : ∀ i j, (CutTangle.ofFilling (transverse i j) (lifts j).lift).lift.tube = ∅
-  page_path : ∀ i j t x,
-    (CutTangle.ofFilling (transverse i j) (lifts j).lift).lift.path (t, x) = S.eval.thom.zero
-  cap_vac : ∀ i j, (S.pageMarking.face i).obj
-    (CutTangle.ofFilling (transverse i j) (lifts j).lift) = (S.pageMarking.face i).vacObj
   /-- The signed sweep theory at each of these three page faces. -/
   sweeps : ∀ i, SweepTheory k (S.pageMarking.face i) (S.pageMarking.geometry i)
   /-- Read the based page group in the loop indexing of those sweeps. -/
@@ -161,7 +156,8 @@ the fraction comparison, and preservation of the vacuum identity by the
 localization functor (F 3151–3164). -/
 theorem generator (a : S.Tuple) (w : loops.Words × ℤ) (x) :
     C.coefficients a (algebraMap _ _ (MvPolynomial.X w : MvPolynomial _ ℚ)) x =
-      (S.initialSewing.localized.comp _ _ _).mapH₂ ((C.loc.map _ _).mapH (C.ordinaryCoeff a w)) x := by
+      (S.initialSewing.localized.comp _ _ _).mapH₂
+        ((C.loc.map _ _).mapH (C.ordinaryCoeff a w)) x := by
   let b := C.tuple a
   let := DGCat.cohEndRing C.ordinary b
   let := DGCat.cohEndRing S.initialSewing.localized (C.loc.obj b)
@@ -181,14 +177,68 @@ theorem pinned (a : S.Tuple) (d : SweepAlgebra.oneColorDenominators loops.atPin)
 
 end DetectionPageSewing
 
+omit [CharZero k] in
+private theorem barPair_heq {C : DGCat k} (M : C.RightModule) (L : C.LeftModule)
+    {a b : C.Obj} (e : a = b) (m : (M.obj a).V) (l : (L.obj a).V)
+    (m' : (M.obj b).V) (l' : (L.obj b).V) (hm : HEq m m') (hl : HEq l l') :
+    (DGCat.barPair M L a).f (m ⊗ₜ[k] l) =
+      (DGCat.barPair M L b).f (m' ⊗ₜ[k] l') := by
+  cases e
+  cases hm
+  cases hl
+  rfl
+
+/-- The ordinary empty tuple localizes to the specified geometric empty tuple
+(X l.2023–2028, 8164–8169). -/
+theorem DetectionPageSewing.loc_empty {loops : BasedPageLoops pin}
+    {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts) :
+    C.loc.obj (C.tuple (S.initialSewing.presentation S.initialSewing.empty)) =
+      S.initialSewing.empty := by
+  exact S.initialSewing.presentation.injective (C.loc_obj _)
+
+/-- Tuple localization carries every length-zero cap chain to its specified
+width-zero insertion (F l.275–280, X l.8164–8169). Both endpoint maps are retained. -/
+theorem DetectionPageSewing.localized_capPair {loops : BasedPageLoops pin}
+    {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts)
+    (x : (S.eval.capPos.obj S.eval.face.vacObj).V)
+    (y : (S.eval.capNeg.obj S.eval.face.vacObj).V) :
+    (C.loc.pushBarTensor C.posMap C.negMap).f
+      ((DGCat.barPair C.pos C.neg _).f (C.capPos.f x ⊗ₜ[k] C.capNeg.f y)) =
+    S.zeroIncl.f (S.initialSewing.emptyPair.f
+      (S.initialPos.f x ⊗ₜ[k] S.initialNeg.f y)) := by
+  rw [S.initialSewing.zeroIncl_emptyPair]
+  refine ((C.loc.pushBarTensor_incl C.posMap C.negMap 0 _).trans
+    (congrArg (DGCat.barLayerIncl S.initialSewing.pos S.initialSewing.neg 0)
+      (C.loc.pushBarLayer_gen C.posMap C.negMap 0 _ (C.capPos.f x) (C.capNeg.f y)))).trans ?_
+  exact barPair_heq S.initialSewing.pos S.initialSewing.neg C.loc_empty _ _ _ _
+    (C.initialPos_eq x).symm (C.initialNeg_eq y).symm
+
+/-- The signed endpoint maps identify the localized length-zero pairing on all
+cap cohomology classes (F l.275–280, X l.8164–8169). -/
+theorem DetectionPageSewing.localized_capPair_mapH {loops : BasedPageLoops pin}
+    {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts)
+    (x : (S.eval.capPos.obj S.eval.face.vacObj).H)
+    (y : (S.eval.capNeg.obj S.eval.face.vacObj).H) :
+    (C.loc.pushBarTensor C.posMap C.negMap).mapH
+      ((DGCat.barPair C.pos C.neg _).mapH₂ (C.capPos.mapH x) (C.capNeg.mapH y)) =
+    S.zeroIncl.mapH (S.initialSewing.emptyPair.mapH₂
+      (S.initialPos.mapH x) (S.initialNeg.mapH y)) := by
+  obtain ⟨x, hx, rfl⟩ := GComplex.exists_cls x
+  obtain ⟨y, hy, rfl⟩ := GComplex.exists_cls y
+  simp only [GComplex.Hom.mapH_cls, GComplex.Hom.mapH₂_cls]
+  exact GComplex.cls_congr _ _ _ (C.localized_capPair x y)
+
 /-- The actual localized page bar carries the supported filling to the inclusion of its
-marked width-zero cap class (X l.8164–8169). -/
+marked width-zero cap class, using the ordinary refinement and both endpoint maps
+rather than the separate `cap_initial` equation (F l.275–280, X l.8164–8169). -/
 theorem DetectionPageSewing.marked_pair {loops : BasedPageLoops pin}
     {lifts : ∀ j, CapLift S.eval j} (C : DetectionPageSewing S loops lifts) (j : ℕ) :
     ((C.loc.pushBarTensor C.posMap C.negMap).comp C.refineCut).mapH
       (S.eval.caps.pair _ (lifts j).transverse (lifts j).lift) =
         S.zeroIncl.mapH (S.torusZero j) := by
-  rw [← C.toIni_eq, (lifts j).pair_eq]
-  exact (S.torus_width_zero j).symm
+  rw [GComplex.Hom.mapH_comp, C.refineMarked, C.localized_capPair_mapH]
+  simp only [VacuumSewing.torusZero, VacuumSewing.capToZero, LinearMap.comp_apply,
+    S.capToPos_marked, MarkedInitialSewing.pasteEmpty, LinearMap.flip_apply]
+  rfl
 
 end ExoticS4
