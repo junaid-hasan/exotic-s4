@@ -80,6 +80,11 @@ noncomputable def capBridge :
     Cap ≃ₘ⟮𝓡 4, nativeModel⟯ Cap :=
   capModelDiffeomorph.chartedSpaceCompDiffeomorph Cap
 
+/-- `capBridge.symm` is the identity on underlying points of `Cap`. -/
+theorem capBridge_symm_apply (p : Cap) :
+    (letI := capChartedSpace; capBridge.symm p) = p :=
+  congrFun (capModelDiffeomorph.coe_chartedSpaceCompDiffeomorph_symm Cap) p
+
 /-- The cap collar uses the open annulus of disk radii between `1/2` and `1`. -/
 @[expose] def annulus : Set Cap := {p | (1 / 2 : ℝ) < ‖(p.2 : ℂ)‖}
 
@@ -98,7 +103,7 @@ theorem attached_t2Space {W : Type} [TopologicalSpace W] [T2Space W] (C : Collar
     (h : IsClosed (OpenGlue.graph C.chart)) : T2Space (Attached C) := OpenGlue.t2Space h
 
 /-- The open-gluing atlas on a cap attachment in the common model. -/
-@[instance_reducible] noncomputable def attachedChartedSpace {W : Type} [TopologicalSpace W]
+@[expose, instance_reducible] noncomputable def attachedChartedSpace {W : Type} [TopologicalSpace W]
     [ChartedSpace Four W] (C : Collar W) : ChartedSpace Four (Attached C) :=
   letI := capChartedSpace
   OpenGlue.chartedSpace C.chart
@@ -115,7 +120,7 @@ theorem attached_isManifold {W : Type} [TopologicalSpace W] [ChartedSpace Four W
   OpenGlue.isManifold h h'
 
 /-- The path circling the disk once with its positive complex orientation. -/
-noncomputable def diskLoop (z : disk) : Path z z where
+@[expose] noncomputable def diskLoop (z : disk) : Path z z where
   toFun t := ⟨(Circle.expLoop t : ℂ) * (z : ℂ), by
     change dist ((Circle.expLoop t : ℂ) * (z : ℂ)) 0 < 1
     rw [dist_zero_right, norm_mul, Circle.norm_coe, one_mul]
@@ -145,7 +150,7 @@ theorem meridian_null (p : Cap) : (meridian p).Homotopic (Path.refl p) := by
   exact hr ▸ h.map f
 
 /-- The exterior loop read by keeping the torus point fixed in its marked chart. -/
-noncomputable def exteriorMeridian {W : Type} [TopologicalSpace W] (C : Collar W)
+@[expose] noncomputable def exteriorMeridian {W : Type} [TopologicalSpace W] (C : Collar W)
     (p : Cap) (hp : p ∈ annulus) : Path (C.chart.symm p) (C.chart.symm p) :=
   pathOn (meridian p) C.chart.continuousOn_symm fun t ↦ C.chart_target ▸ meridian_annulus hp t
 
@@ -212,7 +217,8 @@ theorem core_disjoint {W : Type} [TopologicalSpace W] (C : Collar W) (p : Torus)
   inner_disjoint C (by change ‖(z : ℂ)‖ ≤ 1 / 2; rw [hz]; norm_num)
 
 /-- A second polygon chart can be lifted across a previous cap attachment. -/
-noncomputable def liftCollar {W : Type} [TopologicalSpace W] (A B : Collar W) [Nonempty W] :
+@[expose] noncomputable def liftCollar {W : Type} [TopologicalSpace W] (A B : Collar W)
+    [Nonempty W] :
     Collar (Attached A) where
   chart := (OpenGlue.inlHomeomorph A.chart).symm.trans B.chart
   chart_target := by
@@ -222,7 +228,7 @@ noncomputable def liftCollar {W : Type} [TopologicalSpace W] (A B : Collar W) [N
 
 
 /-- Smoothness of a polygon attaching chart in the common four-dimensional model. -/
-def Collar.IsSmooth {W : Type} [TopologicalSpace W] [ChartedSpace Four W]
+@[expose] def Collar.IsSmooth {W : Type} [TopologicalSpace W] [ChartedSpace Four W]
     (C : Collar W) : Prop :=
   letI := capChartedSpace
   ContMDiffOn (𝓡 4) (𝓡 4) ∞ C.chart C.chart.source ∧
@@ -255,21 +261,21 @@ section FourCaps
 variable {W : Type} [TopologicalSpace W] [Nonempty W] (C : Fin 4 → Collar W)
 
 /-- The chart of polygon 1 after attaching polygon 0. -/
-noncomputable def secondCollar : Collar (Attached (C 0)) := liftCollar (C 0) (C 1)
+@[expose] noncomputable def secondCollar : Collar (Attached (C 0)) := liftCollar (C 0) (C 1)
 
 /-- The chart of polygon 2 after attaching polygons 0 and 1. -/
-noncomputable def thirdCollar : Collar (Attached (secondCollar C)) :=
+@[expose] noncomputable def thirdCollar : Collar (Attached (secondCollar C)) :=
   liftCollar (secondCollar C) (liftCollar (C 0) (C 2))
 
 /-- The chart of polygon 3 after attaching polygons 0 through 2. -/
-noncomputable def fourthCollar : Collar (Attached (thirdCollar C)) :=
+@[expose] noncomputable def fourthCollar : Collar (Attached (thirdCollar C)) :=
   liftCollar (thirdCollar C) (liftCollar (secondCollar C) (liftCollar (C 0) (C 3)))
 
 /-- The exterior with all four cap attachments, in polygon order. -/
 noncomputable abbrev AttachedFour := Attached (fourthCollar C)
 
 /-- The iterated cap atlas uses the common four-dimensional model at every stage. -/
-@[instance_reducible] noncomputable def attachedFourChartedSpace [ChartedSpace Four W] :
+@[expose, instance_reducible] noncomputable def attachedFourChartedSpace [ChartedSpace Four W] :
     ChartedSpace Four (AttachedFour C) :=
   letI := attachedChartedSpace (C 0)
   letI := attachedChartedSpace (secondCollar C)
@@ -306,7 +312,7 @@ theorem attachedFour_t2Space [T2Space W]
   exact attached_t2Space (fourthCollar C) h₃
 
 /-- The original exterior inside the space with four caps. -/
-noncomputable def includeExterior : W → AttachedFour C :=
+@[expose] noncomputable def includeExterior : W → AttachedFour C :=
   OpenGlue.inl (fourthCollar C).chart ∘ OpenGlue.inl (thirdCollar C).chart ∘
     OpenGlue.inl (secondCollar C).chart ∘ OpenGlue.inl (C 0).chart
 
@@ -318,7 +324,7 @@ theorem isOpenEmbedding_includeExterior : IsOpenEmbedding (includeExterior C) :=
         (OpenGlue.isOpenEmbedding_inl (e := (C 0).chart))))
 
 /-- The cap in each of the four polygons enters by its original product coordinates. -/
-noncomputable def includeCap (j : Fin 4) : Cap → AttachedFour C :=
+@[expose] noncomputable def includeCap (j : Fin 4) : Cap → AttachedFour C :=
   ![OpenGlue.inl (fourthCollar C).chart ∘ OpenGlue.inl (thirdCollar C).chart ∘
       OpenGlue.inl (secondCollar C).chart ∘ OpenGlue.inr (C 0).chart,
     OpenGlue.inl (fourthCollar C).chart ∘ OpenGlue.inl (thirdCollar C).chart ∘

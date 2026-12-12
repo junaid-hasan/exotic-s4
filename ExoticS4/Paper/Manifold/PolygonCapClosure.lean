@@ -1,5 +1,8 @@
-import ExoticS4.Paper.Manifold.PolygonCap
-import ExoticS4.Paper.Manifold.BundleEuler
+module
+
+public import ExoticS4.Paper.Manifold.EulerCharacteristic
+public import ExoticS4.Paper.Manifold.PolygonCap
+public import ExoticS4.Paper.Manifold.PolygonCapHelpers
 
 /-!
 # Closure under the four polygon cap attachments
@@ -9,12 +12,16 @@ characteristic zero. The open gluing preserves the Euler characteristic of
 the exterior at every step (X l.692–715, 902–904).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Set Filter Topology Metric OAI.AlgebraicTopology OAI.AlgebraicTopology.AugmentedSingular
 open scoped Manifold ContDiff
 
 namespace ExoticS4.KnotBar.PolygonCap
+
+open Helpers
 
 private theorem euler_torus : HasEulerCharacteristic ℚ Torus 0 :=
   euler_circleProd (euler_circleProd (HasEulerCharacteristic.contractible (X := PUnit))) |>.homeomorph
@@ -258,7 +265,8 @@ theorem attachedFour_compactSpace_of_radial_cover {W : Type} [TopologicalSpace W
   attachedFour_compactSpace C K (fun _ ↦ capTruncation r) hK
     (fun _ ↦ isCompact_capTruncation hr') (attachedFour_radial_cover C K hr hdis hcover)
 
-private theorem connected_attached {W : Type} [TopologicalSpace W] [ConnectedSpace W] (C : Collar W) :
+/-- Attaching one polygon cap to a connected exterior preserves connectedness. -/
+theorem connected_attached {W : Type} [TopologicalSpace W] [ConnectedSpace W] (C : Collar W) :
     ConnectedSpace (Attached C) := by
   have h : C.chart.source.Nonempty := by
     let p : Cap := (⟨1,1⟩, ⟨(3 / 4 : ℝ), by norm_num [disk, Metric.mem_ball, dist_zero_right]⟩)
@@ -302,6 +310,7 @@ theorem closedAttachedFour_euler {W : Type} [TopologicalSpace W] [T2Space W] [Co
     (hcover : ∀ x, x ∈ K ∨ ∃ j, x ∈ (C j).chart.source ∧ (C j).chart x ∈ capTruncation r)
     (hW : HasEulerCharacteristic ℚ W 2) :
     eulerChar4 (closedAttachedFour C K r hr hr' hdis hgraphs hsmooth hK hcover) = 2 :=
-  eulerChar4_eq_of_hasEulerCharacteristic _ (attachedFour_hasEulerCharacteristic C hW)
+  EulerCharacteristic.eulerChar4_eq_of_hasEulerCharacteristic _
+    (attachedFour_hasEulerCharacteristic C hW)
 
 end ExoticS4.KnotBar.PolygonCap

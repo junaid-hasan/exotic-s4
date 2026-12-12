@@ -1,6 +1,8 @@
-import ExoticS4.Lib.HomotopySphere.VanKampen.Paths
-import Mathlib.Data.List.OfFn
-import Mathlib.Topology.Subpath
+module
+
+public import ExoticS4.Lib.HomotopySphere.VanKampen.Paths
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Topology.Subpath
 
 /-!
 # Based subpaths and their product
@@ -9,6 +11,8 @@ Bring the successive segments of one path to a common basepoint using
 arbitrary tails. In traversal order the intermediate tails cancel, leaving
 the entire intervening subpath with just its two outer tails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

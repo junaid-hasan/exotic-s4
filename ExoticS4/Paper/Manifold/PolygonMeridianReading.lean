@@ -1,7 +1,9 @@
-import ExoticS4.Lib.Interfaces.HomotopySphere
-import ExoticS4.Lib.HomotopySphere.VanKampen.BasedSubdivision
-import ExoticS4.Paper.Manifold.PolygonCapClosure
-import ExoticS4.Paper.Manifold.PolygonCapFilling
+module
+
+public import ExoticS4.Lib.Interfaces.HomotopySphere
+public import ExoticS4.Lib.HomotopySphere.VanKampen.BasedSubdivision
+public import ExoticS4.Paper.Manifold.PolygonCapClosure
+public import ExoticS4.Paper.Manifold.PolygonCapFilling
 
 /-!
 # Recognition after the four marked polygon fillings
@@ -11,6 +13,8 @@ polygon circuit classes. When these circuits normally generate, the closed
 marked cap assembly of an exterior of Euler characteristic two is a
 homotopy sphere (X l.844–855, 889–907).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

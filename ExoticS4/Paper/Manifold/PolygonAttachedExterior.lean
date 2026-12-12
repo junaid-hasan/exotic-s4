@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.PolygonCapClosure
+module
+
+public import ExoticS4.Paper.Manifold.PolygonCapClosure
 
 /-!
 # Recovering the marked exterior from the four polygon cap attachments
@@ -8,6 +10,8 @@ caps. The induced homeomorphism carries the original collar meridians, with
 their chosen tails, to the positive disk-coordinate loops in that complement
 (X 692–712, 816–856).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -59,7 +63,8 @@ def attachedExteriorHomeomorph :
 theorem attachedExteriorHomeomorph_apply_val (x : W) :
     (attachedExteriorHomeomorph C x).val = includeExterior C x := rfl
 
-private theorem includeCap_mem_exterior (j : Fin 4) {p : Cap} (hp : p ∈ annulus) :
+/-- Every point of the attaching annulus lies outside the four closed half-radius caps. -/
+theorem includeCap_mem_exterior (j : Fin 4) {p : Cap} (hp : p ∈ annulus) :
     includeCap C j p ∈ (⋃ k, includeCap C k '' capTruncation (1 / 2))ᶜ := by
   rw [← range_includeExterior_eq_compl]
   exact ⟨_, (includeCap_eq_exterior C j hp).symm⟩

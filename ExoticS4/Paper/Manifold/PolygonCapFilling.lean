@@ -1,9 +1,11 @@
-import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
-import ExoticS4.Paper.Manifold.OSpaceVanKampen
-import ExoticS4.Paper.Manifold.PolygonCap
-import Mathlib.Topology.Homotopy.Product
-import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
+module
+
+public import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
+public import ExoticS4.Paper.Manifold.PolygonCap
+public import ExoticS4.Paper.Manifold.PolygonCapHelpers
+public import Mathlib.Topology.Homotopy.Product
+public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
+public import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
 
 /-!
 # Filling the polygon meridians
@@ -14,6 +16,8 @@ caps introduce no new fundamental group generators and kill their marked
 exterior meridians (X l.889–907).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -23,6 +27,8 @@ open OAI.AlgebraicTopology.VanKampen
 open scoped OAI.AlgebraicTopology.VanKampen
 
 namespace ExoticS4.KnotBar.PolygonCap
+
+open Helpers
 
 private theorem disk_contractible : ContractibleSpace disk :=
   Metric.contractibleSpace_ball (by norm_num : (0 : ℝ) < 1)
@@ -196,7 +202,10 @@ theorem attachedFour_simplyConnected_of_normalClosure (w : W) (p : Fin 4 → Cap
     simp only [F, mapLoops, toPathClass_mapBasedLoops, toPathClass_toLoop, toPathClass_one, map_trans, map_rev,
       rev_refl, Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.trans_refl]
     rw [← Path.Homotopic.Quotient.mk_map (exteriorMeridian (D j) (p j) (hp j)) (includeExteriorMap D), hm]
-    simp
+    change (Path.Homotopic.Quotient.mk (tail j)).map (includeExteriorMap D) ▷
+      (Path.Homotopic.Quotient.refl _ ▷
+        ((Path.Homotopic.Quotient.mk (tail j)).map (includeExteriorMap D)).symm) = _
+    rw [Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.trans_symm]
   have htriv (g : Loops (AttachedFour D) (includeExterior D w)) : g = 1 := by
     obtain ⟨z, rfl⟩ := includeExterior_loops_surjective D w g
     exact F.mem_ker.mp (hk (Subgroup.mem_top z))
