@@ -299,6 +299,15 @@ def chart : ℂ × ℝ → Sphere₃ := (stereographic' 3 north).symm ∘ coordi
 theorem chart_embedding : IsSmoothEmbedding 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ chart :=
   isSmoothEmbedding_comp_continuousLinearEquiv coordinates (isSmoothEmbedding_stereographic'_symm _)
 
+/-- The plotted chart is a local diffeomorphism at every point of its
+Euclidean domain (X, lines 947–955). -/
+theorem chart_isLocalDiffeomorph (x : ℂ × ℝ) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ chart x := by
+  let e := (stereographicDiffeomorph (n := 3) north).symm
+  have hf := (coordinates.toDiffeomorph.isLocalDiffeomorph x).comp
+    (hg := e.isLocalDiffeomorph (coordinates x))
+  exact hf.comp (hg := isLocalDiffeomorph_subtype_val (e (coordinates x)))
+
 /-- The plotted coordinates cover the sphere off the stereographic pole
 (X l.947–955). -/
 theorem range_chart : range chart = {north}ᶜ := by

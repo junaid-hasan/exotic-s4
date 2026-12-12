@@ -33,21 +33,24 @@ private def scaleDisc (r : ℝ) (hr : 0 < r) : ℂ ≃ₘ[ℝ] ℂ where
 
 private def coreCoordinates (r : ℝ) (v : ℂ × ℝ) : Circle × ℂ := (Circle.exp v.2, r • v.1)
 
-private theorem coreCoordinates_local (r : ℝ) (hr : 0 < r) :
-    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) ((𝓡 1).prod 𝓘(ℝ, ℂ)) ∞ (coreCoordinates r) 0 := by
+private theorem coreCoordinates_local (r : ℝ) (hr : 0 < r) (t : ℝ) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) ((𝓡 1).prod 𝓘(ℝ, ℂ)) ∞ (coreCoordinates r) (0,t) := by
   rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
-  exact ((Diffeomorph.prodComm 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ℂ ℝ ∞).isLocalDiffeomorph (0 : ℂ × ℝ)).comp
-    (hg := (isLocalDiffeomorphAt_circleExp (n := ∞) 0).prodMap ((scaleDisc r hr).isLocalDiffeomorph 0))
+  exact ((Diffeomorph.prodComm 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ℂ ℝ ∞).isLocalDiffeomorph ((0,t) : ℂ × ℝ)).comp
+    (hg := (isLocalDiffeomorphAt_circleExp (n := ∞) t).prodMap ((scaleDisc r hr).isLocalDiffeomorph 0))
 
-private theorem exists_core_germ {Φ : SolidTorus → CompanionSphere} (h : SmoothParametrization Φ) :
+/-- Given a smooth parametrization of a solid torus, it has a smooth local diffeomorphism germ in a
+complex normal coordinate and a positive real core coordinate at any real lift of the longitude
+(X, lines 947–961). -/
+theorem exists_core_germ_at {Φ : SolidTorus → CompanionSphere} (h : SmoothParametrization Φ) (t : ℝ) :
     ∃ G : ℂ × ℝ → CompanionSphere,
-      IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ G 0 ∧
-      SolidTorus.coreReading (fun q ↦ (Φ q : E)) =ᶠ[𝓝 0] fun v ↦ (G v : E) := by
+      IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ G (0,t) ∧
+      SolidTorus.coreReading (fun q ↦ (Φ q : E)) =ᶠ[𝓝 (0,t)] fun v ↦ (G v : E) := by
   obtain ⟨δ,hδ,V,e,he⟩ := h
   let k := coreCoordinates (δ/2)
-  have hk := coreCoordinates_local (δ/2) (by positivity)
-  have h0 : k 0 ∈ discDomain δ := by change ‖(δ/2) • (0 : ℂ)‖ < δ; simpa using hδ
-  let q : discDomain δ := ⟨k 0,h0⟩
+  have hk := coreCoordinates_local (δ/2) (by positivity) t
+  have h0 : k (0,t) ∈ discDomain δ := by change ‖(δ/2) • (0 : ℂ)‖ < δ; simpa using hδ
+  let q : discDomain δ := ⟨k (0,t),h0⟩
   have hι := isLocalDiffeomorph_subtype_val (I := (𝓡 1).prod 𝓘(ℝ, ℂ)) (n := ∞) q
   let g := hι.localInverse
   let j : discDomain δ → CompanionSphere := fun x ↦ (e x).val
@@ -55,10 +58,21 @@ private theorem exists_core_germ {Φ : SolidTorus → CompanionSphere} (h : Smoo
     (e.isLocalDiffeomorph x).comp (hg := isLocalDiffeomorph_subtype_val (e x))
   refine ⟨j ∘ g ∘ k,(hk.comp (hg := hι.localInverse_isLocalDiffeomorphAt)).comp (hg := hj _),?_⟩
   have hr := hι.localInverse_eventuallyEq_right.comp_tendsto
-    (show ContinuousAt k 0 from hk.contMDiffAt.continuousAt)
-  filter_upwards [hr,SolidTorus.eventually_coreReading_eq (fun q ↦ (Φ q : E))] with v hv ⟨hw,hw'⟩
-  rw [hw',he]
+    (show ContinuousAt k (0,t) from hk.contMDiffAt.continuousAt)
+  have hb : {v : ℂ × ℝ | ‖v.1‖ < 1} ∈ 𝓝 ((0,t) : ℂ × ℝ) :=
+    (isOpen_lt (continuous_norm.comp continuous_fst) continuous_const).mem_nhds (by simp)
+  filter_upwards [hr,hb] with v hv hw
+  rw [SolidTorus.coreReading_of_norm_le _ (le_of_lt hw),he]
   exact congrArg (fun x ↦ (j x : E)) (Subtype.ext hv.symm)
+
+/-- Given a smooth parametrization of a solid torus, it has a smooth local diffeomorphism germ in a
+complex normal coordinate and a positive real core coordinate at longitude one
+(X, lines 947–961). -/
+theorem exists_core_germ {Φ : SolidTorus → CompanionSphere} (h : SmoothParametrization Φ) :
+    ∃ G : ℂ × ℝ → CompanionSphere,
+      IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) (𝓡 3) ∞ G 0 ∧
+      SolidTorus.coreReading (fun q ↦ (Φ q : E)) =ᶠ[𝓝 0] fun v ↦ (G v : E) :=
+  exists_core_germ_at h 0
 
 private theorem core_sign {Φ : SolidTorus → CompanionSphere} (h : SmoothParametrization Φ)
     (o : Orientation ℝ E (Fin 4)) : IsOrientationPreservingAtCore Φ o ∨
