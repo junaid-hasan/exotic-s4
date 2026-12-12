@@ -236,7 +236,9 @@ theorem telescopeFractionMap_of (ξ : A.H) :
       AEval'.of (telescopeEnd f).mapH ((telescopeIncl f 0).mapH ξ) := by
   simp [telescopeFractionMap, LinearMap.ofAEval]
 
-private theorem X_pow_smul_aeval {M : Type} [AddCommGroup M] [Module k M]
+/-- Given a polynomial action defined by `φ`, the scalar `Xⁿ` acts by `φⁿ`
+(F l.3161–3163). -/
+theorem X_pow_smul_aeval {M : Type} [AddCommGroup M] [Module k M]
     (φ : Module.End k M) (n : ℕ) (m : AEval' φ) :
     (X ^ n : k[X]) • m = AEval'.of φ ((φ ^ n) ((AEval'.of φ).symm m)) := by
   obtain ⟨m, rfl⟩ := (AEval'.of φ).surjective m

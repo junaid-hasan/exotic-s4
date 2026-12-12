@@ -1057,6 +1057,8 @@ import ExoticS4.Lib.Homological.DeformationRetract
 import ExoticS4.Lib.Homological.DirectedComplex
 import ExoticS4.Lib.Homological.DoubleComplexEdge
 import ExoticS4.Lib.Homological.EndTelescopeFractions
+import ExoticS4.Lib.Homological.EndTelescopeFractionsMulti
+import ExoticS4.Lib.Homological.EndTelescopeFractionsShift
 import ExoticS4.Lib.Homological.EndTelescopeMaps
 import ExoticS4.Lib.Homological.EvenEndNilpotence
 import ExoticS4.Lib.Homological.FieldFormality
