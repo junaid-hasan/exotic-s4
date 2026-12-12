@@ -1,4 +1,5 @@
 import ExoticS4.Paper.Manifold.SatelliteExteriorTorusCover
+import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 
 /-!
@@ -6,7 +7,7 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 
 The contractible collar coordinate can be kept identically zero when
 representing a based overlap loop. In the actual satellite cover, that
-slice agrees pointwise with the attaching torus of the compact companion.
+slice agrees pointwise with the attaching tori of both compact constituents.
 -/
 
 open TauCeti Set Topology FundamentalGroup Multiplicative
@@ -136,6 +137,70 @@ theorem intoCompanion_basis_symm (m n : ℤ) :
   funext t
   apply Subtype.ext
   exact exteriorTorusCover_collar_zero_companion p hp (torusCurve m n t)
+
+private abbrev linkInCover := exteriorTorusCoverLinkEquiv p hp
+
+/-- The marked attaching point in the compact four-plat exterior. -/
+abbrev linkBoundaryBase : FourPlat.Exterior := FourPlat.crossingBoundary (1, 1)
+
+theorem linkBoundaryBase_eq :
+    linkBoundaryBase = FourPlat.boundaryMap 1 (1, 1) := by
+  change FourPlat.boundaryMap 1 (1 * (1 : Circle) ^ _, 1) = _
+  simp
+
+theorem linkBoundaryBase_in_cover :
+    linkInCover p hp linkBoundaryBase = (S p hp).linkBase := by
+  apply Subtype.ext
+  exact (exteriorTorusCover_collar_zero p hp (1, 1)).symm
+
+/-- Inclusion of the compact link exterior induces the based group equivalence into
+its region in the actual marked cover (X l.953–961). -/
+def linkCoverEquiv :
+    FundamentalGroup FourPlat.Exterior linkBoundaryBase ≃*
+      FundamentalGroup (S p hp).linkRegion (S p hp).linkBase :=
+  MulEquiv.ofBijective _ (mapOfEq_bijective (linkInCover p hp) (linkBoundaryBase_in_cover p hp))
+
+/-- The compact link boundary slope in the original preferred torus coordinates. -/
+def linkBoundarySlope (m n : ℤ) : Path linkBoundaryBase linkBoundaryBase :=
+  (torusCurve m n).map FourPlat.crossingBoundary.continuous
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Every overlap slope maps to its original compact link boundary loop. -/
+theorem intoLink_basis_symm (m n : ℤ) :
+    (S p hp).intoLink ((S p hp).basis.symm (ofAdd m, ofAdd n)) =
+      linkCoverEquiv p hp (classOf (linkBoundarySlope m n)) := by
+  rw [TorusCover.basis_symm_torusCurve]
+  change FundamentalGroup.map (ContinuousMap.inclusion inter_subset_left) (S p hp).overlapBase
+      (classOf ((torusCurve m n).map (S p hp).zeroSlice.continuous)) =
+    FundamentalGroup.mapOfEq (linkInCover p hp).toFun (linkBoundaryBase_in_cover p hp)
+      (classOf (linkBoundarySlope m n))
+  rw [FundamentalGroup.map_fromPath, mapOfEq_classOf]
+  apply congrArg classOf
+  apply Path.ext
+  funext t
+  apply Subtype.ext
+  exact exteriorTorusCover_collar_zero p hp (torusCurve m n t)
+
+/-- The positive preferred longitude coordinate agrees with the framing-corrected
+compact longitude `FourPlat.exteriorCrossingLongitude` (X l.953–961, l.1034–1039). -/
+theorem linkBoundarySlope_longitude :
+    linkBoundarySlope 0 1 =
+      FourPlat.exteriorCrossingLongitude.cast linkBoundaryBase_eq linkBoundaryBase_eq := by
+  apply Path.ext
+  funext t
+  change FourPlat.boundaryMap 1 (FourPlat.crossingCoordinates (torusCurve 0 1 t)) =
+    FourPlat.boundaryMap 1 (torusCurve (-FourPlat.crossingFramingNumber) 1 t)
+  apply congrArg (FourPlat.boundaryMap 1)
+  rw [torusCurve_apply, torusCurve_apply]
+  change (Circle.exp (2 * Real.pi * (↑(0 : ℤ) * (t : ℝ))) *
+      Circle.exp (2 * Real.pi * (↑(1 : ℤ) * (t : ℝ))) ^ (-FourPlat.crossingFramingNumber), _) = _
+  apply Prod.ext
+  · simp only [Int.cast_zero, Int.cast_one, zero_mul, mul_zero, one_mul, Circle.exp_zero,
+      ← Circle.exp_zsmul]
+    apply congrArg Circle.exp
+    rw [zsmul_eq_mul]
+    ring
+  · rfl
 
 end MarkedSatellite
 
