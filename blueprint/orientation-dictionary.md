@@ -65,6 +65,34 @@ additional identification and its event squares. Transpose alone cannot do so.
 
 ## Morse phases and the k7 test
 
+[`Blanchet/SeamEvaluation.lean`](../ExoticS4/Lib/Gl2/Blanchet/SeamEvaluation.lean)
+now implements the local contraction of BHPW (2.23), **702–777**, on TauCeti's
+full equivariant rank-two circle algebra. The positive blue state `a`, negative
+blue state `b` and red state `c` contract to `c ε(a conjugate(b))`. In circle
+coordinates this is `c (a₁ b₀ - a₀ b₁)`. The matrix in `(1,x)` is
+`[[0,-1],[1,0]]`, with determinant one over every commutative base ring.
+It gives the theta evaluations `0,+1,-1`, including Example 2.12's negative
+dotted cup, and proves dot-moving with `x` replaced by `h-x`. Two cup tests
+reconstruct an arbitrary blue state. Here `h=e₁` and `t=-e₂`, before any
+specialization. This is the local algebra of the binding; it does not yet
+construct cut surfaces, embedded foams, the local-relation quotient or the
+comparison foams `Iω`. Thus it does not determine the general event phases
+of F **1272–1283**.
+
+[`Blanchet/CircleMembrane.lean`](../ExoticS4/Lib/Gl2/Blanchet/CircleMembrane.lean)
+contracts the red disk with the blue coevaluation in TauCeti's trace-dual
+basis `(x-e₁,1)`. With the incoming blue state on the negative facet and the
+positive test first in the binding contraction, the resulting operator is
+exactly conjugation. It is involutive, fixes the cup, negates the cap,
+preserves multiplication and negates comultiplication when all circle states
+are conjugated. These are the local Morse phases `+1,-1,+1,-1`, including
+the equivariant correction in the coproduct. Gluing any positive test gives
+the original binding contraction. This computes the local circle membrane
+of BHPW Example 4.4, **1172–1192**, in the specified convention. It does not
+construct `Iω` for general completed webs or identify arbitrary oriented
+Morse or Reidemeister placements, recuts, or geometric framing transport
+with the reference comparisons of F **1272–1283**.
+
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
 
