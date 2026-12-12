@@ -25,6 +25,42 @@ namespace ExoticS4.GComplex
 
 open DirectSum TensorProduct
 
+section CommRingBounds
+
+variable {k : Type} [CommRing k] {A B : GComplex k}
+
+/-- Upper bound `CohHLE n` passes along any chain map injective on cohomology
+(X 5862–5864). -/
+theorem CohHLE.of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH) {n : ℤ}
+    (hB : B.CohHLE n) : A.CohHLE n := by
+  intro h q hh
+  rw [eq_bot_iff]
+  intro ξ hξ
+  have hm := φ.mapH_mem_Hdeg hξ
+  rw [hB h q hh, Submodule.mem_bot] at hm
+  rw [Submodule.mem_bot]
+  exact hφ (hm.trans (map_zero φ.mapH).symm)
+
+/-- Upper bound `CohHLE n` passes along any chain map surjective on cohomology
+(X 5862–5864). -/
+theorem CohHLE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH) {n : ℤ}
+    (hA : A.CohHLE n) : B.CohHLE n := by
+  intro h q hh
+  rw [eq_bot_iff]
+  intro η hη
+  obtain ⟨ξ, rfl⟩ := hφ η
+  have hproj : A.HProj (h, q) ξ = 0 := by
+    have hm := A.HProj_mem (h, q) ξ
+    rw [hA h q hh, Submodule.mem_bot] at hm
+    exact hm
+  obtain ⟨y, hy, hydeg, hyeq⟩ := B.exists_cls_of_mem_Hdeg hη
+  have hBproj : B.HProj (h, q) (φ.mapH ξ) = φ.mapH ξ := by
+    rw [← hyeq, B.HProj_cls]
+    exact B.cls_congr _ hy (B.proj_of_mem (h, q) hydeg)
+  rw [Submodule.mem_bot, ← hBproj, ← φ.mapH_HProj (h, q) ξ, hproj, map_zero]
+
+end CommRingBounds
+
 variable {k : Type} [Field k]
 
 /-- The induced bigraded subcomplex of cocycles. -/
@@ -208,26 +244,6 @@ theorem hdeg_eq_bot_of_injective (φ : Hom A B) (hφ : Function.Injective φ.map
   have hg := φ.mapH_mem_Hdeg hξ
   rw [hB, Submodule.mem_bot] at hg
   exact (Submodule.mem_bot k).mpr (hφ (hg.trans (map_zero _).symm))
-
-/-- A degree-preserving map injective on cohomology transfers upper bounds (X 5862–5864). -/
-theorem CohHLE.of_injective (φ : Hom A B) (hφ : Function.Injective φ.mapH)
-    {bound : ℤ} (hB : B.CohHLE bound) : A.CohHLE bound :=
-  fun h q hh => hdeg_eq_bot_of_injective φ hφ (hB h q hh)
-
-/-- A degree-preserving map surjective on cohomology transfers homological
-upper bounds to its target (X l.5862–5864). -/
-theorem CohHLE.of_surjective (φ : Hom A B) (hφ : Function.Surjective φ.mapH)
-    {bound : ℤ} (hA : A.CohHLE bound) : B.CohHLE bound := by
-  intro h q hh
-  rw [eq_bot_iff]
-  intro ξ hξ
-  obtain ⟨x, hd, hx, rfl⟩ := B.exists_cls_of_mem_Hdeg hξ
-  obtain ⟨η, hη⟩ := hφ (B.cls x hd)
-  have hg := A.HProj_mem (h, q) η
-  rw [hA h q hh, Submodule.mem_bot] at hg
-  have hi := φ.mapH_HProj (h, q) η
-  rw [hg, map_zero, hη, B.HProj_cls] at hi
-  exact (Submodule.mem_bot k).mpr ((B.cls_congr _ hd (B.proj_of_mem (h, q) hx)).symm.trans hi.symm)
 
 /-- A tensor bidegree vanishes if every splitting has a vanishing factor (X 4342–4343). -/
 theorem tensor_hdeg_eq_bot {h q : ℤ}

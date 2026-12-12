@@ -2639,6 +2639,7 @@ import ExoticS4.Paper.PlanarHom.Model
 import ExoticS4.Paper.PlanarHom.Prop7_2Assembly
 import ExoticS4.Paper.PlanarHom.Propagation
 import ExoticS4.Paper.PlanarHom.PureLabelPadding
+import ExoticS4.Paper.PlanarHom.PureLabelSubquotient
 import ExoticS4.Paper.PlanarHom.Recovery
 import ExoticS4.Paper.PlanarHom.Shuffle
 import ExoticS4.Paper.PlanarHom.SignedCollaredCutAssembly
