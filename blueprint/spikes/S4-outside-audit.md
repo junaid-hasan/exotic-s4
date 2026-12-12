@@ -59,6 +59,19 @@ Across the 390 merged outside PRs, 447 new files (446 Lean modules plus
   and cleaned docstrings across 5 `Paper/` subdirectory assemblies
   (`PointedHandleFiltrationAssembly`, `MatchedExternalCharacterRigidityAssembly`,
   `SkeinWidthAssembly`, `PositiveWidthMiddleAssembly`, `RouteBSeamSlotFillingAssembly`).
+- **PRs #1925, #1926, #1928, #1929, #1931, #1934**: cleaned conditional docstrings across all
+  41 remaining overclaim-flagged files in `ExoticS4/Lib/` (`Algebra`, `Annular`, `ArcGroup`,
+  `Gl2`, `Gluing`, `Homological`, `Movie`, and `Strict`), stating explicit hypotheses and
+  removing "end-to-end" / "unconditional" / "flagship" / "master theorem" phrasing.
+- **PRs #1937, #1938, #1940, #1941, #1942, #1943, #1944**: cleaned conditional docstrings
+  across all 45 remaining overclaim-flagged files in `ExoticS4/Paper/` (`Characters`,
+  `Manifold`, `Handles`, `Heart`, `HomotopySphere`, `NeutralSewing`, `PageEstimate`,
+  `PlanarHom`, top-level `Paper/`, and standalone `AnnularHeartWiring.lean`).
+- **PR #1945**: expanded `ExoticS4/Paper/FullDetectionBridge.lean`'s docstring on
+  `smooth_poincare_dimension_four_false_of_fullPackage` to state plainly that it discards
+  14 of 16 conjuncts of `exists_full_exotic_s4_of_fullPackage`, uses only
+  `DetectionSetup.isEmpty_diffeo` together with `KnotBarEulerCover.homotopyEquiv_sphere`,
+  and enumerates every assumed input in `FullDetectionPackage`.
 
 ## 2. Overclaiming Docstrings
 
@@ -84,108 +97,109 @@ directly to `DetectionSetup.isEmpty_diffeo` from `ExoticS4/Paper/Detection.lean`
 | File | Conditional theorem(s) | Status |
 | --- | --- | --- |
 | `ExoticS4/Paper/DetectionAssemblyWiring.lean` | `exists_exotic_sphere_of_cubeInputs`, `smooth_poincare_dimension_four_false_of_cubeInputs`, `exists_exotic_s4_detection_of_assembledInputs`, `smooth_poincare_dimension_four_false_of_assembledInputs` | Docstrings fixed in PR #1910 |
-| `ExoticS4/Paper/FullDetectionBridge.lean` | `exists_full_exotic_s4_of_fullPackage`, `smooth_poincare_dimension_four_false_of_fullPackage` | Docstrings fixed in PR #1910 |
+| `ExoticS4/Paper/FullDetectionBridge.lean` | `exists_full_exotic_s4_of_fullPackage`, `smooth_poincare_dimension_four_false_of_fullPackage` | Docstrings fixed in PR #1910; detailed input/proof audit in PR #1945 |
 | `ExoticS4/Paper/GeometricCapRealizationBridge.lean` | `FramedCapDetectionInputs.smooth_poincare_dimension_four_false`, `smooth_poincare_dimension_four_false_of_framedCapFullPackage`, `smooth_poincare_dimension_four_false_of_framedCapInputs` | Docstrings fixed in PR #1910 |
 | `ExoticS4/Paper/SeamModulesEndgameBridge.lean` | `exists_exotic_sphere_of_seamEndgameInputs`, `smooth_poincare_dimension_four_false_of_seamEndgameInputs` | Docstrings fixed in PR #1910 |
 | `ExoticS4/Paper/PageEstimate/MarkedCollarSupportBridge.lean` | `smooth_poincare_dimension_four_false_of_collarInputs` | Docstrings fixed in PR #1910 |
 
-### 2.2 Remaining Files with "end-to-end" / "unconditional" / "flagship" Overclaim Phrasing
+### 2.2 Follow-Up Cleanup of the 86 Files with "end-to-end" / "unconditional" / "flagship" Phrasing
 
 Automated scanning flagged **108** outside-added files (all by `ahmadhashi`) with
 overclaiming docstring phrases (`end-to-end`, `unconditional`, `zero sorrys`, `headline`,
-`flagship`). Twenty-six high-priority files were cleaned in PRs #1910–#1921. The remaining
-files still containing such phrasing in docstrings are listed below for follow-up cleanup:
+`flagship`). Twenty-six high-priority files were cleaned in PRs #1910–#1921, and all
+**86** remaining files (including 4 borderline files with `unconditional` in filenames/imports)
+have now been cleaned in comments-only PRs **#1925–#1944** (**0** remaining):
 
-Remaining overclaim-flagged files (86):
+Cleaned overclaim-flagged files (86 of 86; 0 remaining):
 
-| File | Hits | Sample line |
-| --- | ---: | --- |
-| `ExoticS4/Lib/Algebra/SquareRootSectorSeparabilityAssembly.lean` | 1 | L875: ``/-- End-to-end separability, formal unramifiedness, translation invariance, and direct-summand`` |
-| `ExoticS4/Lib/Annular/CurvedBeadArcTraceAssembly.lean` | 4 | L31: ``and 'portCocycle' modulo 'curvedRelations', unconditional vanishing of`` |
-| `ExoticS4/Lib/Annular/MatchingTraceComparison.lean` | 15 | L31: ``2. Unconditional Proposition 7.2(1) support ('CohHLE 0', 'CohGE 0'), concentration on 'δ = 0'`` |
-| `ExoticS4/Lib/Annular/RadialAdjunctionDefectAssembly.lean` | 4 | L52: ``unconditionally an involutive natural group automorphism of 'W.Flag', and derives explicit`` |
-| `ExoticS4/Lib/ArcGroup/KernelTriviality.lean` | 2 | L1911: ``/-- End-to-end isomorphism 'L⁺PGL₂ ≅ Spec P' (in coordinates 'PGL2Arc K ≅ P') from projective`` |
-| `ExoticS4/Lib/ArcGroup/Reduction/ComoduleShapiroShearReductionAssembly.lean` | 18 | L39: ``linearly reductive coalgebras, unconditional vanishing of positive Hochschild and cosimplicial`` |
-| `ExoticS4/Lib/ArcGroup/Unipotent/UnipotentJetCohomologyAssembly.lean` | 2 | L1211: ``/-- End-to-end isomorphism 'PGL2Arc K ≅ P' from projective matrix jet coverage. -/`` |
-| `ExoticS4/Lib/Gl2/BrundanStroppel/AllArityBound.lean` | 3 | L8: ``This file closes node 'III.2f' ('GComplex.BrundanStroppelBound') unconditionally for every arity`` |
-| `ExoticS4/Lib/Gl2/Tangle/Movie/MM10TetrahedronRecutAssembly.lean` | 1 | L1613: ``'algebraMap k R' is injective, then 'c = 1' unconditionally (even over a subsingleton ring). -/`` |
-| `ExoticS4/Lib/Gl2/Tangle/Movie/MM6RecutUnitAssembly.lean` | 4 | L77: ``interface, unconditional and injective-scalar bundled assemblies, and`` |
-| `ExoticS4/Lib/Gl2/Tangle/Movie/ReidemeisterRecutTypeIAssembly.lean` | 2 | L44: ``homotopy comparison), and the unconditional bare-circle obstruction (two orthogonal nontrivial`` |
-| `ExoticS4/Lib/Gl2/Tangle/Reidemeister/ReidemeisterOneTwoContractionAssembly.lean` | 1 | L1405: ``vanish unconditionally. -/`` |
-| `ExoticS4/Lib/Gl2/Tangle/SweepAround/SweepNestedR2BraidWordAssembly.lean` | 1 | L79: ``fifteen leaf modules into a single end-to-end coherence interface.`` |
-| `ExoticS4/Lib/Gl2/Tangle/TangleDiagramKoszulMirrorAssembly.lean` | 5 | L1790: ``/-- Unconditional entry transposition for 'mirrorMap' (removing the admissibility hypothesis by`` |
-| `ExoticS4/Lib/Gluing/ArcMovieFunctoriality.lean` | 4 | L2: ``Arc-theory 'SphericalFunctoriality', concrete equatorial unknot 'FramedLink', and end-to-end`` |
-| `ExoticS4/Lib/Gluing/OneInputDiskMovies.lean` | 1 | L997: ``/-- **Unconditional one-input exterior** (MWW l.1045–1076; F l.203–207, 1294–1302): every`` |
-| `ExoticS4/Lib/Gluing/SmallDiskMovieLaws.lean` | 5 | L10: ``This module wires the unconditional nullary and one-input disk movies of`` |
-| `ExoticS4/Lib/Gluing/SweepAlgebra/CollisionWidthCapAssembly.lean` | 1 | L1558: ``/-- End-to-end paired-unit summary instantiated from 'width_regularization_paired_unit'`` |
-| `ExoticS4/Lib/Gluing/SweepAlgebra/CyclicSweepTrace.lean` | 1 | L1002: ``/-! ## Section 4: End-to-end assembly from a commuting regularized sweep family -/`` |
-| `ExoticS4/Lib/Gluing/SweepAlgebra/SweepDescentRealization.lean` | 4 | L10: ``# End-to-end sweep descent realization, width-regularized cap compression, and completion transfer`` |
-| `ExoticS4/Lib/Gluing/SweepAlgebra/WidthRegularization.lean` | 1 | L1680: ``/-- End-to-end algebraic width-'m' sweep regularization and paired leading-unit theorem`` |
-| `ExoticS4/Lib/Gluing/SweepTheoryAssembly.lean` | 1 | L1064: ``/-- Specialized end-to-end assembly of 'SweepTheory k F G' from a 'CyclicSweepFamily'`` |
-| `ExoticS4/Lib/Homological/DGCat/RelativeBarSkeletaSupportAssembly.lean` | 1 | L2150: ``/-- **Master Theorem 4 (End-to-End Vanishing of Bar Cohomology & Stabilized Relative Skeleta`` |
-| `ExoticS4/Lib/Homological/DoubleComplexEdge.lean` | 2 | L1075: ``/-- The unconditional top-edge projection 'edgeToE2Zero n : K.HTot n →ₗ[R] K.E2 0 n', sending a`` |
-| `ExoticS4/Lib/Homological/GComplexRetractKoszulAssembly.lean` | 1 | L2599: ``/-- **Master Theorem 4 (End-to-End Field Formality, Relative Bound, Sign Descent & Telescope`` |
-| `ExoticS4/Lib/Homological/Hochschild/CyclicInsertionRankAssembly.lean` | 3 | L45: ``4. **End-to-end cyclic-evaluation survival & rank theorem**: combines a balanced`` |
-| `ExoticS4/Lib/Homological/Hochschild/DualNumbers.lean` | 1 | L17: ``'blueprint/notes-B-sec6-7.md' Headline 2 & §C.3(a)).`` |
-| `ExoticS4/Lib/Homological/Hochschild/ReducedUnreducedHochschildAssembly.lean` | 1 | L1814: ``/-- Canonical end-to-end assembly of 'ReducedUnreducedHochschildMasterPackage' for any`` |
-| `ExoticS4/Lib/Homological/PantsLocalHomology.lean` | 9 | L32: ``* 'properCuffMap_injective': unconditional injectivity of the restricted cuff map for every`` |
-| `ExoticS4/Lib/Homological/RayReduction.lean` | 1 | L884: ``/-- **Paper X Lemma 10.4 (headline ray-reduction lower bound).**`` |
-| `ExoticS4/Lib/Movie/ExceptionalQuadrupleModelAssembly.lean` | 5 | L79: ``the end-to-end germ-to-reference normalization pipeline`` |
-| `ExoticS4/Lib/Movie/FlagQuadrupleBranchChartsAssembly.lean` | 5 | L60: ``branch charts with projection extensions, and the end-to-end MM8 partial-`` |
-| `ExoticS4/Lib/Movie/LeeGraftOrientationAssembly.lean` | 12 | L43: ``and outer ('B'-side) spectator sheet preservation, unconditional empty-seam ('0'-circle) graft`` |
-| `ExoticS4/Lib/Movie/LeeLasagnaSphere.lean` | 1 | L2210: ``/-- Unconditional ball substitution for 'evaluateClosed' along any index`` |
-| `ExoticS4/Lib/Movie/LeeLasagnaTheory.lean` | 6 | L2: ``The unconditional, concrete, nontrivial lasagna algebra and skein lasagna theory`` |
-| `ExoticS4/Lib/Movie/PoleMeridianTubeAssembly.lean` | 7 | L46: ``post-chosen outer collars, unconditional 'RelativeSlabRealization' of pole`` |
-| `ExoticS4/Lib/Movie/ProjectionMultisheetMM7Assembly.lean` | 7 | L57: ``supported framed ambient diffeotopies into an end-to-end normal-form`` |
-| `ExoticS4/Lib/Movie/SphericalCobordismAssembly.lean` | 6 | L18: ``('SphericalEvaluation', 'SphericalLee'), and the unconditional Lee lasagna theory`` |
-| `ExoticS4/Lib/Strict/DGHullMoritaTowerAssembly.lean` | 5 | L4: ``end-to-end Route S Morita descent (Paper F §2.4 & §3 l.299–311, 1328–1340; nodes K.0, K.3,`` |
-| `ExoticS4/Lib/Strict/HochschildSlidePrefixRigidityAssembly.lean` | 2 | L1012: ``'c • b_∅ = 0 → c = 0' unconditionally. -/`` |
-| `ExoticS4/Lib/Strict/RelativeFubiniGluingAssembly.lean` | 3 | L68: ``seven master synthesis theorems delivering end-to-end strict relative gluing, Fubini`` |
-| `ExoticS4/Paper/AnnularCocenterTraceWiring.lean` | 25 | L25: ``2. **Unconditional matching foam and arc disk trace comparisons**:`` |
-| `ExoticS4/Paper/AnnularHeartAssembly.lean` | 6 | L23: ``package ('MatchingDiskTraceComparison') with unconditional instantiation for`` |
-| `ExoticS4/Paper/AnnularHeartWiring.lean` | 10 | L40: ``'TauCeti.CommHopfAlgCat.essImage_pointsFunctor', giving an unconditional`` |
-| `ExoticS4/Paper/Characters/ComplexRigidPin.lean` | 10 | L9: ``# Unconditional rigid two-prime matched pins directly over 'ℂ' and C7 wiring`` |
-| `ExoticS4/Paper/Characters/ConcreteMatchedPin.lean` | 2 | L17: ``symbolic Jacobian rank-three criterion, constituent density, and unconditional existence of a`` |
-| `ExoticS4/Paper/Characters/ConcretePinExternalRigidity.lean` | 7 | L25: ``4. The 'satellitePin_*' theorems and the headline theorem`` |
-| `ExoticS4/Paper/Characters/ConcretePinIntegralCycleFace.lean` | 27 | L2: ``import ExoticS4.Paper.Characters.UnconditionalCycleFace`` |
-| `ExoticS4/Paper/Characters/ConcretePinIntegralDescent.lean` | 10 | L3: ``import ExoticS4.Paper.Characters.UnconditionalPinTests`` |
-| `ExoticS4/Paper/Characters/CycleFaceMultiplicativeIndependence.lean` | 6 | L31: ``'exists_unconditional_cycleFace_trace_prescriptions_of_nonzero_defects_functionField'`` |
-| `ExoticS4/Paper/Characters/CycleFacePinAssembly.lean` | 12 | L9: ``external rigidity and pole exclusion ('ConcretePinExternalRigidity'), and unconditional 'ℂ'-valued`` |
-| `ExoticS4/Paper/Characters/DetectionPinAssembly.lean` | 10 | L4: ``import ExoticS4.Paper.Characters.UnconditionalCycleFace`` |
-| `ExoticS4/Paper/Characters/DoubleTwistMatchingRigidityAssembly.lean` | 4 | L402: ``/-- Every 'DoubleTwistCurveDiscriminantPackage' exists unconditionally whenever '5 ≤ \|n\|'. -/`` |
-| `ExoticS4/Paper/Characters/GoodPrimeSequenceAssembly.lean` | 2 | L475: ``/-- Unconditional assembly of 'GoodPrimeSequencePackage' from`` |
-| `ExoticS4/Paper/Characters/SatellitePinMatchingAssembly.lean` | 1 | L416: ``/-- Unconditional construction of 'PSL2AutomorphismData' for every automorphism`` |
-| `ExoticS4/Paper/Characters/TwoPrimeRigidMatchedPin.lean` | 1 | L22: ``unconditional finite-word pole exclusion over every Noetherian ring 'R'.`` |
-| `ExoticS4/Paper/Characters/UnconditionalCycleFace.lean` | 19 | L6: ``import ExoticS4.Paper.Characters.UnconditionalPinTests`` |
-| `ExoticS4/Paper/Characters/UnconditionalPinTests.lean` | 11 | L9: ``# Unconditional pin-slice test points and projective prescriptions`` |
-| `ExoticS4/Paper/FramedCollarOperadAssembly.lean` | 6 | L369: ``/-- Construct the unified 'FramedShellOperadPackage' unconditionally from any`` |
-| `ExoticS4/Paper/Handles/BoundaryStrictnessAssembly.lean` | 2 | L37: ``bidegree '(2, -2)' two-sided homotopy inverse and therefore transfers unconditionally across`` |
-| `ExoticS4/Paper/Handles/CableCuffTransportAssembly.lean` | 2 | L400: ``/-- Unconditional self-collar and Heegaard-splitting package on the rounded genus-two bar 45 end`` |
-| `ExoticS4/Paper/Handles/CuffJetSplittingLocalizationAssembly.lean` | 1 | L78: ``end-to-end localization and three-cuff vanishing theorems.`` |
-| `ExoticS4/Paper/Heart/Lemma11_4Assembly.lean` | 13 | L2: ``Paper X, Lemma 11.4 (lines 6970–7067): end-to-end assembly of signed Euler character accounting,`` |
-| `ExoticS4/Paper/Heart/PageSupportAssembly.lean` | 26 | L2: ``Paper X, Sections 11.2–11.6 & Theorems 11.1 / 13.1: end-to-end wiring of 'Lemma11_4Assembly',`` |
-| `ExoticS4/Paper/Heart/QuantumSorting.lean` | 4 | L49: ``'DGCat.SimpleFiltration.exists_bottomLayer_of_simple': unconditional bottom-layer packages`` |
-| `ExoticS4/Paper/HomotopySphere/AugmentedSingularLocalHomologyAssembly.lean` | 3 | L67: ``establishing end-to-end subdivision–excision–local-homology coherence, complete Euclidean`` |
-| `ExoticS4/Paper/HomotopySphere/HomotopySphereRecognitionAssembly.lean` | 2 | L1390: ``(mathlibEulerChar4 X)' holds unconditionally via 'Finiteness.finiteHomology_of_manifold'. -/`` |
-| `ExoticS4/Paper/HomotopySphere/SingularHomologyExcisionAssembly.lean` | 1 | L66: ``acyclicity synthesis, disjoint-cover splitting, and an end-to-end Eilenberg–Steenrod axiom`` |
-| `ExoticS4/Paper/Manifold/AEndFramedIsotopyAssembly.lean` | 2 | L80: ``seam-3 slots ('1\|3', '2\|3', '0\|3') and proves three flagship end-to-end master theorems`` |
-| `ExoticS4/Paper/Manifold/BarHeegaardPantsAssembly.lean` | 6 | L33: ``'PolygonSectorCollar', and 'DrilledBarRetainedPerimeter'. Proves unconditionally that`` |
-| `ExoticS4/Paper/Manifold/BundleCornerArtinMonodromyAssembly.lean` | 4 | L80: ``'pathGroupEquiv') and proves three flagship end-to-end master theorems bridging all 15 leaves.`` |
-| `ExoticS4/Paper/Manifold/FourPlatCrossingAssembly.lean` | 4 | L266: ``/-- Canonical instance of 'FourPlatOverlapPackage' built unconditionally from`` |
-| `ExoticS4/Paper/Manifold/KnotBarSphereAssembly.lean` | 4 | L41: ``3. **Four-bar closed manifold & end-to-end C6 constructors**:`` |
-| `ExoticS4/Paper/Manifold/ProductBarThetaRoundingAssembly.lean` | 7 | L81: ``'SmoothRoundedOuterCuffData', and proves the end-to-end smooth rounded-cuff surface-word`` |
-| `ExoticS4/Paper/Manifold/SatelliteKnotBarAssembly.lean` | 6 | L26: ``with the unconditional companion words of 'SatelliteCompanionCoverWords' to produce a`` |
-| `ExoticS4/Paper/NeutralSewing/NeutralSewingAssembly.lean` | 9 | L25: ``'CohHLE'. We also provide the unconditional chain retraction, cohomology splitting, and`` |
-| `ExoticS4/Paper/PageEndComparisonWiring.lean` | 1 | L776: ``/-! ### End-to-end Verdier fraction theorems from variables and face slides -/`` |
-| `ExoticS4/Paper/PageEstimate/FourHoledPageTraceAssembly.lean` | 11 | L16: ``proves unconditionally by induction that 'pass D n', 'cheb (pass D n) m',`` |
-| `ExoticS4/Paper/PageEstimate/PageEstimateSupportTruncationAssembly.lean` | 5 | L56: ``Unifies all 14 'Paper.PageEstimate' leaves into 'PageEstimateMasterCertificate', an end-to-end`` |
-| `ExoticS4/Paper/PageLocalizationAssembly.lean` | 16 | L2439: ``/-! ### Unconditional fraction clearing and torsion for 'C.loc.perverseFiniteFunctor' -/`` |
-| `ExoticS4/Paper/PageQuotientFaithfulness.lean` | 1 | L892: ``/-- End-to-end thick-envelope full faithfulness from 'PageEndComparison' and`` |
-| `ExoticS4/Paper/PageVerdierFractionsConeAssembly.lean` | 12 | L72: ``Unifies all fourteen leaf modules into unconditional`` |
-| `ExoticS4/Paper/PlanarHom/CutComplexTensorTransfer.lean` | 8 | L37: ``and specializes unconditionally to reduced-foam and matching-disk diagonal endobimodules`` |
-| `ExoticS4/Paper/PlanarHom/MatchingFoamConcentration.lean` | 18 | L8: ``# Unconditional matching foam concentration and multi-track tensor bounds`` |
-| `ExoticS4/Paper/PlanarHom/Prop7_2Assembly.lean` | 10 | L414: ``discharging 'bs' unconditionally. -/`` |
-| `ExoticS4/Paper/PolarBlowupShellMotionAssembly.lean` | 2 | L2169: ``/-- Construct 'SimultaneousPolarProjectionPackage' unconditionally from a chamber 'U ⊆ R'`` |
+| File | Original hits | Cleanup PR | Original sample line |
+| --- | ---: | --- | --- |
+| `ExoticS4/Lib/Algebra/SquareRootSectorSeparabilityAssembly.lean` | 1 | PR #1925 | L875: ``/-- End-to-end separability, formal unramifiedness, translation invariance, and direct-summand`` |
+| `ExoticS4/Lib/Annular/CurvedBeadArcTraceAssembly.lean` | 4 | PR #1925 | L31: ``and 'portCocycle' modulo 'curvedRelations', unconditional vanishing of`` |
+| `ExoticS4/Lib/Annular/MatchingTraceComparison.lean` | 15 | PR #1925 | L31: ``2. Unconditional Proposition 7.2(1) support ('CohHLE 0', 'CohGE 0'), concentration on 'δ = 0'`` |
+| `ExoticS4/Lib/Annular/RadialAdjunctionDefectAssembly.lean` | 4 | PR #1925 | L52: ``unconditionally an involutive natural group automorphism of 'W.Flag', and derives explicit`` |
+| `ExoticS4/Lib/ArcGroup/KernelTriviality.lean` | 2 | PR #1925 | L1911: ``/-- End-to-end isomorphism 'L⁺PGL₂ ≅ Spec P' (in coordinates 'PGL2Arc K ≅ P') from projective`` |
+| `ExoticS4/Lib/ArcGroup/Reduction/ComoduleShapiroShearReductionAssembly.lean` | 18 | PR #1925 | L39: ``linearly reductive coalgebras, unconditional vanishing of positive Hochschild and cosimplicial`` |
+| `ExoticS4/Lib/ArcGroup/Unipotent/UnipotentJetCohomologyAssembly.lean` | 2 | PR #1925 | L1211: ``/-- End-to-end isomorphism 'PGL2Arc K ≅ P' from projective matrix jet coverage. -/`` |
+| `ExoticS4/Lib/Gl2/BrundanStroppel/AllArityBound.lean` | 3 | PR #1926 | L8: ``This file closes node 'III.2f' ('GComplex.BrundanStroppelBound') unconditionally for every arity`` |
+| `ExoticS4/Lib/Gl2/Tangle/Movie/MM10TetrahedronRecutAssembly.lean` | 1 | PR #1926 | L1613: ``'algebraMap k R' is injective, then 'c = 1' unconditionally (even over a subsingleton ring). -/`` |
+| `ExoticS4/Lib/Gl2/Tangle/Movie/MM6RecutUnitAssembly.lean` | 4 | PR #1926 | L77: ``interface, unconditional and injective-scalar bundled assemblies, and`` |
+| `ExoticS4/Lib/Gl2/Tangle/Movie/ReidemeisterRecutTypeIAssembly.lean` | 2 | PR #1926 | L44: ``homotopy comparison), and the unconditional bare-circle obstruction (two orthogonal nontrivial`` |
+| `ExoticS4/Lib/Gl2/Tangle/Reidemeister/ReidemeisterOneTwoContractionAssembly.lean` | 1 | PR #1926 | L1405: ``vanish unconditionally. -/`` |
+| `ExoticS4/Lib/Gl2/Tangle/SweepAround/SweepNestedR2BraidWordAssembly.lean` | 1 | PR #1926 | L79: ``fifteen leaf modules into a single end-to-end coherence interface.`` |
+| `ExoticS4/Lib/Gl2/Tangle/TangleDiagramKoszulMirrorAssembly.lean` | 5 | PR #1926 | L1790: ``/-- Unconditional entry transposition for 'mirrorMap' (removing the admissibility hypothesis by`` |
+| `ExoticS4/Lib/Gluing/ArcMovieFunctoriality.lean` | 4 | PR #1928 | L2: ``Arc-theory 'SphericalFunctoriality', concrete equatorial unknot 'FramedLink', and end-to-end`` |
+| `ExoticS4/Lib/Gluing/OneInputDiskMovies.lean` | 1 | PR #1928 | L997: ``/-- **Unconditional one-input exterior** (MWW l.1045–1076; F l.203–207, 1294–1302): every`` |
+| `ExoticS4/Lib/Gluing/SmallDiskMovieLaws.lean` | 5 | PR #1928 | L10: ``This module wires the unconditional nullary and one-input disk movies of`` |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/CollisionWidthCapAssembly.lean` | 1 | PR #1928 | L1558: ``/-- End-to-end paired-unit summary instantiated from 'width_regularization_paired_unit'`` |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/CyclicSweepTrace.lean` | 1 | PR #1928 | L1002: ``/-! ## Section 4: End-to-end assembly from a commuting regularized sweep family -/`` |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/SweepDescentRealization.lean` | 4 | PR #1928 | L10: ``# End-to-end sweep descent realization, width-regularized cap compression, and completion transfer`` |
+| `ExoticS4/Lib/Gluing/SweepAlgebra/WidthRegularization.lean` | 1 | PR #1928 | L1680: ``/-- End-to-end algebraic width-'m' sweep regularization and paired leading-unit theorem`` |
+| `ExoticS4/Lib/Gluing/SweepTheoryAssembly.lean` | 1 | PR #1928 | L1064: ``/-- Specialized end-to-end assembly of 'SweepTheory k F G' from a 'CyclicSweepFamily'`` |
+| `ExoticS4/Lib/Homological/DGCat/RelativeBarSkeletaSupportAssembly.lean` | 1 | PR #1929 | L2150: ``/-- **Master Theorem 4 (End-to-End Vanishing of Bar Cohomology & Stabilized Relative Skeleta`` |
+| `ExoticS4/Lib/Homological/DoubleComplexEdge.lean` | 2 | PR #1929 | L1075: ``/-- The unconditional top-edge projection 'edgeToE2Zero n : K.HTot n →ₗ[R] K.E2 0 n', sending a`` |
+| `ExoticS4/Lib/Homological/GComplexRetractKoszulAssembly.lean` | 1 | PR #1929 | L2599: ``/-- **Master Theorem 4 (End-to-End Field Formality, Relative Bound, Sign Descent & Telescope`` |
+| `ExoticS4/Lib/Homological/Hochschild/CyclicInsertionRankAssembly.lean` | 3 | PR #1929 | L45: ``4. **End-to-end cyclic-evaluation survival & rank theorem**: combines a balanced`` |
+| `ExoticS4/Lib/Homological/Hochschild/DualNumbers.lean` | 1 | PR #1929 | L17: ``'blueprint/notes-B-sec6-7.md' Headline 2 & §C.3(a)).`` |
+| `ExoticS4/Lib/Homological/Hochschild/ReducedUnreducedHochschildAssembly.lean` | 1 | PR #1929 | L1814: ``/-- Canonical end-to-end assembly of 'ReducedUnreducedHochschildMasterPackage' for any`` |
+| `ExoticS4/Lib/Homological/PantsLocalHomology.lean` | 9 | PR #1929 | L32: ``* 'properCuffMap_injective': unconditional injectivity of the restricted cuff map for every`` |
+| `ExoticS4/Lib/Homological/RayReduction.lean` | 1 | PR #1929 | L884: ``/-- **Paper X Lemma 10.4 (headline ray-reduction lower bound).**`` |
+| `ExoticS4/Lib/Movie/ExceptionalQuadrupleModelAssembly.lean` | 5 | PR #1931 | L79: ``the end-to-end germ-to-reference normalization pipeline`` |
+| `ExoticS4/Lib/Movie/FlagQuadrupleBranchChartsAssembly.lean` | 5 | PR #1931 | L60: ``branch charts with projection extensions, and the end-to-end MM8 partial-`` |
+| `ExoticS4/Lib/Movie/LeeGraftOrientationAssembly.lean` | 12 | PR #1931 | L43: ``and outer ('B'-side) spectator sheet preservation, unconditional empty-seam ('0'-circle) graft`` |
+| `ExoticS4/Lib/Movie/LeeLasagnaSphere.lean` | 1 | PR #1931 | L2210: ``/-- Unconditional ball substitution for 'evaluateClosed' along any index`` |
+| `ExoticS4/Lib/Movie/LeeLasagnaTheory.lean` | 6 | PR #1931 | L2: ``The unconditional, concrete, nontrivial lasagna algebra and skein lasagna theory`` |
+| `ExoticS4/Lib/Movie/PoleMeridianTubeAssembly.lean` | 7 | PR #1931 | L46: ``post-chosen outer collars, unconditional 'RelativeSlabRealization' of pole`` |
+| `ExoticS4/Lib/Movie/ProjectionMultisheetMM7Assembly.lean` | 7 | PR #1931 | L57: ``supported framed ambient diffeotopies into an end-to-end normal-form`` |
+| `ExoticS4/Lib/Movie/SphericalCobordismAssembly.lean` | 6 | PR #1931 | L18: ``('SphericalEvaluation', 'SphericalLee'), and the unconditional Lee lasagna theory`` |
+| `ExoticS4/Lib/Strict/DGHullMoritaTowerAssembly.lean` | 5 | PR #1934 | L4: ``end-to-end Route S Morita descent (Paper F §2.4 & §3 l.299–311, 1328–1340; nodes K.0, K.3,`` |
+| `ExoticS4/Lib/Strict/HochschildSlidePrefixRigidityAssembly.lean` | 2 | PR #1934 | L1012: ``'c • b_∅ = 0 → c = 0' unconditionally. -/`` |
+| `ExoticS4/Lib/Strict/RelativeFubiniGluingAssembly.lean` | 3 | PR #1934 | L68: ``seven master synthesis theorems delivering end-to-end strict relative gluing, Fubini`` |
+| `ExoticS4/Paper/AnnularCocenterTraceWiring.lean` | 25 | PR #1943 | L25: ``2. **Unconditional matching foam and arc disk trace comparisons**:`` |
+| `ExoticS4/Paper/AnnularHeartAssembly.lean` | 6 | PR #1943 | L23: ``package ('MatchingDiskTraceComparison') with unconditional instantiation for`` |
+| `ExoticS4/Paper/AnnularHeartWiring.lean` | 10 | PR #1944 | L40: ``'TauCeti.CommHopfAlgCat.essImage_pointsFunctor', giving an unconditional`` |
+| `ExoticS4/Paper/Characters/ComplexRigidPin.lean` | 10 | PR #1937 | L9: ``# Unconditional rigid two-prime matched pins directly over 'ℂ' and C7 wiring`` |
+| `ExoticS4/Paper/Characters/ConcreteMatchedPin.lean` | 2 | PR #1937 | L17: ``symbolic Jacobian rank-three criterion, constituent density, and unconditional existence of a`` |
+| `ExoticS4/Paper/Characters/ConcretePinExternalRigidity.lean` | 7 | PR #1937 | L25: ``4. The 'satellitePin_*' theorems and the headline theorem`` |
+| `ExoticS4/Paper/Characters/ConcretePinIntegralCycleFace.lean` | 27 | PR #1937 | L2: ``import ExoticS4.Paper.Characters.UnconditionalCycleFace`` |
+| `ExoticS4/Paper/Characters/ConcretePinIntegralDescent.lean` | 10 | PR #1937 | L3: ``import ExoticS4.Paper.Characters.UnconditionalPinTests`` |
+| `ExoticS4/Paper/Characters/CycleFaceMultiplicativeIndependence.lean` | 6 | PR #1937 | L31: ``'exists_unconditional_cycleFace_trace_prescriptions_of_nonzero_defects_functionField'`` |
+| `ExoticS4/Paper/Characters/CycleFacePinAssembly.lean` | 12 | PR #1937 | L9: ``external rigidity and pole exclusion ('ConcretePinExternalRigidity'), and unconditional 'ℂ'-valued`` |
+| `ExoticS4/Paper/Characters/DetectionPinAssembly.lean` | 10 | PR #1938 | L4: ``import ExoticS4.Paper.Characters.UnconditionalCycleFace`` |
+| `ExoticS4/Paper/Characters/DoubleTwistMatchingRigidityAssembly.lean` | 4 | PR #1938 | L402: ``/-- Every 'DoubleTwistCurveDiscriminantPackage' exists unconditionally whenever '5 ≤ \|n\|'. -/`` |
+| `ExoticS4/Paper/Characters/GoodPrimeSequenceAssembly.lean` | 2 | PR #1938 | L475: ``/-- Unconditional assembly of 'GoodPrimeSequencePackage' from`` |
+| `ExoticS4/Paper/Characters/SatellitePinMatchingAssembly.lean` | 1 | PR #1938 | L416: ``/-- Unconditional construction of 'PSL2AutomorphismData' for every automorphism`` |
+| `ExoticS4/Paper/Characters/TwoPrimeRigidMatchedPin.lean` | 1 | PR #1938 | L22: ``unconditional finite-word pole exclusion over every Noetherian ring 'R'.`` |
+| `ExoticS4/Paper/Characters/UnconditionalCycleFace.lean` | 19 | PR #1938 | L6: ``import ExoticS4.Paper.Characters.UnconditionalPinTests`` |
+| `ExoticS4/Paper/Characters/UnconditionalPinTests.lean` | 11 | PR #1938 | L9: ``# Unconditional pin-slice test points and projective prescriptions`` |
+| `ExoticS4/Paper/FramedCollarOperadAssembly.lean` | 6 | PR #1943 | L369: ``/-- Construct the unified 'FramedShellOperadPackage' unconditionally from any`` |
+| `ExoticS4/Paper/Handles/BoundaryStrictnessAssembly.lean` | 2 | PR #1941 | L37: ``bidegree '(2, -2)' two-sided homotopy inverse and therefore transfers unconditionally across`` |
+| `ExoticS4/Paper/Handles/CableCuffTransportAssembly.lean` | 2 | PR #1941 | L400: ``/-- Unconditional self-collar and Heegaard-splitting package on the rounded genus-two bar 45 end`` |
+| `ExoticS4/Paper/Handles/CuffJetSplittingLocalizationAssembly.lean` | 1 | PR #1941 | L78: ``end-to-end localization and three-cuff vanishing theorems.`` |
+| `ExoticS4/Paper/Heart/Lemma11_4Assembly.lean` | 13 | PR #1941 | L2: ``Paper X, Lemma 11.4 (lines 6970–7067): end-to-end assembly of signed Euler character accounting,`` |
+| `ExoticS4/Paper/Heart/PageSupportAssembly.lean` | 26 | PR #1941 | L2: ``Paper X, Sections 11.2–11.6 & Theorems 11.1 / 13.1: end-to-end wiring of 'Lemma11_4Assembly',`` |
+| `ExoticS4/Paper/Heart/QuantumSorting.lean` | 4 | PR #1941 | L49: ``'DGCat.SimpleFiltration.exists_bottomLayer_of_simple': unconditional bottom-layer packages`` |
+| `ExoticS4/Paper/HomotopySphere/AugmentedSingularLocalHomologyAssembly.lean` | 3 | PR #1941 | L67: ``establishing end-to-end subdivision–excision–local-homology coherence, complete Euclidean`` |
+| `ExoticS4/Paper/HomotopySphere/HomotopySphereRecognitionAssembly.lean` | 2 | PR #1941 | L1390: ``(mathlibEulerChar4 X)' holds unconditionally via 'Finiteness.finiteHomology_of_manifold'. -/`` |
+| `ExoticS4/Paper/HomotopySphere/SingularHomologyExcisionAssembly.lean` | 1 | PR #1941 | L66: ``acyclicity synthesis, disjoint-cover splitting, and an end-to-end Eilenberg–Steenrod axiom`` |
+| `ExoticS4/Paper/Manifold/AEndFramedIsotopyAssembly.lean` | 2 | PR #1940 | L80: ``seam-3 slots ('1\|3', '2\|3', '0\|3') and proves three flagship end-to-end master theorems`` |
+| `ExoticS4/Paper/Manifold/BarHeegaardPantsAssembly.lean` | 6 | PR #1940 | L33: ``'PolygonSectorCollar', and 'DrilledBarRetainedPerimeter'. Proves unconditionally that`` |
+| `ExoticS4/Paper/Manifold/BundleCornerArtinMonodromyAssembly.lean` | 4 | PR #1940 | L80: ``'pathGroupEquiv') and proves three flagship end-to-end master theorems bridging all 15 leaves.`` |
+| `ExoticS4/Paper/Manifold/FourPlatCrossingAssembly.lean` | 4 | PR #1940 | L266: ``/-- Canonical instance of 'FourPlatOverlapPackage' built unconditionally from`` |
+| `ExoticS4/Paper/Manifold/KnotBarSphereAssembly.lean` | 4 | PR #1940 | L41: ``3. **Four-bar closed manifold & end-to-end C6 constructors**:`` |
+| `ExoticS4/Paper/Manifold/ProductBarThetaRoundingAssembly.lean` | 7 | PR #1940 | L81: ``'SmoothRoundedOuterCuffData', and proves the end-to-end smooth rounded-cuff surface-word`` |
+| `ExoticS4/Paper/Manifold/SatelliteKnotBarAssembly.lean` | 6 | PR #1940 | L26: ``with the unconditional companion words of 'SatelliteCompanionCoverWords' to produce a`` |
+| `ExoticS4/Paper/NeutralSewing/NeutralSewingAssembly.lean` | 9 | PR #1942 | L25: ``'CohHLE'. We also provide the unconditional chain retraction, cohomology splitting, and`` |
+| `ExoticS4/Paper/PageEndComparisonWiring.lean` | 1 | PR #1943 | L776: ``/-! ### End-to-end Verdier fraction theorems from variables and face slides -/`` |
+| `ExoticS4/Paper/PageEstimate/FourHoledPageTraceAssembly.lean` | 11 | PR #1942 | L16: ``proves unconditionally by induction that 'pass D n', 'cheb (pass D n) m',`` |
+| `ExoticS4/Paper/PageEstimate/PageEstimateSupportTruncationAssembly.lean` | 5 | PR #1942 | L56: ``Unifies all 14 'Paper.PageEstimate' leaves into 'PageEstimateMasterCertificate', an end-to-end`` |
+| `ExoticS4/Paper/PageLocalizationAssembly.lean` | 16 | PR #1943 | L2439: ``/-! ### Unconditional fraction clearing and torsion for 'C.loc.perverseFiniteFunctor' -/`` |
+| `ExoticS4/Paper/PageQuotientFaithfulness.lean` | 1 | PR #1943 | L892: ``/-- End-to-end thick-envelope full faithfulness from 'PageEndComparison' and`` |
+| `ExoticS4/Paper/PageVerdierFractionsConeAssembly.lean` | 12 | PR #1943 | L72: ``Unifies all fourteen leaf modules into unconditional`` |
+| `ExoticS4/Paper/PlanarHom/CutComplexTensorTransfer.lean` | 8 | PR #1942 | L37: ``and specializes unconditionally to reduced-foam and matching-disk diagonal endobimodules`` |
+| `ExoticS4/Paper/PlanarHom/MatchingFoamConcentration.lean` | 18 | PR #1942 | L8: ``# Unconditional matching foam concentration and multi-track tensor bounds`` |
+| `ExoticS4/Paper/PlanarHom/Prop7_2Assembly.lean` | 10 | PR #1942 | L414: ``discharging 'bs' unconditionally. -/`` |
+| `ExoticS4/Paper/PolarBlowupShellMotionAssembly.lean` | 2 | PR #1943 | L2169: ``/-- Construct 'SimultaneousPolarProjectionPackage' unconditionally from a chamber 'U ⊆ R'`` |
 
 ## 3. Proposed File and Declaration Renames (Not Renamed Yet)
 
