@@ -1084,6 +1084,13 @@ import ExoticS4.Lib.Homological.Hochschild.Functoriality
 import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
 import ExoticS4.Lib.Homological.Hochschild.LengthZero
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.ChainHomotopy
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.Complex
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.HomotopyIdentities
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.HomotopyTerms
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.Products
+import ExoticS4.Lib.Homological.Hochschild.MatrixMorita.Trace
 import ExoticS4.Lib.Homological.Hochschild.Normalization
 import ExoticS4.Lib.Homological.Hochschild.ReducedUnreducedHochschildAssembly
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
