@@ -276,6 +276,23 @@ theorem isIdempotentElem_half_one_add {R : Type*} [Ring R] [Invertible (2 : R)]
 noncomputable def totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) (F : R[X]) : R :=
   (F %ₘ D ^ a).coeff (a * D.natDegree - 1)
 
+/-- **Lemma F:4.3**, additivity in the numerator, without degree hypotheses
+(F l.2418–2428). -/
+theorem map_add_totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) (F G : R[X]) :
+    totalResidue D a (F + G) = totalResidue D a F + totalResidue D a G := by
+  unfold totalResidue
+  rw [add_modByMonic, coeff_add]
+
+/-- **Lemma F:4.3**, additivity over a finite sum (F l.2418–2428). -/
+theorem sum_totalResidue {R : Type*} [CommRing R] (D : R[X]) (a : ℕ) {ι : Type*}
+    (s : Finset ι) (g : ι → R[X]) :
+    totalResidue D a (∑ i ∈ s, g i) = ∑ i ∈ s, totalResidue D a (g i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [totalResidue]
+  | @insert i s his ih =>
+      rw [Finset.sum_insert his, Finset.sum_insert his, map_add_totalResidue, ih]
+
 /-- **Lemma F:4.3**, independence of the clearing exponent (node F.19; F l.2422, 2428-2430):
 "If `A` represents `F` modulo `D^a` with `deg A < n`, then `D A` is the representative of
 `D F` modulo `D^{a+1}`. Its top coefficient is the top coefficient of `A`, since `D` is monic." -/
@@ -336,5 +353,72 @@ theorem dvd_of_totalResidue_eq_zero {R : Type*} [CommRing R] (D : R[X]) (hD : D.
   unfold totalResidue at this
   rw [hmod, ← hj, coeff_X_pow_mul] at this
   exact hA (leadingCoeff_eq_zero.mp this)
+
+/-!
+## Lemma F:4.3: specialization and the shifted moment basis
+
+Paper F, l.2425–2428 and 2432–2442: the finite free polynomial quotient is compatible
+with specialization, including to coincident roots. The `n` moments
+`Res_D((u - z_{i0})^j f du)`, `0 ≤ j < n`, determine the principal part.
+The statements below concern polynomial numerators; the completed-module version
+of Lemma F:4.3 remains separate.
+-/
+
+/-- **Lemma F:4.3**, specialization of weights (node F.19; F l.2425–2426, 2432–2433).
+Given a ring homomorphism `φ : R →+* S` and a monic `D : R[X]`, the total residue
+of the coefficientwise images is the image of the total residue:
+`Res_{φ(D)}(φ(F)/φ(D)^a) = φ(Res_D(F/D^a))`.
+
+No injectivity hypothesis on `φ` is needed: the remainder is computed inside the finite free
+quotient `R[X]/(D^a)`, and `map_modByMonic` identifies it with the remainder after mapping. -/
+theorem totalResidue_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+    (D : R[X]) (hD : D.Monic) (a : ℕ) (F : R[X]) :
+    totalResidue (D.map φ) a (F.map φ) = φ (totalResidue D a F) := by
+  nontriviality S
+  unfold totalResidue
+  rw [hD.natDegree_map φ]
+  have hmod : (F.map φ) %ₘ (D.map φ) ^ a = (F %ₘ D ^ a).map φ := by
+    have h := (map_modByMonic (f := φ) (p := F) (q := D ^ a) (hD.pow a)).symm
+    rwa [Polynomial.map_pow] at h
+  rw [hmod, coeff_map]
+
+/-- **Lemma F:4.3**, the shifted-moment criterion (node F.19; F l.2427–2428, 2436–2442).
+Given a monic `D`, a shift `z`, and vanishing of all `n = a·deg D` shifted moments
+`Res_D((u - z)^j f du)` for `0 ≤ j < n`, we have `D^a ∣ F`. The paper uses the basis
+`(u - z_{i0})^j` in place of the monomial basis; the change is unitriangular over `R`. -/
+theorem dvd_of_totalResidue_sub_C_pow_eq_zero {R : Type*} [CommRing R] (D : R[X]) (hD : D.Monic)
+    (a : ℕ) (z : R) (F : R[X])
+    (h : ∀ j < a * D.natDegree, totalResidue D a ((X - C z) ^ j * F) = 0) :
+    D ^ a ∣ F := by
+  apply dvd_of_totalResidue_eq_zero D hD a F
+  intro j hj
+  -- Expand `X ^ j` in the binomial basis `{(X - C z)^k : k ≤ j}`; the coefficients are
+  -- scalars in `R` (binomial coefficients times powers of `z`), so the vanishing of the shifted
+  -- moments gives the vanishing of the monomial moment.
+  have hexp : (X : R[X]) ^ j =
+      ∑ k ∈ Finset.range (j + 1),
+        ((Nat.choose j k : R[X]) * C z ^ (j - k) * (X - C z) ^ k) := by
+    have hXz : (X : R[X]) = C z + (X - C z) := by ring
+    rw [hXz, add_comm (C z) (X - C z), add_pow]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    ring
+  -- Rewrite the monomial basis in terms of the shifted basis and split the sum.
+  have hexpand : (X : R[X]) ^ j * F
+      = ∑ k ∈ Finset.range (j + 1),
+          ((Nat.choose j k : R) * z ^ (j - k)) • ((X - C z) ^ k * F) := by
+    rw [hexp, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [smul_eq_C_mul, map_mul, map_pow, map_natCast]
+    ring
+  rw [hexpand, sum_totalResidue]
+  refine Finset.sum_eq_zero fun k hk => ?_
+  rw [Finset.mem_range] at hk
+  have hkj : k < a * D.natDegree := lt_of_lt_of_le hk (Nat.succ_le_of_lt hj)
+  have htmp : ∀ s : R, ∀ G : R[X],
+      totalResidue D a (s • G) = s * totalResidue D a G := by
+    intro s0 G
+    unfold totalResidue
+    rw [smul_modByMonic, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+  rw [htmp ((Nat.choose j k : R) * z ^ (j - k)) ((X - C z) ^ k * F), h k hkj, mul_zero]
 
 end ExoticS4

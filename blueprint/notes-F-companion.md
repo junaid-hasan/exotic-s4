@@ -897,7 +897,17 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
 1. **Lemma 4.3** (l.2418-2442). R commutative, D monic of degree |I|, M an R-module. Unique
    D-adic expansion in M^_D; Res_D well defined; pairing (A,B) -> [u^{n-1}] rem(AB, D^a) on
    R[u]/(D^a) is perfect. Mathlib: Polynomial.modByMonic, divByMonic, AdjoinRoot, adic completion.
-   S-M.
+   S-M. Formalized in `ExoticS4/Lib/Algebra/Toolkit.lean` and
+   `ExoticS4/Lib/Algebra/ResiduePairing.lean` and `ExoticS4/Lib/Algebra/TotalResidueSplitting.lean`:
+   the total residue `totalResidue` and its invariance under the clearing exponent
+   (`totalResidue_mul`), under ring maps (`totalResidue_map`), and the shifted-basis moment
+   criterion (`dvd_of_totalResidue_sub_C_pow_eq_zero`, matching the `(u - z_{i0})^j` basis at
+   F l.2427–2428 and 2439–2441); the sweep-algebra `totalResidue_map` now reuses this
+   general coefficient-map theorem. `residuePairing` is perfect; over nodal polynomials the pairing splits
+   orthogonally over the CRT idempotents and the residue is the sum of the weighted local
+   residues (`residuePairing_crt_orthogonal`, `totalResidue_eq_sum_localResidue`). Not yet
+   formalized: the `M^_D`-adic expansion for an arbitrary `M` and the coefficientwise statement
+   for the residue class of `f in LD(M)`; the current statements are for the numerator `F`.
 2. **Crossing matrices of Lemma 3.2 / Prop 3.1** (l.1641-1661, 1741-1745). In any graded category
    with s : A -> B, t : B -> A, ts = st = W/(az): d_+^2 = d_-^2 = W and c d_+ = d_- c. S.
 3. **Trace algebra identities** (l.2609-2619, 3095-3104). From cyclic invariance, T_1 = 2 and the

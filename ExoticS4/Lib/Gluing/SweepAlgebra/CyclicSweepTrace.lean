@@ -393,17 +393,13 @@ theorem totalResidue_X_pow_recover (P : Polynomial R) {M r : ℕ} (hr : r < M) :
           congr 1; omega
     _ = P.coeff r := Polynomial.coeff_X_pow_mul P (M - 1 - r) r
 
-/-- Total-residue extraction commutes with base change along any ring homomorphism
-`f : R →+* S` for every monic divisor `D` (F l.2422–2424, 2524–2543). -/
+/-- Given a monic divisor `D` and a ring homomorphism `f : R →+* S`, total-residue
+extraction commutes with the coefficient map (F l.2425–2426, 2432–2433, 2524–2543).
+This is the sweep-algebra form of `ExoticS4.totalResidue_map`. -/
 theorem totalResidue_map (f : R →+* S) (D : Polynomial R) (hD : D.Monic) (a : ℕ)
     (F : Polynomial R) :
-    totalResidue (D.map f) a (F.map f) = f (totalResidue D a F) := by
-  rcases subsingleton_or_nontrivial S with hS | hS
-  · exact Subsingleton.elim _ _
-  have hDa : (D ^ a).Monic := hD.pow a
-  unfold totalResidue
-  rw [hD.natDegree_map f, ← Polynomial.map_pow, ← Polynomial.map_modByMonic f hDa,
-    Polynomial.coeff_map]
+    totalResidue (D.map f) a (F.map f) = f (totalResidue D a F) :=
+  ExoticS4.totalResidue_map f D hD a F
 
 /-- Over a multicolor monic divisor `D`, equal total-residue moments determine the
 pole-cleared polynomial uniquely in `CollisionQuotient (D^a)` (F l.2424–2441, 2524–2543). -/
