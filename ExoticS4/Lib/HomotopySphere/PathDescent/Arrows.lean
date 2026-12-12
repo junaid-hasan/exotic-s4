@@ -33,14 +33,14 @@ scoped[PathOrder] infixl:70 " ◇> " => Path.Homotopic.Quotient.trans
 open scoped PathOrder
 
 noncomputable section
--- simp set?
-@[simp] theorem pathClass_trans_symm (a : PathClass x y) (b : PathClass y z) : (a ◇> b).symm = b.symm ◇> a.symm := by
+-- Prefer these path-class rules to their VanKampen aliases when both are imported.
+@[simp 1100] theorem pathClass_trans_symm (a : PathClass x y) (b : PathClass y z) : (a ◇> b).symm = b.symm ◇> a.symm := by
   induction a using Path.Homotopic.Quotient.ind with | mk a =>
   induction b using Path.Homotopic.Quotient.ind with | mk b => simp [←Path.trans_symm, ←mk_symm, ←mk_trans]
 @[simp] theorem pathClass_symm_symm (a : PathClass x y) : a.symm.symm = a := by
   induction a using Path.Homotopic.Quotient.ind with | mk a => simp [←mk_symm]
 @[simp] theorem pathClass_symm_refl (x : X) : (refl x).symm = refl x := rfl
-@[simp] theorem pathClass_map_trans (a : PathClass x y) (b : PathClass y z) (f : C(X, Y)) :
+@[simp 1100] theorem pathClass_map_trans (a : PathClass x y) (b : PathClass y z) (f : C(X, Y)) :
     (a ◇> b).map f = a.map f ◇> b.map f := by
   induction a using Path.Homotopic.Quotient.ind with | mk a =>
   induction b using Path.Homotopic.Quotient.ind with | mk b =>
@@ -51,9 +51,9 @@ noncomputable section
 @[simp] theorem pathClass_map_id (a : PathClass x y) : a.map (ContinuousMap.id X) = a := by
   induction a using Path.Homotopic.Quotient.ind with | mk a => rfl
 
-@[simp] theorem pathClass_cancel_left (a : PathClass x y) (b : PathClass x z) : a ◇> (a.symm ◇> b) = b := by
+@[simp 1100] theorem pathClass_cancel_left (a : PathClass x y) (b : PathClass x z) : a ◇> (a.symm ◇> b) = b := by
   rw [← trans_assoc, trans_symm, refl_trans]
-@[simp] theorem pathClass_symm_cancel_left (a : PathClass x y) (b : PathClass y z) : a.symm ◇> (a ◇> b) = b := by
+@[simp 1100] theorem pathClass_symm_cancel_left (a : PathClass x y) (b : PathClass y z) : a.symm ◇> (a ◇> b) = b := by
   rw [← trans_assoc, symm_trans, refl_trans]
 @[simp] theorem pathClass_symm_cast {x' y' : X} (p : PathClass x y) (hx : x' = x) (hy : y' = y) :
     (p.cast hx hy).symm = p.symm.cast hy hx := by
