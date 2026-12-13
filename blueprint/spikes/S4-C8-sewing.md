@@ -110,3 +110,18 @@ evaluation and retains the full endomorphism action (X 5810–5838). The cable
 unit-cofiber bound in Proposition 9.3 remains zero (X 5993–6010). These are
 requirements on the existing construction, not additional hypotheses asserted
 to exist here. No further error in the paper is claimed.
+
+The support constructor now has the same reduction as `VacuumSewing` (#1962).
+`C8SewingBaseData` no longer asks for `capToMid`, `capToCommon`,
+`capCommonNeutral` or `capCommonForward`. `C8SewingSupportPackage.capCleave`
+is stated after the middle-localization witness and uses the two canonical
+inverse comparisons on every polygon-cap coefficient. The constructor uses
+this equation directly. The round-trip theorem
+`toClv_eq_of_replaced_c8_witnesses` still holds by reflexivity. This removes
+four inputs without replacing geometric locality by vacuum preservation
+(X 3390–3420, 3447–3472, 3751–3774; PI-054).
+
+The former oversized `PositiveWidthMiddleAssembly.lean` remains the import
+entry point. Its declarations are split between `WidthMiddleLocalization.lean`
+and `C8SupportAssembly.lean`, both under 1,000 lines. Their mathematical names
+and the geometric hypotheses of the width and Hom comparisons are unchanged.
