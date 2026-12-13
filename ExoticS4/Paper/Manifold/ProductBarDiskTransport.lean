@@ -1,11 +1,21 @@
-import ExoticS4.Paper.Manifold.ProductBarDiskBoundaries
-import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
-import ExoticS4.Paper.Manifold.BarHeegaard
-import TauCeti.Geometry.Manifold.SmoothIsotopy.Extension
-import TauCeti.Geometry.Manifold.Immersion.Differential
-import TauCeti.Topology.Frontier
-import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
-import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarDiskBoundaries
+public import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
+public import ExoticS4.Paper.Manifold.BarHeegaard
+public import TauCeti.Geometry.Manifold.SmoothIsotopy.Extension
+public import TauCeti.Geometry.Manifold.Immersion.Differential
+public import TauCeti.Topology.Frontier
+public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
+public import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+import all ExoticS4.Paper.Manifold.ProductBarDiskBoundaries
+import all ExoticS4.Paper.Manifold.ProductBarCollaredEnd
+import all ExoticS4.Paper.Manifold.BarHeegaard
+import all TauCeti.Geometry.Manifold.SmoothIsotopy.Extension
+import all TauCeti.Geometry.Manifold.Immersion.Differential
+import all TauCeti.Topology.Frontier
+import all TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
+import all TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
 # Moving the bar 45 meridians into the collar
@@ -14,6 +24,11 @@ The original smooth disk charts extend on both sides of the rounded boundary.
 To preserve these extensions, move the boundary in the ambient torus times the
 real line by smooth isotopy extension (X l.1477–1480, 1619–1620).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology Manifold Metric
 open TauCeti TauCeti.EuclideanHalfSpace
@@ -110,7 +125,7 @@ private theorem compact_subset_roundedCore {K : Set Ambient} (hc : IsCompact K)
   have hp : 0 < coreEquation x := lt_of_not_ge hn
   let ray (s : ℝ) : Ambient := (x.1, if 0 ≤ x.2 then x.2 + s else x.2 - s)
   have hcont : Continuous ray := continuous_const.prodMk
-    (by by_cases h : 0 ≤ x.2 <;> simp [h] <;> fun_prop)
+    (by by_cases h : 0 ≤ x.2 <;> simp only [h, ↓reduceIte] <;> fun_prop)
   have hsize (s : ℝ) (hs : 0 ≤ s) : |(ray s).2| = |x.2| + s := by
     dsimp [ray]
     split_ifs with h
