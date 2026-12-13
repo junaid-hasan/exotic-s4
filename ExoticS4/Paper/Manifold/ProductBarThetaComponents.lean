@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Manifold.ProductBarSelfCut
-import ExoticS4.Paper.Manifold.ProductBarThetaLegCharts
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarSelfCut
+public import ExoticS4.Paper.Manifold.ProductBarThetaCollars
 
 /-! # Components met by the two sides of the rounded outer cuff (X l.1619–1624) -/
+
+public section
 
 open Set Topology
 namespace ExoticS4.KnotBar.ProductBar.ThetaBand
@@ -72,7 +76,8 @@ theorem thetaCut_component_cover {d : C(Circle, RoundedBoundary)}
   have side (J : Set ℝ) (hJ : IsPreconnected J) (hJ0 : ∀ y ∈ J, y ≠ 0) {v : ℝ} (hv : v ∈ J) :
       c '' (univ ×ˢ J) ⊆ connectedComponentIn Y (c (1,v)) := by
     have hcon := (isPreconnected_univ (α := Circle)).prod hJ
-    apply (hcon.image c (c.toOpenPartialHomeomorph.continuousOn.mono (fun q _ => source q))).subset_connectedComponentIn
+    have him := hcon.image c (c.toOpenPartialHomeomorph.continuousOn.mono (fun q _ => source q))
+    apply him.subset_connectedComponentIn
     · exact ⟨(1,v), ⟨trivial,hv⟩, rfl⟩
     · rintro _ ⟨q, hq, rfl⟩
       exact mem q (hJ0 _ hq.2)

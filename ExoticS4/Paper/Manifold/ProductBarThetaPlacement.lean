@@ -69,7 +69,7 @@ theorem smoothThetaCuff_spec :
           atBase (basedSelf false) = E.cuffClass 1 ∧
           atBase ((a.trans (Circle.expLoop.map smoothThetaCuff.continuous)).trans a.symm) =
             E.cuffClass 0 * (E.cuffClass 1)⁻¹ :=
-  exists_marked_smooth_outerCuff.choose_spec
+  exists_marked_smooth_outerCuff.choose_spec.2
 
 /-- The two original self circles and the smooth outer band-sum circle, on the
 same rounded boundary (X l.1621–1624). -/

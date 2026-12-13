@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.GenusTwoSmooth
-import ExoticS4.Paper.Manifold.ProductBarThetaRoundingWord
+import ExoticS4.Paper.Manifold.ProductBarThetaCollars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-! # Planar end charts at the signed theta collar levels (X l.1619–1629)
@@ -97,9 +97,6 @@ theorem thetaLegParam_leg (r : Fin 3) (rev : Bool) {s : ℝ} (hs : s ≠ 0)
   have htarget : diskParam r z ∈ polar.target := he.symm ▸ hp
   have hheight : |q.2| < 2 * |s| := by rw [hq]; exact hlt
   exact ⟨⟨⟨hm, htarget, trivial⟩, hmem, hheight⟩, congrArg c hq⟩
-
-/-- Smooth cylinder coordinates on a cuff of the product bar. -/
-abbrev Collar := PartialDiffeomorph cuffModel (𝓡 2) (Circle × ℝ) RoundedBoundary ∞
 
 /-- Every point of the planar chart is on the specified open side of the
 physical cuff, inside the protected width (X l.1621–1624). -/
@@ -303,33 +300,14 @@ theorem six_theta_end_charts {d : C(Circle, RoundedBoundary)} {δ : Bool → ℝ
           linarith
     · exact disjoint_left.mp (disj hij) hzone hwzone
 
-open private closedSelfCollar_closed from ExoticS4.Paper.Manifold.ProductBarThetaCorners
-
-/-- Apply the textbook tubular-neighborhood input of #1102 inside the
-complement of the two protected closed collars. One rounded endpoint and one
-outer chart work for every angular convention (X l.1619–1624). -/
-theorem exists_six_theta_ends
-    (tubular : ∀ (d : C(Circle, RoundedBoundary)), Topology.IsEmbedding d →
-      ContMDiff (𝓡 1) (𝓡 2) ∞ d → (∀ z, Function.Injective (mfderiv (𝓡 1) (𝓡 2) d z)) →
-      ∀ U : Set RoundedBoundary, IsOpen U → range d ⊆ U →
-        ∃ c : Collar, c.source = univ ∧ c.target ⊆ U ∧ ∀ z : Circle, c (z, 0) = d z) :
+/-- All six end charts at once on the three fixed cuffs. The same outer
+annulus works for every angular convention (X l.1619–1624). -/
+theorem exists_six_theta_ends :
     ∃ (δ : Bool → ℝ) (d : C(Circle, RoundedBoundary)) (c : Collar),
       Nonempty (outerCuff.Homotopy d) ∧ (∀ b, 0 < δ b) ∧ (∀ z : Circle, c (z, 0) = d z) ∧
         ∀ rev, HasSixThetaEnds d δ c rev := by
-  obtain ⟨δ, _, d, hδ, _, _, _, he, hs, hi, H, hH⟩ := exists_smooth_outerCuff
-  let U := (closedSelfCollar true (δ true) ∪ closedSelfCollar false (δ false))ᶜ
-  have hU : IsOpen U := ((closedSelfCollar_closed _ _).union (closedSelfCollar_closed _ _)).isOpen_compl
-  have hd (b) : Disjoint (range d) (closedSelfCollar b (δ b)) := by
-    simpa only [H.apply_one] using (hH 1).2.2 b
-  obtain ⟨c, hc, ht, h0⟩ := tubular d he hs hi U hU (by
-    intro x hx
-    exact fun h => h.elim (disjoint_left.mp (hd true) hx) (disjoint_left.mp (hd false) hx))
-  refine ⟨δ, d, c, ⟨H⟩, hδ, h0, fun rev => six_theta_end_charts hδ c hc h0 ?_ rev⟩
-  intro b
-  apply disjoint_left.mpr
-  intro x hx hb
-  cases b
-  · exact ht hx (Or.inr hb)
-  · exact ht hx (Or.inl hb)
+  obtain ⟨hp, hs, h0, hd⟩ := outerCollar_spec
+  exact ⟨thetaWidth, smoothThetaCuff, outerCollar, exists_marked_smooth_outerCuff.choose_spec.1,
+    hp, h0, six_theta_end_charts hp outerCollar hs h0 hd⟩
 
 end ExoticS4.KnotBar.ProductBar.ThetaBand

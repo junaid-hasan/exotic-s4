@@ -126,7 +126,7 @@ theorem roundedCuffs_commonTail {d : C(Circle, RoundedBoundary)} (H : outerCuff.
 positive-width protected self collars and one marked bar base path at each level
 (X l.1619–1629). -/
 theorem exists_marked_smooth_outerCuff :
-    ∃ (d : C(Circle, RoundedBoundary)) (δ : Bool → ℝ),
+    ∃ d : C(Circle, RoundedBoundary), Nonempty (outerCuff.Homotopy d) ∧ ∃ δ : Bool → ℝ,
       Topology.IsEmbedding d ∧ ContMDiff (𝓡 1) (𝓡 2) ∞ d ∧
       (∀ z, Function.Injective (mfderiv (𝓡 1) (𝓡 2) d z)) ∧
       (∀ b, 0 < δ b ∧ Disjoint (Set.range d) (closedSelfCollar b (δ b))) ∧
@@ -140,7 +140,7 @@ theorem exists_marked_smooth_outerCuff :
             atBase ((a.trans (Circle.expLoop.map d.continuous)).trans a.symm) =
               E.cuffClass 0 * (E.cuffClass 1)⁻¹ := by
   obtain ⟨δ, _, d, hδ, _, _, _, he, hs, hi, H, hH⟩ := exists_smooth_outerCuff
-  refine ⟨d, δ, he, hs, hi, fun b => ⟨hδ b, ?_⟩, fun hh => roundedCuffs_commonTail H hh⟩
+  refine ⟨d, ⟨H⟩, δ, he, hs, hi, fun b => ⟨hδ b, ?_⟩, fun hh => roundedCuffs_commonTail H hh⟩
   simpa only [H.apply_one] using (hH 1).2.2 b
 
 end ExoticS4.KnotBar.ProductBar.ThetaBand

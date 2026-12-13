@@ -17,6 +17,7 @@ import ExoticS4.Paper.Manifold.AEndMidpointHomology
 import ExoticS4.Paper.Manifold.ProductBarDiskTransport
 import ExoticS4.Paper.Manifold.ProductBarThetaSelfCollars
 import ExoticS4.Paper.Manifold.ProductBarThetaComponents
+import ExoticS4.Paper.Manifold.ProductBarThetaLegCharts
 import ExoticS4.Paper.Manifold.ProductBarThetaIncidence
 import ExoticS4.Paper.Handles.CableCutRotation
 import ExoticS4.Paper.Handles.CableCutSkein
@@ -343,13 +344,8 @@ theorem threeThetaCollars_pairwise_disjoint {δ : Bool → ℝ} (hδ : ∀ b, 0 
     (c : Collar) (hcDisj : ∀ b, Disjoint c.target (closedSelfCollar b (δ b))) :
     let collars : Fin 3 → Collar :=
       ![thinSelfCollar true (δ true) (hδ true), thinSelfCollar false (δ false) (hδ false), c]
-    Pairwise fun i j : Fin 3 ↦ Disjoint (collars i).target (collars j).target := by
-  intro collars i j hij
-  fin_cases i <;> fin_cases j <;> first
-    | exact (hij rfl).elim
-    | exact thinSelfCollars_disjoint hδ (by decide)
-    | exact (outerCollar_disjoint_thinSelfCollar hδ c hcDisj _).symm
-    | exact outerCollar_disjoint_thinSelfCollar hδ c hcDisj _
+    Pairwise fun i j : Fin 3 ↦ Disjoint (collars i).target (collars j).target :=
+  threeCollars_disjoint hδ c hcDisj
 
 /-- All six signed level circles (at `±1` inside the two thin self-collars and the outer collar)
 are pairwise disjoint on `RoundedBoundary` (X l.1619–1624). -/
@@ -539,29 +535,13 @@ def ProductBarThetaPackage.ofOuterCollar {h : ℝ} (hh : h < 0)
   sixThetaEnds := six_theta_end_charts hδ c hc hc0 hcDisj
   pantsIncidence := roundedCuffs_pants_incidence H
 
-open private closedSelfCollar_closed from ExoticS4.Paper.Manifold.ProductBarThetaCorners in
-/-- Existence of a full `ProductBarThetaPackage` at every negative collar height `h < 0` from the
-tubular-neighborhood input on `RoundedBoundary` (X l.1455–1480, 1619–1629). -/
-theorem exists_productBarThetaPackage {h : ℝ} (hh : h < 0)
-    (tubular : ∀ (d : C(Circle, RoundedBoundary)), Topology.IsEmbedding d →
-      ContMDiff (𝓡 1) (𝓡 2) ∞ d → (∀ z, Function.Injective (mfderiv (𝓡 1) (𝓡 2) d z)) →
-      ∀ U : Set RoundedBoundary, IsOpen U → range d ⊆ U →
-        ∃ c : Collar, c.source = univ ∧ c.target ⊆ U ∧ ∀ z : Circle, c (z, 0) = d z) :
+/-- Assemble the splitting, disjoint annuli, six ends and incidence at every
+negative collar height (X l.1455–1480, 1619–1629). -/
+theorem exists_productBarThetaPackage {h : ℝ} (hh : h < 0) :
     Nonempty (ProductBarThetaPackage h hh) := by
-  obtain ⟨δ, _, d, hδ, _, _, _, he, hs, hi, H, hH⟩ := exists_smooth_outerCuff
-  let U := (closedSelfCollar true (δ true) ∪ closedSelfCollar false (δ false))ᶜ
-  have hU : IsOpen U :=
-    ((closedSelfCollar_closed _ _).union (closedSelfCollar_closed _ _)).isOpen_compl
-  have hd : ∀ b, Disjoint (range d) (closedSelfCollar b (δ b)) := fun b ↦ by
-    simpa only [H.apply_one] using (hH 1).2.2 b
-  obtain ⟨c, hc, ht, h0⟩ := tubular d he hs hi U hU (fun x hx hmem ↦
-    hmem.elim (disjoint_left.mp (hd true) hx) (disjoint_left.mp (hd false) hx))
-  have hcDisj : ∀ b, Disjoint c.target (closedSelfCollar b (δ b)) := fun b ↦
-    disjoint_left.mpr fun x hx hb ↦ by
-      cases b
-      · exact ht hx (Or.inr hb)
-      · exact ht hx (Or.inl hb)
-  exact ⟨ProductBarThetaPackage.ofOuterCollar hh d H δ hδ c hc h0 hcDisj⟩
+  obtain ⟨hp, hs, h0, hd⟩ := outerCollar_spec
+  exact ⟨ProductBarThetaPackage.ofOuterCollar hh smoothThetaCuff
+    exists_marked_smooth_outerCuff.choose_spec.1.some thetaWidth hp outerCollar hs h0 hd⟩
 
 end ProductBarTheta
 
