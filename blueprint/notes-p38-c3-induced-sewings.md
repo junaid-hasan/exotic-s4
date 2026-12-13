@@ -44,31 +44,32 @@ constructs `closedAssociator` between the two actual iterated outputs.
 This proves general associativity for disjoint closed common webs, with
 arbitrary external boundaries, bindings, input genera and blue dots.
 
-The open-web case still needs an oriented reindexing of all residual
-original regular pieces through the first maximal regular paths and
-cycles. One must construct the intermediate marked sewings, retain common
-trivalent flags and regular ports, and prove the full prefoam isomorphism.
-Concretely, for the first marked sewing of either color, let `R` be its
-retained regular-piece type. Its output edges are `RegularInitial`, and
-its output circles are `RegularCircle`. The missing construction must
-produce finite subdivision counts and an oriented bijection
+The oriented reindexing of all retained regular pieces through the first
+maximal regular paths and cycles is now constructed in [#2087](https://github.com/kim-em/exotic-s4/pull/2087).
+For either color, let `R` be the retained regular-piece type of the first
+marked sewing. Its output edges are `RegularInitial`, and its output
+circles are `RegularCircle`. The constructed subdivision counts give
 
 ```
 R ≃ (Σ a : RegularInitial, Fin (nEdge a + 1)) ⊕
     (Σ c : RegularCircle, Fin (nCircle c + 1)).
 ```
 
-It must commute with every internal regular successor, preserve the
-actual initial and terminal interfaces, and preserve all original facet
-labels. The two original selections in the middle boundary must first
-be expressed in a common subdivision, with both interval selections and
-whole-circle selections disjoint. Their retained occurrences then need
-to be transported through this bijection to the intermediate marked
-boundaries, with separation and common trivalent/port incidence proved.
-The current endpoint trace theorem does not construct this bijection or
-the induced marked sewings. This is the unresolved step in this worker's
-open-web associativity construction; no replacement hypothesis or assumed
-intermediate marking is introduced.
+The bijection retains the actual initial and terminal interfaces, every
+internal regular successor, every closed cyclic successor, and all
+original facet labels. It identifies the marked pieces of the actual
+output prefoam with the retained original pieces. A disjoint separated
+interval selection from either original input, in that input's existing
+subdivision, therefore transports to separated actual output intervals.
+See [the construction and exact remaining scope](notes-p45-c3-open-associativity.md).
+
+The full induced marked sewings remain unconstructed. The two original
+middle-boundary selections still need a common subdivision carrying both
+interval and whole-circle selections. Whole-circle transport must identify
+the untouched original circles in the output and restrict its marking
+after removing those selected circles. Common trivalent flags and regular
+ports must then be identified and the induced ordered-side compatibility
+proved. Neither these induced sewings nor their compatibility is assumed.
 
 For #2033 the exact remaining combinatorial requirements are the general
 open marked induced sewings and prefoam associator, the adapter from
