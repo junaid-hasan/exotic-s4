@@ -10,10 +10,11 @@ public import ExoticS4.Lib.Gl2.Blanchet.CircleGluing
 Two distinct prefoams may be sewn along a selected common web. The rest
 of each boundary is retained, and bindings may run between the common
 web and the external boundary. We construct the cut-facet identifications,
-boundary circles, their attachments and dot counts. The general genus
-conditions and the resulting conditional cut surfaces are explicit.
-Their unconditional existence and conversion to a web prefoam, as well
-as associative composition and closing-evaluation compatibility, remain
+boundary circles, their attachments and dot counts. The exact genus
+conditions and their conditional constructors are
+explicit here. `PartialCompositionGenus` proves those conditions and
+provides unconditional cut surfaces. Conversion to a web prefoam,
+associative composition and closing-evaluation compatibility remain
 to be proved (BHPW l.458–487, 597–627, 728–740, 759–774;
 F l.1213–1219, 1272–1283).
 -/
@@ -367,7 +368,8 @@ theorem sum_dots : ∑ K, dots F G ι κ K = ∑ a, F.dots a + ∑ b, G.dots b :
 /-- The general partial composite cut-surface data: all facets,
 boundary circles, attachments and dots have already been constructed;
 this supplies exactly their genera with the required Euler equation.
-Existence is not assumed for arbitrary inputs
+The genus conditions are proved for arbitrary inputs in
+`PartialCompositionGenus`
 (BHPW l.458–487, 597–627, 728–740; F l.1213–1219). -/
 structure CutComposite where
   /-- The genus on each actual glued facet of each color. -/
@@ -379,7 +381,7 @@ structure CutComposite where
 /-- General partial cut-surface composition, conditional on the precise
 componentwise genus conditions, and using the existing genus criterion
 (BHPW l.458–487, 597–627, 728–740; F l.1213–1219). -/
-def compose (h : GenusConditions F G ι κ) : CutComposite F G ι κ where
+def composeOfGenusConditions (h : GenusConditions F G ι κ) : CutComposite F G ι κ where
   genus red K := ((FacetSurface.existsUnique_genus_iff _ _).mpr (h red K)).exists.choose
   genus_euler red K := ((FacetSurface.existsUnique_genus_iff _ _).mpr (h red K)).exists.choose_spec
 
@@ -409,7 +411,7 @@ theorem CutComposite.genus_unique (c : CutComposite F G ι κ) (red : Bool)
   have hc := c.genus_euler red K
   omega
 
-/-- Precise remaining existence statement for the general cut
+/-- Precise numerical existence criterion for the general cut
 composite: its existence is equivalent to the componentwise genus
 upper bound and parity on the computed partial-boundary circles.
 This theorem does not assume a candidate composite
@@ -418,20 +420,22 @@ theorem nonempty_cutComposite_iff :
     Nonempty (CutComposite F G ι κ) ↔ GenusConditions F G ι κ :=
   ⟨fun ⟨c⟩ red K => (FacetSurface.existsUnique_genus_iff _ _).mp
       ⟨c.genus red K, c.genus_euler red K, CutComposite.genus_unique F G ι κ c red K⟩,
-    fun h => ⟨compose F G ι κ h⟩⟩
+    fun h => ⟨composeOfGenusConditions F G ι κ h⟩⟩
 
 /-- The general partially composed cut surfaces, conditional only on
-the explicit genus conditions. Proving these conditions for all
-compatible inputs is the remaining existence theorem
+the explicit genus conditions. Their unconditional proof and the
+constructor `compose` are in `PartialCompositionGenus`
 (BHPW l.458–487, 597–627, 728–740; F l.1213–1219). -/
-def surface (h : GenusConditions F G ι κ) (red : Bool) : FacetSurface (Boundary F G ι κ red) :=
-  CutComposite.surface F G ι κ (compose F G ι κ h) red
+def surfaceOfGenusConditions (h : GenusConditions F G ι κ) (red : Bool) :
+    FacetSurface (Boundary F G ι κ red) :=
+  CutComposite.surface F G ι κ (composeOfGenusConditions F G ι κ h) red
 
 /-- The conditional composite cut surfaces realize the exact general
 Euler correction (BHPW (2.18), l.597–613; F l.1213–1219). -/
-theorem surface_eulerChar (h : GenusConditions F G ι κ) (red : Bool) (K : Facet F G ι κ red) :
-    (surface F G ι κ h red).toNilPreFoam.eulerChar K = eulerChar F G ι κ red K :=
-  CutComposite.surface_eulerChar F G ι κ (compose F G ι κ h) red K
+theorem surfaceOfGenusConditions_eulerChar (h : GenusConditions F G ι κ)
+    (red : Bool) (K : Facet F G ι κ red) :
+    (surfaceOfGenusConditions F G ι κ h red).toNilPreFoam.eulerChar K = eulerChar F G ι κ red K :=
+  CutComposite.surface_eulerChar F G ι κ (composeOfGenusConditions F G ι κ h) red K
 
 /-- The general facet quotient recovers the existing whole-boundary
 construction when the selected web is the whole boundary. This is an

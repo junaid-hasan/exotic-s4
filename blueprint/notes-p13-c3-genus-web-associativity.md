@@ -14,12 +14,18 @@ Worker p13-c3-genus-web-associativity continues #2038 at C3. The targets, in ord
 
 The permutation sign calculation gives even b₀ + b₁ − e. The displayed equality proves the asserted genus integrality, with no genus discarded and no assumptions on the bindings.
 
-`PartialComposition.even_eulerChar_add_boundaryCount` applies this to both colors of the actual partial foam composition. `genusConditions_iff_euler_bound` and `nonempty_cutComposite_iff_euler_bound` consume it: the remaining existence condition is precisely χ(K) + b(K) ≤ 2 on each actual facet. Parity no longer needs to be supplied independently.
+`PartialComposition.even_eulerChar_add_boundaryCount` applies this to both colors of the actual partial foam composition. `genusConditions_iff_euler_bound` and `nonempty_cutComposite_iff_euler_bound` consume it: these numerical criteria express existence using only χ(K) + b(K) ≤ 2 on each actual facet. The upper bound is proved below. Parity never needs to be supplied independently.
 
-## Remaining: upper bound and subsequent composition
+## Proved: general genus upper bound and cut surfaces
 
-The general upper bound is still open. `IntervalExchange.cycle_bound` proves b₀ + b₁ − e ≤ 2r, where r counts the connected components of original boundary circles joined by the selected intervals. To finish the upper bound, prove v + r ≤ b₀ + c + 1 on each actual sewn facet. One possible proof uses the connected bipartite incidence graph with vertices the original facets, those r boundary components, and the c selected circles, and edges the b₀ original corner cycles plus two occurrences of each selected circle. The existing `FacetGraph` connected-graph cardinal inequality is applicable after constructing and proving connectedness of this incidence graph. This comparison, not an assumed nonnegative genus, is the next obligation.
+`PartialSewing.eulerChar_add_boundaryCount_le_two` now proves the general upper bound. `PartialGenusBound.Incidence` constructs the bipartite incidence graph with vertices the original facets, the connected components of original boundary circles joined by selected intervals, and the selected regular circles. Edges are the original corner cycles and both occurrences of each selected circle. Every selected identification connects the incident original facets in this graph. The original sewn-facet graph is connected, each sewn boundary component has a segment representative, and every circle is incident to its two original facets. Thus the incidence graph has a single component.
+
+Its vertex-edge inequality gives v + r ≤ b₀ + c + 1. The permutation Euler inequality gives b₀ + b₁ − e ≤ 2r. Combining them with the exact Euler expression and g ≥ 0 proves χ + b ≤ 2. This treats arbitrary genera, distinct surfaces, partial boundary selection, all regular circles and untouched facets uniformly.
+
+`PartialSewing.genusConditions` proves both conditions, and `PartialSewing.sew` is unconditional. `PartialComposition.genusConditions`, `compose`, `nonempty_cutComposite`, `surface` and `surface_eulerChar` provide the unconditional actual cut composite for both colors. The earlier conditional constructors in `PartialComposition` are renamed `composeOfGenusConditions` and `surfaceOfGenusConditions`; their precise numerical existence criterion is retained. No external module previously called these conditional constructors. The constructors retain the exact original dot and Euler formulas.
+
+## Remaining: output web and subsequent composition
 
 The output web prefoam, its adapter for nonempty boundary point sets, associativity, evaluation compatibility, relation (2.10), and the exercise at BHPW l.774 remain open. The existing `exists_derivedGluingTheory` admission and the C3 prerequisites for the signed spatial disk action and C9 are not discharged. Main.lean and PLAN.md are unchanged.
 
-PR #2042 is not incorporated or used: the present proof concerns genus integrality before evaluation. No discrepancy is established in the cited paper passages. The unfinished combinatorial estimate is a formalization obligation, not a claimed paper error.
+PR #2042 is not incorporated or used: the present proof concerns genus existence before evaluation. No discrepancy is established in the cited paper passages. The remaining output-web and evaluation comparisons are formalization obligations, not claimed paper errors.
