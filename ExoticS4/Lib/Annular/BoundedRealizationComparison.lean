@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Annular.BoundedHeartRealization
 public import ExoticS4.Lib.Annular.RealizationAdjunction
+public import ExoticS4.Lib.Annular.CompactRationalTests
 public import ExoticS4.Paper.AnnularComparisonAssembly
 public import Mathlib.CategoryTheory.ObjectProperty.Shift
 public import Mathlib.CategoryTheory.Shift.Localization
@@ -163,11 +164,6 @@ namespace Annular
 
 variable {k : Type} [Field k]
 
-/-- The bounded finite-cohomology subcategory `B.Compact` is stable under `ℤ`-shifts. -/
-instance GradedArcCoordinates.boundedFinite_isStableUnderShift (B : GradedArcCoordinates k) :
-    ObjectProperty.IsStableUnderShift B.boundedFinite ℤ where
-  isStableUnderShiftBy n := ⟨fun X hX => B.boundedFinite_shift X hX n⟩
-
 /-- The hand-built shift `B.shiftCompact n` agrees canonically with Mathlib's subcategory
 shift `shiftFunctor B.Compact n` for every `n : ℤ`. -/
 def GradedArcCoordinates.shiftCompactIsoShiftFunctor (B : GradedArcCoordinates k) (n : ℤ) :
@@ -204,11 +200,23 @@ def shiftOneOfDirectCommShift {C : DGCat k} {one : C.Obj} (D : DefectRealization
 
 /-- Canonical full embedding of `B.Compact` into the bounded derived category
 `DerivedCategory.Bounded B.Rep`. -/
-def GradedArcCoordinates.compactToBounded (B : GradedArcCoordinates k) :
+abbrev GradedArcCoordinates.compactToBounded (B : GradedArcCoordinates k) :
     B.Compact ⥤ DerivedCategory.Bounded B.Rep :=
   (DerivedCategory.TStructure.t (C := B.Rep)).bounded.lift
     (ObjectProperty.ι B.boundedFinite)
     (fun X => let ⟨⟨lo, hi, hlo, hhi⟩, _⟩ := X.property; ⟨⟨lo, hlo⟩, ⟨hi, hhi⟩⟩)
+
+/-- The bounded finite inclusion preserves the canonical cohomological shift
+(X 4316–4332). -/
+instance GradedArcCoordinates.compactToBoundedCommShift (B : GradedArcCoordinates k) :
+    B.compactToBounded.CommShift ℤ := by
+  infer_instance
+
+/-- The bounded finite inclusion preserves distinguished triangles
+(X 4316–4332). -/
+instance GradedArcCoordinates.compactToBounded_isTriangulated (B : GradedArcCoordinates k) :
+    B.compactToBounded.IsTriangulated := by
+  infer_instance
 
 /-- The canonical embedding `compactToBounded` intertwines `shiftCompact n` with
 `shiftFunctor (DerivedCategory.Bounded B.Rep) n` for every `n : ℤ`. -/
@@ -642,15 +650,16 @@ structure BoundedHeartRealizationCompat (D : DefectRealization C one)
   twistHomotopy : twistK ⋙ G ≅ G ⋙ C.derivedBidegShift 2 (-2)
   /-- Comparison functor from `D.coordinates.Compact` to `D^b(H)`. -/
   E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H
+  [commShiftE : E.CommShift ℤ]
+  [triangulatedE : E.IsTriangulated]
   /-- Factorization of `D.L` through the descended heart realization. -/
   factor : D.L ≅ E ⋙ HeartRealization.boundedDescend G kill
-  /-- Compatibility of `E` with the cohomological shift `[1]`. -/
-  shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1
   /-- Compatibility of `E` with the weight-`1` rotation twist. -/
   twistE : D.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ twistD
 
 attribute [instance] BoundedHeartRealizationCompat.commShiftG
-  BoundedHeartRealizationCompat.triangulatedG
+  BoundedHeartRealizationCompat.triangulatedG BoundedHeartRealizationCompat.commShiftE
+  BoundedHeartRealizationCompat.triangulatedE
 
 namespace BoundedHeartRealizationCompat
 
@@ -678,8 +687,8 @@ def ofBraidedStalk
     (hShift : tensorLeft (G.obj ((TauCeti.HomotopyCategory.Bounded.singleFunctor H 0).obj L_H)) ≅
       C.derivedBidegShift 2 (-2))
     (E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    [E.CommShift ℤ] [E.IsTriangulated]
     (factor : D.L ≅ E ⋙ HeartRealization.boundedDescend G kill)
-    (shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
     (twistE : D.coordinates.twistCompact 1 ⋙ E ≅
       E ⋙ tensorLeft ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj L_H)) :
     BoundedHeartRealizationCompat D H where
@@ -694,7 +703,6 @@ def ofBraidedStalk
       Functor.isoWhiskerLeft G hShift
   E := E
   factor := factor
-  shiftE := shiftE
   twistE := twistE
 
 /-- Construct `BoundedHeartRealizationCompat` for the canonical rational-representation
@@ -717,7 +725,6 @@ def ofRationalRep
   twistHomotopy := twistHomotopy
   E := D.coordinates.compactToBounded
   factor := factor
-  shiftE := D.coordinates.compactToBoundedShiftIso 1
   twistE := D.coordinates.compactToBoundedTwistIso 1
 
 variable (B : BoundedHeartRealizationCompat D H)
@@ -727,7 +734,8 @@ variable (B : BoundedHeartRealizationCompat D H)
 from descending `twistHomotopy` along `Qh H` (X 4320–4329). -/
 def toGradedRealizationCompat : GradedRealizationCompat D where
   shiftOne := shiftOneOfCommShift D B.E (HeartRealization.boundedDescend B.G B.kill)
-    B.factor B.shiftE
+    B.factor (Functor.isoWhiskerRight (D.coordinates.shiftCompactIsoShiftFunctor 1) B.E ≪≫
+      B.E.commShiftIso 1)
   twistOne :=
     Functor.isoWhiskerLeft (D.coordinates.twistCompact 1) B.factor ≪≫
       (Functor.associator _ _ _).symm ≪≫

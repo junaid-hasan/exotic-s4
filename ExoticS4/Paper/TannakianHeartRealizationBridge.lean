@@ -969,8 +969,8 @@ def FlagDualityDescentPackage.toBoundedHeartRealizationCompat
     [Pretriangulated C.DerivedRightModules]
     (FD : FlagDualityDescentPackage C H)
     (E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    [E.CommShift ℤ] [E.IsTriangulated]
     (factor : D.L ≅ E ⋙ FD.descend)
-    (shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
     (twistE : D.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD) :
     BoundedHeartRealizationCompat D H where
   G := FD.G
@@ -981,7 +981,6 @@ def FlagDualityDescentPackage.toBoundedHeartRealizationCompat
   twistHomotopy := FD.twistHomotopy
   E := E
   factor := factor
-  shiftE := shiftE
   twistE := twistE
 
 /-- Construct `BoundedHeartRealizationCompat D H` from a `BraidedFlagDualityDescentPackage C H`
@@ -1001,13 +1000,13 @@ def BraidedFlagDualityDescentPackage.toBoundedHeartRealizationCompat
     [Functor.Braided (TauCeti.DerivedCategory.Bounded.Qh H)]
     (BF : BraidedFlagDualityDescentPackage C H)
     (E : D.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    [E.CommShift ℤ] [E.IsTriangulated]
     (factor : D.L ≅ E ⋙ BF.toFlagDualityDescentPackage.descend)
-    (shiftE : D.coordinates.shiftCompact 1 ⋙ E ≅ E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
     (twistE : D.coordinates.twistCompact 1 ⋙ E ≅
       E ⋙ tensorLeft ((TauCeti.DerivedCategory.Bounded.singleFunctor H 0).obj BF.twistLine)) :
     BoundedHeartRealizationCompat D H :=
   BoundedHeartRealizationCompat.ofBraidedStalk BF.G BF.kill BF.twistLine BF.stalkShift
-    E factor shiftE twistE
+    E factor twistE
 
 /-- Rational-representation specialization: when `H = D.coordinates.Rep`, construct
 `FlagDualityDescentPackage C D.coordinates.Rep` and `BoundedHeartRealizationCompat D
@@ -1105,11 +1104,10 @@ structure TannakianHeartBridge (pkg : AnnularHeartPackage.{u, v} k)
   flagDescent : Annular.FlagDualityDescentPackage pkg.prop72.Ann Heart
   /-- Comparison functor from compact representations to `D^b(Heart)`. -/
   E : pkg.defect.coordinates.Compact ⥤ DerivedCategory.Bounded Heart
+  [commShiftE : E.CommShift ℤ]
+  [triangulatedE : E.IsTriangulated]
   /-- Factorization of `pkg.defect.L` through `E ⋙ flagDescent.descend`. -/
   factor : pkg.defect.L ≅ E ⋙ flagDescent.descend
-  /-- Compatibility of `E` with the cohomological shift `[1]`. -/
-  shiftE : pkg.defect.coordinates.shiftCompact 1 ⋙ E ≅
-    E ⋙ shiftFunctor (DerivedCategory.Bounded Heart) 1
   /-- Compatibility of `E` with the weight-`1` rotation twist. -/
   twistE : pkg.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ flagDescent.twistD
 
@@ -1117,7 +1115,8 @@ attribute [instance] TannakianHeartBridge.catTri TannakianHeartBridge.preaddTri
   TannakianHeartBridge.zeroTri TannakianHeartBridge.shiftTri TannakianHeartBridge.addShiftTri
   TannakianHeartBridge.pretriTri TannakianHeartBridge.triangTri TannakianHeartBridge.idemTri
   TannakianHeartBridge.catHeart TannakianHeartBridge.abelianHeart
-  TannakianHeartBridge.hasDerivedHeart
+  TannakianHeartBridge.hasDerivedHeart TannakianHeartBridge.commShiftE
+  TannakianHeartBridge.triangulatedE
 
 namespace TannakianHeartBridge
 
@@ -1140,7 +1139,7 @@ theorem heart_simple_label (B : TannakianHeartBridge pkg) (a : B.LabelIdx) :
 /-- Build `BoundedHeartRealizationCompat pkg.defect B.Heart` from `B`. -/
 def toBoundedHeartRealizationCompat (B : TannakianHeartBridge pkg) :
     Annular.BoundedHeartRealizationCompat pkg.defect B.Heart :=
-  B.flagDescent.toBoundedHeartRealizationCompat B.E B.factor B.shiftE B.twistE
+  B.flagDescent.toBoundedHeartRealizationCompat B.E B.factor B.twistE
 
 /-- Discharge `pkg.toPlacement.CharacterLiftsVanish n` for every nonzero perverse degree `n`
 (paper X, lines 4320–4353, 4923–4929). -/
@@ -1394,9 +1393,8 @@ theorem AnnularHeartPackage.exists_comparison_of_perfectFlagDescent [CharZero k]
     (P : Annular.PerfectHeartPackage S H)
     (FD : Annular.FlagDualityDescentPackage pkg.prop72.Ann H)
     (E : pkg.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    [E.CommShift ℤ] [E.IsTriangulated]
     (factor : pkg.defect.L ≅ E ⋙ FD.descend)
-    (shiftE : pkg.defect.coordinates.shiftCompact 1 ⋙ E ≅
-      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
     (twistE : pkg.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD) :
     (∀ X : H, Annular.LabelFiltration P.label X) ∧
       (∀ a : ι, Simple (P.label a)) ∧
@@ -1413,7 +1411,6 @@ theorem AnnularHeartPackage.exists_comparison_of_perfectFlagDescent [CharZero k]
       flagDescent := FD
       E := E
       factor := factor
-      shiftE := shiftE
       twistE := twistE }
   exact ⟨B.heart_labelFiltration, B.heart_simple_label,
     fun hn => B.characterLiftsVanish hn, B.characterLiftsVanish_two, B.exists_comparison⟩
@@ -1480,14 +1477,13 @@ theorem AnnularComparisonPlacement.characterLiftsVanish_of_flagDualityDescent
     [Pretriangulated p.base.Ann.DerivedRightModules]
     (FD : Annular.FlagDualityDescentPackage p.base.Ann H)
     (E : p.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    [E.CommShift ℤ] [E.IsTriangulated]
     (factor : p.defect.L ≅ E ⋙ FD.descend)
-    (shiftE : p.defect.coordinates.shiftCompact 1 ⋙ E ≅
-      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
     (twistE : p.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD)
     {n : ℤ} (hn : n ≠ 0) :
     p.CharacterLiftsVanish n :=
   p.characterLiftsVanish_of_boundedHeartRealization
-    (FD.toBoundedHeartRealizationCompat E factor shiftE twistE) hn
+    (FD.toBoundedHeartRealizationCompat E factor twistE) hn
 
 /-- Construct C9 (`AnnularComparison`) on any `AnnularComparisonPlacement` directly from
 `FlagDualityDescentPackage` (paper X, lines 4316–4353, 4923–4929). -/
@@ -1500,13 +1496,12 @@ theorem AnnularComparisonPlacement.exists_comparison_of_flagDualityDescent [Char
     [Pretriangulated p.base.Ann.DerivedRightModules]
     (FD : Annular.FlagDualityDescentPackage p.base.Ann H)
     (E : p.defect.coordinates.Compact ⥤ DerivedCategory.Bounded H)
+    [E.CommShift ℤ] [E.IsTriangulated]
     (factor : p.defect.L ≅ E ⋙ FD.descend)
-    (shiftE : p.defect.coordinates.shiftCompact 1 ⋙ E ≅
-      E ⋙ shiftFunctor (DerivedCategory.Bounded H) 1)
     (twistE : p.defect.coordinates.twistCompact 1 ⋙ E ≅ E ⋙ FD.twistD) :
     ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
   p.exists_comparison_of_boundedHeartRealization
-    (FD.toBoundedHeartRealizationCompat E factor shiftE twistE)
+    (FD.toBoundedHeartRealizationCompat E factor twistE)
 
 /-- Construct C9 (`AnnularComparison`) on any `AnnularComparisonPlacement` directly from
 `FlagDualityDescentPackage` in an auxiliary dg category `C₀` followed by derived induction along
