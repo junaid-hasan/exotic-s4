@@ -23,9 +23,8 @@ public import ExoticS4.Paper.Manifold.ExchangedAEndSlot
 /-!
 # A-End Framed Isotopy & Seam-3 Atlas Assembly (Paper X, §2.1 & T3)
 
-This flagship assembly unifies all 12 `Paper.Manifold` A-end leaf modules into four
-geometric-topological packages and a top-level master interface for Paper X, l.473–536
-(and Table 1, row 0):
+This assembly combines 12 `Paper.Manifold` A-end modules into four geometric-topological packages
+and a combined interface for Paper X, l.473–536 (and Table 1, row 0):
 
 1. **Section 1 — A-End Slit-Block Charts, Sector Maps & Disk Transport Package
    (`AEndSlitChartsDiskPackage`)**:
@@ -76,9 +75,9 @@ geometric-topological packages and a top-level master interface for Paper X, l.4
 
 5. **Section 5 — Master A-End Framed Isotopy Unifying Assembly
    (`AEndSeamThreeMasterAssembly`)**:
-   Unifies all four section packages with `AEndSlotWindingComparison` across all three
-   seam-3 slots (`1|3`, `2|3`, `0|3`) and proves three flagship end-to-end master theorems
-   bridging all 12 `Paper.Manifold` A-end leaf modules.
+   Combines all four section packages with `AEndSlotWindingComparison` across all three
+   seam-3 slots (`1|3`, `2|3`, `0|3`) and proves three combined theorems across the 12
+   `Paper.Manifold` A-end modules.
 -/
 
 set_option autoImplicit false
@@ -1927,8 +1926,7 @@ def canonicalAEndSeamThreeMasterAssembly : AEndSeamThreeMasterAssembly where
   exchangedChart_coherent := rfl
   orbitCoords_coherent := rfl
 
-/-- **Flagship Master Theorem 1 (Complete Seam-3 Atlas, Principal Circle Action & Three-Slot
-Winding Law):**
+/-- **Seam-3 Atlas, Principal Circle Action & Three-Slot Winding Law:**
 There exists a smooth global A-end chart `aEndChart` on `OSpace` with exact target
 `aEndModelRegion`, exact exterior source `bundleOpenInclusion '' {1 < ‖proj x‖}`, base
 projection compatibility on `BundleSpace`, a free principal `Circle`-action with exact
@@ -1957,11 +1955,10 @@ theorem aEnd_seamThree_complete_atlas_and_orbit_theorem :
   · exact ⟨(aEndLegCoordinate_one_table p t).2.1, (aEndLegCoordinate_two_table p t).2.1⟩
   · exact (slotZeroThree_winding_table q).2.2.2.1 t
 
-/-- **Flagship Master Theorem 2 (Full Geometric Pipeline from Configuration Tracks to Global
-Framed Isotopy & Slit-Block Compatibility):**
-Traces the entire T3 construction end to end across `AEndTracks`, `AEndMotions`,
-`AEndFiberFlow`, `AEndDiskTransport`, `AEndFramedIsotopy`, `AEndReturn`, `AEndSectorMaps`,
-and `AEndBlockCharts`:
+/-- **Configuration Tracks to Global Framed Isotopy & Slit-Block Compatibility:**
+Combines the T3 construction across `AEndTracks`, `AEndMotions`, `AEndFiberFlow`,
+`AEndDiskTransport`, `AEndFramedIsotopy`, `AEndReturn`, `AEndSectorMaps`, and
+`AEndBlockCharts`:
 1. The smooth barycenter-preserving, collision-free homotopy `aEndTrackHomotopy` connects
    the rigid half-turn tracks to the three-stage Artin braid `σ₂ σ₁ σ₂` tracks.
 2. The finite disk transport flow `L` carries all three rigid puncture centers onto
@@ -1997,9 +1994,8 @@ theorem aEnd_framed_isotopy_from_tracks_to_global_chart :
   obtain ⟨ε, R, hε, hR, hprod, _, _⟩ := M.framedExchangedSlot.isotopy_reciprocal_germs
   exact ⟨ε, R, hε, hR, hprod⟩
 
-/-- **Flagship Master Theorem 3 (Deck Involution, Puncture Monodromy & Three-Slot Winding
-Compatibility):**
-Unifies all discrete symmetries and monodromy permutations of seam 3:
+/-- **Deck Involution, Puncture Monodromy & Three-Slot Winding Compatibility:**
+Combines the discrete symmetries and monodromy permutations of seam 3:
 - half-period `-1 ∈ Circle` acts on `aEndModelRegion` as the deck involution
   `(a, w) ↦ (-a, w)`, matching the upper-right square-root sign switch
   `aEndLeftRoot w = -aEndSecondRoot w`;

@@ -30,8 +30,8 @@ lines 25–26 & 39) across four unified components:
 
 1. **Boundary-Parallel Bar Heegaard & Handle-Foot Transport (`BarHeegaardCollarPackage`)**:
    Unifies `BarHeegaard`, `BarBoundaryHandleTransport`, `SignedCutCollar`,
-   `PolygonSectorCollar`, and `DrilledBarRetainedPerimeter`. Proves unconditionally that
-   every `CollaredGenusTwoEnd` is `SigmaCompactSpace`, enabling ambient compactly supported
+   `PolygonSectorCollar`, and `DrilledBarRetainedPerimeter`. Proves that every
+   `CollaredGenusTwoEnd` is `SigmaCompactSpace`, enabling ambient compactly supported
    diffeotopy transport of boundary-handle feet from `range H.boundaryMap` onto the
    boundary-parallel splitting surface `range (H.boundaryParallelSurface hh).incl` (routing
    co-core feet off the forbidden boundary locus of `DrilledTube.coCore_requires_routing`),
@@ -49,10 +49,10 @@ lines 25–26 & 39) across four unified components:
 
 3. **Satellite Compact-to-Placed Regular Exterior, Six-Leg Frame & Smooth Cuff
    Parametrization (`SatelliteCompactCuffModel`, `SatellitePlacedCuffPackage`)**:
-   Wires `SatelliteRegularExterior`, `SatelliteRoundedTorusRegions`,
+   Combines `SatelliteRegularExterior`, `SatelliteRoundedTorusRegions`,
    `SatelliteInnerEdgeStrips`, `SatellitePreferredSixLegs`, and `SatelliteSmoothCuffParam`
-   unconditionally on the compact satellite model `MarkedSatellite.Bar p hp` and bridges
-   boundary-respecting placements into `PlacedHandleBar` and `MarkedBarSpace`, establishing
+   on the compact satellite model `MarkedSatellite.Bar p hp` and connects boundary-respecting
+   placements into `PlacedHandleBar` and `MarkedBarSpace`, establishing
    the placed regular companion exterior image in the nonnegative bar side, the First Lemma
    meridian-strip transport identity, and calibrated external-cuff commutators.
 
@@ -496,7 +496,7 @@ structure PantsCuffReturnPackage (k : Type) [Field k] [CharZero k] (T : ThomMode
     (∀ v : Fin 4 → k, (CutFour.first k).mulVec v = 0 ↔
       ∃ w : Fin 3 → k, (CutFour.second k).mulVec w = v)
 
-/-- Unconditional constructor of `PantsCuffReturnPackage` for every characteristic-zero field `k`
+/-- Canonical constructor of `PantsCuffReturnPackage` for any characteristic-zero field `k`
 and Thom model `T`. -/
 def pantsCuffReturnPackage (k : Type) [Field k] [CharZero k] (T : ThomModel) :
     PantsCuffReturnPackage k T where
@@ -558,9 +558,8 @@ local instance satelliteAssemblyBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
 
-/-- Unconditional compact satellite cuff, regular-exterior, inner-edge, six-leg, and smooth
-external-cuff model on `MarkedSatellite.Bar p hp` for any odd `p` (X l.652–656, 857–884,
-947–961). -/
+/-- Compact satellite cuff, regular-exterior, inner-edge, six-leg, and smooth external-cuff
+model on `MarkedSatellite.Bar p hp` for any odd `p` (X l.652–656, 857–884, 947–961). -/
 structure SatelliteCompactCuffModel (p : ℕ) (hp : Odd p) where
   /-- Closed embedding of the compact regular torus-knot exterior into `Bar p hp`. -/
   regularExterior_closed :
@@ -666,7 +665,7 @@ structure SatelliteCompactCuffModel (p : ℕ) (hp : Odd p) where
         (pathClass (DrilledTube.peripheralLoop p hp
           (DrilledTube.closingLoop DrilledTube.longitudeWinding)))⁻¹⁆
 
-/-- Unconditional construction of `SatelliteCompactCuffModel p hp` for every odd `p`. -/
+/-- Canonical construction of `SatelliteCompactCuffModel p hp` for any odd `p`. -/
 def satelliteCompactCuffModel (p : ℕ) (hp : Odd p) : SatelliteCompactCuffModel p hp := by
   let hgap := RegularExterior.exists_equation_gap p hp
   let hlegs := CutPants.exists_preferredSixLegs p hp DrilledTube.longitudeWinding
@@ -706,7 +705,7 @@ def satelliteCompactCuffModel (p : ℕ) (hp : Odd p) : SatelliteCompactCuffModel
 into a `PlacedHandleBar` (`S.placedBar 0`) and `MarkedBarSpace` of a `KnotBarSphere`
 (Foundation #3, X l.624–656, 857–888, 947–961). -/
 structure SatellitePlacedCuffPackage {p p₂ : ℕ} (hp : Odd p) (S : KnotBarSphere p p₂) where
-  /-- The underlying unconditional compact satellite cuff and regular-exterior model. -/
+  /-- The underlying compact satellite cuff and regular-exterior model. -/
   compactModel : SatelliteCompactCuffModel p hp
   /-- Sphere-level marked group comparison. -/
   sphereMarking : SphereGroupMarking S

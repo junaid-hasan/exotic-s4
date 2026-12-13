@@ -28,9 +28,9 @@ public import ExoticS4.Paper.Manifold.TransportLoops
 /-!
 # Bundle, Corner & Artin Monodromy Assembly (Paper X, §§2.1 & 2.3)
 
-This flagship assembly unifies all 15 `Paper.Manifold` bundle, corner-filling, punctured-fiber,
-node-basing, and planar Artin comparison leaf modules into four geometric-topological pillars and a
-top-level master monodromy interface for Paper X, Sections 2.1 and 2.3 (l.467–535, 732–745):
+This assembly combines 15 `Paper.Manifold` bundle, corner-filling, punctured-fiber,
+node-basing, and planar Artin comparison modules into four geometric-topological packages and a
+combined monodromy interface for Paper X, Sections 2.1 and 2.3 (l.467–535, 732–745):
 
 1. **Section 1 — Four-Holed Sphere Bundle & Corner-Filling Disc Package
    (`BundleCornerDiscPackage`)**:
@@ -77,7 +77,7 @@ top-level master monodromy interface for Paper X, Sections 2.1 and 2.3 (l.467–
    Combines all four section packages with the complete group-theoretic presentations
    `BundleMonodromyPresentation` and `OSpaceMonodromyPresentation` (including marked-subgroup
    collapse `⟨p, q, y, b, x₅, x₇⟩ = ⟨p, q, y, b⟩` and `FundamentalGroup` equivalents via
-   `pathGroupEquiv`) and proves three flagship end-to-end master theorems bridging all 15 leaves.
+   `pathGroupEquiv`) and proves three combined theorems across the 15 modules.
 -/
 
 set_option autoImplicit false
@@ -2353,10 +2353,11 @@ def canonicalBundleCornerArtinMonodromyMasterAssembly :
   bundlePresentation := canonicalBundleMonodromyPresentation
   ospacePresentation := canonicalOSpaceMonodromyPresentation
 
-/-! ### Flagship Master Theorems -/
+/-! ### Combined Monodromy Theorems -/
 
-/-- **Master Theorem 1 (Four-Holed Sphere Bundle, Corner-Filling Disc & Enclosing Centralities):**
-Unifies `Bundle`, `BundleLoops`, `Corner`, `CornerLoops`, `CornerMeridian`, and `OuterMeridian`:
+/-- **Four-Holed Sphere Bundle, Corner-Filling Disc & Enclosing Centralities:**
+Combines `Bundle`, `BundleLoops`, `Corner`, `CornerLoops`, `CornerMeridian`, and
+`OuterMeridian`:
 1. The base charts `baseA ∪ baseB` and the bundle projection `BundleSpace.proj` both have exact
    image `ℂ \ {0, 1}`, and every fiber loop lies in `ker bundleProjHom`;
 2. On the entire punctured corner attaching block `fillSet \ {α = 0}`, the inverse monomial chart
@@ -2386,8 +2387,8 @@ theorem master_bundle_corner_geometry_and_monodromy :
     M.bundleCorner.outerAndNodeCentrality.1, M.bundleCorner.outerAndNodeCentrality.2.1,
     M.bundleCorner.outerAndNodeCentrality.2.2.1, M.bundleCorner.outerAndNodeCentrality.2.2.2⟩
 
-/-- **Master Theorem 2 (Punctured-Fiber Generation, Artin Monodromy Normality & A-End Transport):**
-Unifies `FiberMeridians`, `FiberGeneration`, `TransportLoops`, `ArtinLoops`, `ArtinComparison`,
+/-- **Punctured-Fiber Generation, Artin Monodromy Normality & A-End Transport:**
+Combines `FiberMeridians`, `FiberGeneration`, `TransportLoops`, `ArtinLoops`, `ArtinComparison`,
 `ArtinBraidP`, `ArtinNodeWord`, and `OuterMeridian`:
 1. The three pairwise-disjoint Artin meridians generate `PathGroup (puncturesᶜ) puncturedFiberBase`,
    and their image in `PathGroup BundleSpace bundleBase` is `F = ⟨p, q, y⟩ ⊆ ker bundleProjHom`;
@@ -2396,8 +2397,8 @@ Unifies `FiberMeridians`, `FiberGeneration`, `TransportLoops`, `ArtinLoops`, `Ar
    (`x₅⁻¹ q x₅ = (q y) q (q y)⁻¹`, `x₅⁻¹ y x₅ = (q y) y (q y)⁻¹`, `[x₅, p] = 1`);
 3. The node regular fiber satisfies `x₇ = x₅ (q y)` and commutes with BOTH `q` and `y` already in
    `BundleSpace`;
-4. The A-end fixed-hole transport identity `y ((b x₇)⁻¹)² = z ((b x₅)⁻¹)²` holds unconditionally
-   in `PathGroup BundleSpace bundleBase`. -/
+4. The A-end fixed-hole transport identity `y ((b x₇)⁻¹)² = z ((b x₅)⁻¹)²` holds in
+   `PathGroup BundleSpace bundleBase`. -/
 theorem master_fiber_generation_and_monodromy_normality :
     Subgroup.closure
       ({pathClass (fiberMeridian (-1) (.inl rfl)),
@@ -2427,14 +2428,14 @@ theorem master_fiber_generation_and_monodromy_normality :
     M.artinBraid.braidAndNodeGroup.2.2, M.artinBraid.derivedMonodromy.2.1,
     M.bundlePresentation.commX7QY.1, M.artinBraid.fixedHoleTransport.1⟩
 
-/-- **Master Theorem 3 (End-to-End `OSpace` Bundle, Corner & Artin Monodromy Theorem):**
-The flagship end-to-end interface uniting all 15 `Paper.Manifold` bundle, corner, fiber, node,
-and Artin leaf modules (Paper X, §§2.1 & 2.3):
-delivers simultaneously the `OSpaceMonodromyPresentation` satisfying all relations (2.4)–(2.5)
-plus the global corner relation `x₇ = q⁻²` along the shared corner approach `cornerApproachInO`,
-the exact elimination `x₅ = (q³ y)⁻¹`, the corner commutators `[q², y] = 1` and `[q³ y, p] = 1`,
-the marked-subgroup collapse `⟨p, q, y, b, x₅, x₇⟩ = ⟨q, y, b⟩`, the A-end fixed-hole transport
-identity in `OSpace`, and the complete abelianization factorization through `(q, y, b)`. -/
+/-- **Combined `OSpace` Bundle, Corner & Artin Monodromy Theorem:**
+Combines the 15 `Paper.Manifold` bundle, corner, fiber, node, and Artin modules
+(Paper X, §§2.1 & 2.3):
+constructs `OSpaceMonodromyPresentation` satisfying relations (2.4)–(2.5) plus the global corner
+relation `x₇ = q⁻²` along the shared corner approach `cornerApproachInO`, the elimination
+`x₅ = (q³ y)⁻¹`, the corner commutators `[q², y] = 1` and `[q³ y, p] = 1`, the marked-subgroup
+collapse `⟨p, q, y, b, x₅, x₇⟩ = ⟨q, y, b⟩`, the A-end fixed-hole transport identity in `OSpace`,
+and the abelianization factorization through `(q, y, b)`. -/
 theorem master_ospace_corner_artin_monodromy_end_to_end :
     ∃ P : OSpaceMonodromyPresentation,
       fiberToOSpaceHom.range = Subgroup.closure ({P.p, P.q, P.y} : Set _) ∧

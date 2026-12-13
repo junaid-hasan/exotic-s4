@@ -39,11 +39,12 @@ downstream detection interfaces `TorusCap`, `KnotBarSphere`,
    `closedAttachedFour_euler`, and aligns the product-framed cap meridians with
    `SphereGroupMarking.normal_circle` via `map_based_exteriorMeridian`.
 
-3. **Four-bar closed manifold & end-to-end C6 constructors**:
+3. **Four-bar closed manifold & conditional C6 constructors**:
    `FourBarAttachment.FourBarClosedManifold`, `FourBarAttachment.FourBarClosedSphere`,
-   `KnotBarSphere.ofFourBarClosed`, `SphereGroupMarking.ofFourBarClosed` (reading
+   `KnotBarSphere.ofFourBarClosed`, `SphereGroupMarking.ofFourBarClosed` (evaluating
    the product-framed cap meridians via `FourBarPolygonWords.polygonWordValue_freeBasis`),
-   and `DetectionManifold.ofFourBarClosed`.
+   and `DetectionManifold.ofFourBarClosed` (given `FourBarClosedSphere` and the closed-manifold
+   compatibility data).
 -/
 
 set_option autoImplicit false
@@ -536,7 +537,7 @@ structure ClosedCutAndBarData (p₁ p₂ : ℕ) (X : ClosedSmooth4)
 /-- Closed four-manifold assembly data equipped with orientation, cut along `Y`,
 cut-sign compatibility on the caps and handle bars, and satellite peripheral
 identifications on the two knot bars `03` and `12` (the product bar `45` is marked
-unconditionally via `roundedEndGroupEquiv`). -/
+via `roundedEndGroupEquiv`). -/
 abbrev FourBarClosedSphere (p₁ p₂ : ℕ)
     {H₁₂ H₀₃ : KnotBarPiece} {a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ : Fin 2 → ℤ}
     {p : CableBar.Section × CableBar.Band}
@@ -551,7 +552,7 @@ variable {p₁ p₂ : ℕ} {H₁₂ H₀₃ : KnotBarPiece} {a₁₂ b₁₂ a�
   (S : FourBarClosedSphere p₁ p₂ M)
 
 /-- The marked bar space for each of the three handle bars, using `barZeroThreeEquiv`,
-`barTwelveEquiv`, and the unconditional `roundedEndGroupEquiv` for product bar `45`. -/
+`barTwelveEquiv`, and `roundedEndGroupEquiv` for product bar `45`. -/
 def markedBarSpace :
     ∀ i : Fin 3, MarkedBarSpace (Satellite.satelliteBarGroups p₁ p₂ S.oddOne S.oddTwo) i
   | ⟨0, _⟩ =>
@@ -606,7 +607,7 @@ end FourBarClosedSphere
 
 end ExoticS4.KnotBar.FourBarAttachment
 
-/-! ### Part 4: End-to-end `KnotBarSphere`, `SphereGroupMarking`, & `DetectionManifold` -/
+/-! ### Part 4: Conditional `KnotBarSphere`, `SphereGroupMarking`, and `DetectionManifold` -/
 
 namespace ExoticS4
 

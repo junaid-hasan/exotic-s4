@@ -38,9 +38,8 @@ import all ExoticS4.Paper.Manifold.ProductBarThetaRounding
 /-!
 # Product-Bar Theta-Rounding Assembly
 
-This flagship assembly unifies all 14 `Paper.Manifold.ProductBar*` leaf modules into four
-interlocking geometric-topological pillars and a top-level master interface (Paper X,
-l.624–656, 720–721, 750–756, 1619–1624):
+This assembly combines 14 `Paper.Manifold.ProductBar*` modules into four geometric-topological
+packages and a combined interface (Paper X, l.624–656, 720–721, 750–756, 1619–1624):
 
 1. **Section 1 — Product-Bar Torus, Core, Puncture & Smooth Radius Package
    (`ProductBarCoreRadiusPackage`)**:
@@ -76,15 +75,15 @@ l.624–656, 720–721, 750–756, 1619–1624):
 4. **Section 4 — Theta Corners & Smooth Corner Rounding Package
    (`ProductBarThetaRoundingPackage`)**:
    Unifies `ProductBarThetaCorners` and `ProductBarThetaRounding`. Analyzes the four distinct
-   corners, closed positive-width self collars (`closedSelfCollar`), straight bank/side coordinates,
-   and `roundedOffset` geometry, packages `RoundedCornerStripData` and
-   `SmoothRoundedOuterCuffData`, and proves the end-to-end smooth rounded-cuff surface-word
-   theorem both on `RoundedBoundary` and pushed into `roundedInterior` at `roundedCoreHalfDepth`.
+   corners, closed positive-width self collars (`closedSelfCollar`), straight collar-side
+   coordinates, and `roundedOffset` geometry, packages `RoundedCornerStripData` and
+   `SmoothRoundedOuterCuffData`, and proves the smooth rounded-cuff surface-word theorem both on
+   `RoundedBoundary` and pushed into `roundedInterior` at `roundedCoreHalfDepth`.
 
-5. **Section 5 — Master Product-Bar Theta-Rounding Unifying Assembly
+5. **Section 5 — Combined Product-Bar Theta-Rounding Assembly
    (`ProductBarThetaRoundingMasterAssembly`)**:
-   Combines all four packages and all 14 leaf modules into one master record and proves the
-   flagship end-to-end equivalence, boundary decomposition, and theta-rounding theorems.
+   Combines all four packages across the 14 modules into one summary record and proves the
+   combined equivalence, boundary decomposition, and theta-rounding theorems.
 -/
 
 set_option autoImplicit false
@@ -1361,8 +1360,8 @@ theorem rebase_conjugates_word {x : roundedInterior} (p q : Path roundedBase x) 
 
 end ThreeCuffBasedFreePresentation
 
-/-- Unconditional existence of the joint three-cuff based free-group presentation at common
-half-depth `roundedCoreHalfDepth`. -/
+/-- Existence of the joint three-cuff based free-group presentation at common half-depth
+`roundedCoreHalfDepth`. -/
 theorem exists_threeCuffBasedFreePresentation : Nonempty ThreeCuffBasedFreePresentation := by
   obtain ⟨p0, hp0⟩ := roundedGroupEquiv_selfCuffDepth true
   obtain ⟨p1, hp1⟩ := roundedGroupEquiv_selfCuffDepth false
@@ -2073,7 +2072,7 @@ structure RoundedCornerStripData where
     ThetaBand.cornerCoordinates p.1 (strip p (t, 0)) =
       ThetaBand.cornerAngles p.1 p.2 (0, cornerScale p * (-t))
 
-/-- Unconditional existence of `RoundedCornerStripData`. -/
+/-- Existence of `RoundedCornerStripData`. -/
 theorem exists_roundedCornerStripData : Nonempty RoundedCornerStripData := by
   obtain ⟨δ, a, e, hδ, hdisj, hcoll, hspec⟩ := ThetaBand.exists_four_roundedCornerStrips
   exact ⟨{
@@ -2119,7 +2118,7 @@ structure SmoothRoundedOuterCuffData where
       ∀ b, Disjoint (range (fun z ↦ isotopy (t, z)))
         (ThetaBand.closedSelfCollar b (collarWidth b))
 
-/-- Unconditional existence of `SmoothRoundedOuterCuffData`. -/
+/-- Existence of `SmoothRoundedOuterCuffData`. -/
 theorem exists_smoothRoundedOuterCuffData : Nonempty SmoothRoundedOuterCuffData := by
   obtain ⟨δ, U, d, hδ, hU, hdisj, hcoll, hemb, hreg, himm, H, hH⟩ :=
     ThetaBand.exists_smooth_outerCuff
@@ -2360,8 +2359,8 @@ def canonicalProductBarThetaRoundingMasterAssembly : ProductBarThetaRoundingMast
   thetaSweep := canonicalProductBarThetaSweepPackage
   thetaRounding := canonicalProductBarThetaRoundingPackage
 
-/-- **Master Theorem 1 (Punctured Torus to Rounded Core & Three-Cuff Free Presentation):**
-Unifies leaves 1–9: the compact smooth 3-manifold with boundary `roundedCore` has interior
+/-- **Punctured Torus to Rounded Core & Three-Cuff Free Presentation:**
+Combines modules 1–9: the compact smooth 3-manifold with boundary `roundedCore` has interior
 homeomorphic to `puncturedTorus × ℝ`, smooth radial opening `collapseRadius` mapping
 `(√(1/2), √2) ↦ (0, √2)` while fixing both cutting circles, smooth sheet-exchange and
 self-cuff-exchange involutions on `RoundedBoundary`, and a joint three-cuff based presentation
@@ -2386,8 +2385,8 @@ theorem master_puncturedTorus_to_roundedCore_equivalence :
     M.cuffGeometry.basedPresentation.self_classes_generate_top,
     M.cuffGeometry.basedPresentation.all_three_nontrivial_and_distinct.2.2.1⟩
 
-/-- **Master Theorem 2 (Boundary Decomposition, Three-Cuff Collars & Theta-Band Localization):**
-Unifies the boundary topology across `ProductBarCore`, `ProductBarExternal`, `ProductBarSelf`,
+/-- **Boundary Decomposition, Three-Cuff Collars & Theta-Band Localization:**
+Combines the boundary topology across `ProductBarCore`, `ProductBarExternal`, `ProductBarSelf`,
 `ProductBarThetaBand`, `ProductBarThetaOuter`, and `ProductBarThetaCorners`:
 1. `RoundedBoundary` partitions into `signedSheet 1`, `signedSheet (-1)`, and `range externalCuff`;
 2. the three cuff strips (`selfStrip true`, `selfStrip false`, `externalStrip`) are pairwise
@@ -2422,15 +2421,15 @@ theorem master_boundary_decomposition_and_collars :
   · have hc := corner_localization u r
     exact ⟨hc.1, hc.2.2.1, hc.2.2.2.2.1, hc.2.2.2.2.2⟩
 
-/-- **Master Theorem 3 (End-to-End Product-Bar Theta-Rounding Theorem):**
-The flagship end-to-end interface uniting all 14 `ProductBar*` leaf modules:
-delivers simultaneously the joint three-cuff based free-group presentation at common half-depth
-`1/2`, the compact path-connected theta pants with quotient gluing, the four disjoint smooth
-corner-rounding strips, and a smooth embedded immersed rounded outer cuff `S.curve` isotopic to
-`ThetaBand.outerCuff` relative to the complement of the four corner neighborhoods, avoiding
-closed positive-width self collars throughout the isotopy (both on `RoundedBoundary` and pushed
-into `roundedInterior` at `roundedCoreHalfDepth`), and realizing the exact theta-spine difference
-word `self₀ · (bridge · self₁ · bridge⁻¹)⁻¹` on both `RoundedBoundary` and `roundedInterior`. -/
+/-- **Combined Product-Bar Theta-Rounding Theorem:**
+Combines the 14 `ProductBar*` modules: constructs the joint three-cuff based free-group
+presentation at common half-depth `1/2`, the compact path-connected theta pants with quotient
+gluing, the four disjoint smooth corner-rounding strips, and a smooth embedded immersed rounded
+outer cuff `S.curve` isotopic to `ThetaBand.outerCuff` relative to the complement of the four
+corner neighborhoods, avoiding closed positive-width self collars throughout the isotopy (both on
+`RoundedBoundary` and pushed into `roundedInterior` at `roundedCoreHalfDepth`), and realizing the
+theta-spine difference word `self₀ · (bridge · self₁ · bridge⁻¹)⁻¹` on both `RoundedBoundary` and
+`roundedInterior`. -/
 theorem master_theta_rounding_end_to_end :
     let h0 : pushToDepth (selfCuff true 1) = selfCuffAtDepth true 0 := by
       simpa using pushToDepth_selfCuff_expLoop true 0

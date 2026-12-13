@@ -263,8 +263,8 @@ structure FourPlatOverlapPackage where
     roundHalfEquiv false (CrossingOverlap.roundBasedViaRadial false true h hh l z) =
       roundHalfEquiv false (CrossingOverlap.roundBasedViaRadial false false h hh l z)
 
-/-- Canonical instance of `FourPlatOverlapPackage` built unconditionally from
-`FourPlatChartPi1`, `FourPlatCrossingOverlapGroups`, `FourPlatCrossingSideGroups`, and
+/-- Canonical instance of `FourPlatOverlapPackage` constructed from `FourPlatChartPi1`,
+`FourPlatCrossingOverlapGroups`, `FourPlatCrossingSideGroups`, and
 `FourPlatCrossingAnnularConjugation`. -/
 def FourPlatOverlapPackage.canonical : FourPlatOverlapPackage where
   chartPi1 := chartPi1Equiv
@@ -284,7 +284,7 @@ def FourPlatOverlapPackage.canonical : FourPlatOverlapPackage where
     roundBasedViaRadial_freeBasis_lower
       (CrossingOverlap.exists_roundHalfGroup false).choose h hh l z
 
-/-- Unconditional existence of the four-plat overlap package. -/
+/-- Nonemptiness of the four-plat overlap package. -/
 theorem nonempty_fourPlatOverlapPackage : Nonempty FourPlatOverlapPackage :=
   ⟨FourPlatOverlapPackage.canonical⟩
 
@@ -1206,14 +1206,14 @@ structure FourPlatCrossingAssembly where
   /-- Retained bar-03 perimeter and Table 1 core homology independence package. -/
   coreHomology : RetainedCoreHomologyBridge
 
-/-- Canonical unconditional four-plat crossing assembly uniting all four packages. -/
+/-- Canonical four-plat crossing assembly combining all four packages. -/
 def FourPlatCrossingAssembly.canonical : FourPlatCrossingAssembly where
   overlap := FourPlatOverlapPackage.canonical
   meridians := FourPlatMeridianTransport.canonical
   presentation := FourPlatExteriorPresentation.canonical
   coreHomology := RetainedCoreHomologyBridge.canonical
 
-/-- Unconditional existence of the assembled four-plat crossing package (Paper X §2). -/
+/-- Nonemptiness of the assembled four-plat crossing package (Paper X §2). -/
 theorem exists_fourPlatCrossingAssembly : Nonempty FourPlatCrossingAssembly :=
   ⟨FourPlatCrossingAssembly.canonical⟩
 

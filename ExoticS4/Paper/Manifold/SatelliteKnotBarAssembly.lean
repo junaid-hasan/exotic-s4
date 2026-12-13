@@ -22,17 +22,16 @@ spaces matching `satelliteBarGroups p₁ p₂ hp₁ hp₂` (paper X l.618–656,
    * `knotBarGroupMap` and `knotBarGroupEquiv` establish functoriality of `Pi1.KnotBarGroup`
      under meridian-preserving homomorphisms and isomorphisms `G₁ ≃* G₂`, specializing at `p = 1`
      to `satelliteBarOneEquiv : SatelliteBarGroup 1 ≃* FreeGroup (Fin 2)`.
-   * `peripheralMarkingOfLink` combines any link-side marking of `exteriorTorusCover`
-     with the unconditional companion words of `SatelliteCompanionCoverWords` to produce a
-     `PeripheralMarking`.
+   * `peripheralMarkingOfLink` combines a link-side marking of `exteriorTorusCover`
+     with the companion words of `SatelliteCompanionCoverWords` to produce a `PeripheralMarking`.
    * `satelliteBarPresentationEquiv` compares `PathGroup (MarkedSatellite.Bar p hp)` with
      `SatelliteBarGroup p`, preserving `selfA`, `selfB`, the external commutator word (including
      the pulled-back separating-slit return of `SatelliteCuffClass`), and all constituent
      inclusions (`free`, `exterior`, `link`, `companion`, and the gluing meridian `λ_J = μ_T`).
 
 2. **Completed satellite `KnotBarPiece` with `IsClosedRays` & `HasEulerCharacteristic`**:
-   * Unconditional manifold topology of `MarkedSatellite.Bar p hp` (`PathConnectedSpace`, nonempty
-     boundary and interior, smooth boundary collar, and smooth orientation) feeds directly into
+   * Manifold topology of `MarkedSatellite.Bar p hp` (`PathConnectedSpace`, nonempty boundary and
+     interior, smooth boundary collar, and smooth orientation) feeds into
      `CompactBarCompletion.knotBarPieceFromCore` to build `satelliteKnotBarPiece`.
    * `satelliteKnotBarPiece_isClosedRays` (via `CompactBarCompletion.collaredEnd_isClosedRays`)
      and `satelliteKnotBarPiece_euler` (via `CollaredGenusTwoEnd.exists_hasEulerCharacteristic`)
@@ -40,9 +39,8 @@ spaces matching `satelliteBarGroups p₁ p₂ hp₁ hp₂` (paper X l.618–656,
      Euler characteristic `χ = 2` of `FourBarEuler`.
 
 3. **All-three-bars `MarkedBarSpace` assembly**:
-   * `productMarkedBarSpace` unconditionally builds
-     `MarkedBarSpace (satelliteBarGroups p₁ p₂ hp₁ hp₂) 2` from `roundedProductBarPiece` and
-     `roundedProductBarPiece_external`.
+   * `productMarkedBarSpace` builds `MarkedBarSpace (satelliteBarGroups p₁ p₂ hp₁ hp₂) 2` from
+     `roundedProductBarPiece` and `roundedProductBarPiece_external`.
    * `satelliteMarkedBarSpaceZero`, `satelliteMarkedBarSpaceOne`, and `satelliteMarkedBarSpace`
      supply all three `MarkedBarSpace` records needed by `KnotBarSphere.placedBar`.
 -/
@@ -187,9 +185,10 @@ theorem satelliteBarOneEquiv_selfB :
 
 /-! ### 2. Link-side bridge to `PeripheralMarking` and `satelliteBarPresentationEquiv` -/
 
-/-- Assemble a full `PeripheralMarking` on `MarkedSatellite.exteriorTorusCover p hp` from only the
-link-region presentation and its two crossing-circle slopes, discharging the companion side
-unconditionally via `MarkedSatellite.exists_companionCover_words`. -/
+/-- Assemble a `PeripheralMarking` on `MarkedSatellite.exteriorTorusCover p hp` given the
+link-region presentation and its two crossing-circle slopes (`linkEquiv`, `linkMeridian`,
+`linkLongitude`), constructing the companion side via
+`MarkedSatellite.exists_companionCover_words`. -/
 def peripheralMarkingOfLink (p : ℕ) (hp : Odd p)
     (linkEquiv : FundamentalGroup (MarkedSatellite.exteriorTorusCover p hp).linkRegion
       (MarkedSatellite.exteriorTorusCover p hp).linkBase ≃* LinkGroup)
@@ -555,7 +554,7 @@ theorem satelliteBarPresentationEquiv_barExternalClass (p : ℕ) (hp : Odd p)
   rw [heq]
   exact satelliteBarPresentationEquiv_external p hp 0 M γ hmer (compactBarLongitude p hp) hlong
 
-/-! ### 3. Unconditional smooth manifold data on `MarkedSatellite.Bar p hp` -/
+/-! ### 3. Smooth manifold data on `MarkedSatellite.Bar p hp` -/
 
 /-- The compact satellite bar `MarkedSatellite.Bar p hp` is path connected. -/
 theorem barPathConnected (p : ℕ) (hp : Odd p) :
@@ -777,9 +776,9 @@ theorem fourBar_euler_of_satellite {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ :
 
 /-! ### 5. All-three-bars `MarkedBarSpace` assembly -/
 
-/-- **Unconditional** `MarkedBarSpace` for the product handle bar `45` (index `2`) of
-`satelliteBarGroups p₁ p₂ hp₁ hp₂`, assembled directly from `roundedProductBarPiece` and
-`roundedProductBarPiece_external` (X l.624–632, 718–732). -/
+/-- `MarkedBarSpace` for the product handle bar `45` (index `2`) of
+`satelliteBarGroups p₁ p₂ hp₁ hp₂`, assembled from `roundedProductBarPiece` and
+`roundedProductBarPiece_external` for any odd `p₁, p₂` (X l.624–632, 718–732). -/
 def productMarkedBarSpace (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂) :
     MarkedBarSpace (satelliteBarGroups p₁ p₂ hp₁ hp₂) 2 where
   space := ProductBar.roundedProductBarPiece.space
