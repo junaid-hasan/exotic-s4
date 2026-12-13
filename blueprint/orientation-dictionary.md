@@ -121,6 +121,8 @@ coproduct. Closed blue/red genus formulas, sphere values `0,1,-1`, the
 one-binding coefficient expansion, and boundary-index reordering are proved.
 The data allow abstract prefoams without asserting embeddability in a ball.
 The evaluation is not yet proved invariant under the embedded red-facet
+relations, and no open foam gluing is defined. Consequently it cannot yet be
+used to construct arbitrary `Iω` or to identify the geometric movie moves.
 relations. The circle sewing below is a partial extension, so this evaluation
 cannot yet construct arbitrary `Iω` or identify the geometric movie moves.
 
