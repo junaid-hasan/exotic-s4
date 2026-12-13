@@ -54,8 +54,8 @@ suppressed boundary points (BHPW (2.19), l.616–620). -/
 abbrev RegularInterior := RegularContinuation.Interior D.remainingNext D.IsRegular
 
 /-- Every maximal regular path has a unique initial and terminal piece;
-no termination hypothesis is supplied. Reflection of the second surface
-is already part of `remainingNext` (BHPW (2.19)–(2.20), l.616–627). -/
+no termination hypothesis is supplied. Both original boundary orientations
+are retained by `remainingNext` (BHPW (2.19)–(2.20), l.616–627). -/
 def regularEndpoints : D.RegularInitial ≃ D.RegularTerminal :=
   RegularContinuation.endpoints D.remainingNext D.IsRegular
 
