@@ -169,7 +169,7 @@ theorem span_adMat_range_eq_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
         ∀ A : Matrix.SpecialLinearGroup (Fin 2) K,
           MvPolynomial.eval (entryPoint A) P = 0) :
     Submodule.span K (Set.range fun g : G => adMat (G.subtype g)) = ⊤ :=
-  span_adMat_range_eq_top (K := K) (G := G) G.subtype fun _W hG =>
+  span_adMat_range_eq_top (K := K) (G := G) (adMat.comp G.subtype) fun _W hG =>
     invariant_eq_bot_or_top_of_dense h2 hdense (fun g hg x hx => hG ⟨g, hg⟩ x hx)
 
 /-- Burnside for a dense subgroup: the adjoint images generate `M₃(K)` as a `K`-algebra. -/
@@ -179,8 +179,8 @@ theorem adjointAdjoin_eq_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
       (∀ g ∈ G, MvPolynomial.eval (entryPoint g) P = 0) →
         ∀ A : Matrix.SpecialLinearGroup (Fin 2) K,
           MvPolynomial.eval (entryPoint A) P = 0) :
-    AdjointBurnside.adjointAdjoin (K := K) G.subtype = ⊤ :=
-  AdjointBurnside.adjointAdjoin_eq_top G.subtype fun _W hG =>
+    AdjointBurnside.adjointAdjoin (K := K) (adMat.comp G.subtype) = ⊤ :=
+  AdjointBurnside.adjointAdjoin_eq_top (adMat.comp G.subtype) fun _W hG =>
     invariant_eq_bot_or_top_of_dense h2 hdense (fun g hg x hx => hG ⟨g, hg⟩ x hx)
 
 /-- Nine words suffice for a dense subgroup. -/
@@ -192,7 +192,7 @@ theorem exists_nine_span_top_of_dense [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
           MvPolynomial.eval (entryPoint A) P = 0) :
     ∃ v : Fin 9 → G,
       Submodule.span K (Set.range fun i => adMat (G.subtype (v i))) = ⊤ :=
-  AdjointBurnside.exists_nine_span_top G.subtype fun _W hG =>
+  AdjointBurnside.exists_nine_span_top (adMat.comp G.subtype) fun _W hG =>
     invariant_eq_bot_or_top_of_dense h2 hdense (fun g hg x hx => hG ⟨g, hg⟩ x hx)
 
 end ExoticS4.AdjointDensity
