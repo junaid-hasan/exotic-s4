@@ -22,6 +22,13 @@ name is needed, define it once in plain mathematical terms.
   topology may be admitted only in `ExoticS4/External/DiffTop*` (see `blueprint/admissions.md`).
 - Statements must be faithful to the papers. Docstrings cite paper labels and line numbers.
 
+## The plan
+
+`PLAN.md` is the fixed plan of the formalization. Do not edit it in a pull request, and do not use
+it to claim work or report progress: claim work by opening a draft pull request, and record status
+in the pull request description and in notes under `blueprint/`. When you merge `main` into a
+branch, take `main`'s `PLAN.md`.
+
 ## Paper issues
 
 Anything in the papers that does not check out goes in `blueprint/paper-issues.md`, plainly, with
