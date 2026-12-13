@@ -1,7 +1,7 @@
 /- Smooth geometric completeness and spherical movie descent, F l.582–605. -/
 module
 
-public import ExoticS4.Lib.Movie.SmoothFramedMovies
+public import ExoticS4.Lib.Movie.Completeness.Framed
 public import ExoticS4.Lib.Movie.SphericalEvaluation
 
 /-!
@@ -11,8 +11,8 @@ G is geometric completeness of the smooth framed projection–height relation.
 T assigns the actual finite decorated words and realizes each elementary
 analytic comparison by the supplied spherical local moves, recuts and pole
 changes. A is `SignedSphericalMovies`, with its signed local homotopies and
-sweep comparison. This file proves their assembly; none of G, T or A is
-asserted to exist.
+sweep comparison. The proof of G transports the full normal equation.
+The translation T and signed maps A remain inputs.
 
 The normal-germ framing is kept in G and T. Unframed Carter–Saito completeness
 alone is insufficient for this construction (F l.596–601, 1272–1302).
@@ -30,11 +30,15 @@ variable {R k : Type} [CommRing R] [CommRing k] [Algebra k R] [Invertible (2 : R
   {realizesLink : SphericalLinkRealization P k B}
 
 /-- The framed relative geometric theorem, with the source surface allowed
-to depend on the cobordism. This hypothesis is not supplied by the unframed
-Carter–Saito theorem; see `blueprint/paper-issues.md`, PI-d-carter-saito-smooth. -/
+to depend on the cobordism (F l.596–601, 1272–1302). -/
 def FramedSmoothCompleteness : Prop :=
   ∀ (M : Type) [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
     [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M], FramedSmoothDiagramMovie.Complete (M := M)
+
+/-- The geometric comparison fixes the physical end collars and
+transports the prescribed normal germs (F l.596–601, 1272–1302). -/
+theorem framedSmoothCompleteness : FramedSmoothCompleteness :=
+  fun _ _ _ _ => BranchEnd.framedComplete
 
 /-- Layer T for one comparison of spherical presentations. Its source
 surface can vary with genus and component count. `translate` assigns finite
@@ -67,13 +71,13 @@ attribute [instance] SphericalSmoothComparison.top SphericalSmoothComparison.cha
 
 namespace SphericalSmoothComparison
 
-/-- G supplies a finite sequence of smooth comparisons; T translates every
-member of that sequence into the existing spherical move relation. -/
+/-- Translate the finite sequence given by framed smooth completeness
+into the spherical move relation (F l.596–605). -/
 theorem complete {D : SphericalMovieData T B realizesLink}
     {ℓ ℓ' : FramedLink} {q : ℤ} {m n : D.Presentation ℓ ℓ' q}
-    (C : SphericalSmoothComparison D m n) (hG : FramedSmoothCompleteness) :
+    (C : SphericalSmoothComparison D m n) :
     Relation.EqvGen (fun p q => ∃ kind, D.move kind p q) m n := by
-  have h := hG C.Source C.left C.right C.isotopy
+  have h := framedSmoothCompleteness C.Source C.left C.right C.isotopy
   have ht : Relation.EqvGen (fun p q => ∃ kind, D.move kind p q)
       (C.translate C.left) (C.translate C.right) := by
     exact Relation.EqvGen.rec (fun a b h => C.step a b h)
@@ -85,35 +89,33 @@ end SphericalSmoothComparison
 
 namespace SphericalMovieData
 
-/-- Assemble the spherical geometric consumer from presentation existence,
-framed smooth completeness G and the explicit relative translation T.
+/-- Use framed completeness to assemble spherical movie geometry from
+presentation existence and the relative translation T.
 `SignedSphericalMovies.evaluate_eq_of_isotopic` then uses only the algebraic
 comparisons A to obtain signed movie invariance (F l.599–605, 1272–1302).
 The disk, ball-marking and gluing existence obligations remain separate. -/
 def ofSmooth (D : SphericalMovieData T B realizesLink)
     (presents : ∀ (ℓ ℓ') (S : SphericalCobordism ℓ ℓ'),
       ∃ m : D.Presentation ℓ ℓ' (D.quantumDegree S), D.represents m S)
-    (hG : FramedSmoothCompleteness)
     (hT : ∀ {ℓ ℓ' q} {S S' : SphericalCobordism ℓ ℓ'}
       {m n : D.Presentation ℓ ℓ' q}, D.represents m S → D.represents n S' →
       S.Isotopic S' → Nonempty (SphericalSmoothComparison D m n)) :
     SphericalMovieGeometry T B realizesLink where
   toSphericalMovieData := D
   presents := presents
-  complete hm hn h := (Classical.choice (hT hm hn h)).complete hG
+  complete hm hn h := (Classical.choice (hT hm hn h)).complete
 
 /-- The signed spherical cobordism map is invariant under relative isotopy
-once the explicit G, T and A inputs are supplied. This is the movie-move
+given the translation T and signed maps A. This is the movie-move
 invariance used by the ordinary ball marking in `DerivedGluingTheory`
 (F l.599–605, 1294–1302). -/
 theorem ofSmooth_mapCobordism_eq_of_isotopic (D : SphericalMovieData T B realizesLink)
     (presents : ∀ (ℓ ℓ') (S : SphericalCobordism ℓ ℓ'),
       ∃ m : D.Presentation ℓ ℓ' (D.quantumDegree S), D.represents m S)
-    (hG : FramedSmoothCompleteness)
     (hT : ∀ {ℓ ℓ' q} {S S' : SphericalCobordism ℓ ℓ'}
       {m n : D.Presentation ℓ ℓ' q}, D.represents m S → D.represents n S' →
       S.Isotopic S' → Nonempty (SphericalSmoothComparison D m n))
-    (A : SignedSphericalMovies (D.ofSmooth presents hG hT))
+    (A : SignedSphericalMovies (D.ofSmooth presents hT))
     {ℓ ℓ' : FramedLink} {S S' : SphericalCobordism ℓ ℓ'} (h : S.Isotopic S') :
     A.mapCobordism S = A.mapCobordism S' :=
   A.mapCobordism_eq_of_isotopic h

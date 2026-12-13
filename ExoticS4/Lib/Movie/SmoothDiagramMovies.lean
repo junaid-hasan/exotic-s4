@@ -101,23 +101,24 @@ def IsotopicRelEnds (S' : SmoothMovieSurface M) : Prop :=
   ∃ Φ, S.RealizesIsotopyRelEnds S' Φ
 
 /-- The identity isotopy preserves the two end collars. -/
-theorem IsotopicRelEnds.refl : S.IsotopicRelEnds S := by
-  refine ⟨TauCeti.Diffeotopy.refl _ ∞ _,
-    ⟨1 / 4, by norm_num, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩,
+theorem RealizesIsotopyRelEnds.refl :
+    S.RealizesIsotopyRelEnds S (TauCeti.Diffeotopy.refl _ ∞ _) := by
+  refine ⟨⟨1 / 4, by norm_num, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩,
     ⟨∅, isCompact_empty, fun _ _ _ => TauCeti.Diffeotopy.refl_apply _⟩, ?_⟩
   simp [TauCeti.Diffeotopy.final_refl]
 
 /-- Inverting the actual ambient motion preserves compact support and both
 fixed end collars. -/
-theorem IsotopicRelEnds.symm {S S' : SmoothMovieSurface M}
-    (h : S.IsotopicRelEnds S') : S'.IsotopicRelEnds S := by
-  obtain ⟨Φ, ⟨ε, hε, hfix⟩, ⟨K, hK, hout⟩, hcarrier⟩ := h
+theorem RealizesIsotopyRelEnds.symm {S S' : SmoothMovieSurface M}
+    {Φ : TauCeti.Diffeotopy 𝓘(ℝ, FlagAmbientSpace) ∞ FlagAmbientSpace}
+    (h : S.RealizesIsotopyRelEnds S' Φ) : S'.RealizesIsotopyRelEnds S Φ.symm := by
+  obtain ⟨⟨ε, hε, hfix⟩, ⟨K, hK, hout⟩, hcarrier⟩ := h
   have hinv (u : unitInterval) (x : FlagAmbientSpace) (hx : Φ (u, x) = x) :
       Φ.symm (u, x) = x := by
     rw [← Φ.symm_timeSlice_apply]
     exact (congrArg (Φ.timeSlice u).symm ((Φ.timeSlice_apply u x).trans hx)).symm.trans
       ((Φ.timeSlice u).symm_apply_apply x)
-  refine ⟨Φ.symm, ⟨ε, hε, fun u x hx => hinv u x (hfix u x hx)⟩,
+  refine ⟨⟨ε, hε, fun u x hx => hinv u x (hfix u x hx)⟩,
     ⟨K, hK, fun u x hx => hinv u x (hout u x hx)⟩, ?_⟩
   rw [hcarrier, TauCeti.Diffeotopy.final_symm, Set.image_image]
   simp only [Diffeomorph.symm_apply_apply, Set.image_id']
@@ -125,12 +126,13 @@ theorem IsotopicRelEnds.symm {S S' : SmoothMovieSurface M}
 /-- Composition of actual ambient motions preserves the relative isotopy
 relation. The smaller end collars and the union of the two compact supports
 work for the entire composite motion. -/
-theorem IsotopicRelEnds.trans {S₀ S₁ S₂ : SmoothMovieSurface M}
-    (h₀₁ : S₀.IsotopicRelEnds S₁) (h₁₂ : S₁.IsotopicRelEnds S₂) :
-    S₀.IsotopicRelEnds S₂ := by
-  obtain ⟨Φ, ⟨ε, hε, hΦ⟩, ⟨K, hK, houtΦ⟩, hcΦ⟩ := h₀₁
-  obtain ⟨Ψ, ⟨δ, hδ, hΨ⟩, ⟨L, hL, houtΨ⟩, hcΨ⟩ := h₁₂
-  refine ⟨Φ.trans Ψ, ⟨min ε δ, lt_min hε hδ, ?_⟩,
+theorem RealizesIsotopyRelEnds.trans {S₀ S₁ S₂ : SmoothMovieSurface M}
+    {Φ Ψ : TauCeti.Diffeotopy 𝓘(ℝ, FlagAmbientSpace) ∞ FlagAmbientSpace}
+    (h₀₁ : S₀.RealizesIsotopyRelEnds S₁ Φ) (h₁₂ : S₁.RealizesIsotopyRelEnds S₂ Ψ) :
+    S₀.RealizesIsotopyRelEnds S₂ (Φ.trans Ψ) := by
+  obtain ⟨⟨ε, hε, hΦ⟩, ⟨K, hK, houtΦ⟩, hcΦ⟩ := h₀₁
+  obtain ⟨⟨δ, hδ, hΨ⟩, ⟨L, hL, houtΨ⟩, hcΨ⟩ := h₁₂
+  refine ⟨⟨min ε δ, lt_min hε hδ, ?_⟩,
     ⟨K ∪ L, hK.union hL, ?_⟩, ?_⟩
   · intro u x hx
     have hxe : x.1.2.2 ≤ ε ∨ 1 - ε ≤ x.1.2.2 :=
@@ -145,6 +147,20 @@ theorem IsotopicRelEnds.trans {S₀ S₁ S₂ : SmoothMovieSurface M}
     rw [TauCeti.Diffeotopy.trans_apply, houtΦ u x hx.1, houtΨ u x hx.2]
   · rw [hcΨ, hcΦ, TauCeti.Diffeotopy.final_trans, Set.image_image]
     rfl
+
+theorem IsotopicRelEnds.refl : S.IsotopicRelEnds S := ⟨_, RealizesIsotopyRelEnds.refl S⟩
+
+theorem IsotopicRelEnds.symm {S S' : SmoothMovieSurface M}
+    (h : S.IsotopicRelEnds S') : S'.IsotopicRelEnds S := by
+  obtain ⟨_, h⟩ := h
+  exact ⟨_, h.symm⟩
+
+theorem IsotopicRelEnds.trans {S₀ S₁ S₂ : SmoothMovieSurface M}
+    (h₀₁ : S₀.IsotopicRelEnds S₁) (h₁₂ : S₁.IsotopicRelEnds S₂) :
+    S₀.IsotopicRelEnds S₂ := by
+  obtain ⟨_, h₁⟩ := h₀₁
+  obtain ⟨_, h₂⟩ := h₁₂
+  exact ⟨_, h₁.trans h₂⟩
 
 end SmoothMovieSurface
 

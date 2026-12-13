@@ -12,7 +12,7 @@ not assert completeness of this relation. Queffelec–Walker, *Movie moves for
 framed foams from multijet transversality*, Theorems 4.1 and 4.2, treat a
 normal-vector framing with additional framing generators. Identifying that
 presentation with these full defining germs and the project's fixed
-spherical endpoints remains an explicit hypothesis.
+spherical endpoints belongs to the translation to decorated words.
 -/
 
 @[expose] public noncomputable section
@@ -71,6 +71,35 @@ theorem IsotopicRelEnds.forget {m n : FramedSmoothDiagramMovie M}
   obtain ⟨Φ, hΦ, -⟩ := h
   exact ⟨Φ, hΦ⟩
 
+theorem IsotopicRelEnds.refl (m : FramedSmoothDiagramMovie M) : m.IsotopicRelEnds m := by
+  refine ⟨_, SmoothMovieSurface.RealizesIsotopyRelEnds.refl _, ?_⟩
+  simp [TauCeti.Diffeotopy.final_refl]
+
+theorem IsotopicRelEnds.symm {m n : FramedSmoothDiagramMovie M}
+    (h : m.IsotopicRelEnds n) : n.IsotopicRelEnds m := by
+  obtain ⟨Φ, hΦ, he⟩ := h
+  refine ⟨_, hΦ.symm, ?_⟩
+  have ht : Tendsto Φ.final.symm (𝓝ˢ n.movie.surface.carrier) (𝓝ˢ m.movie.surface.carrier) := by
+    apply Φ.final.symm.continuous.tendsto_nhdsSet
+    rw [hΦ.2.2]
+    rintro _ ⟨x, hx, rfl⟩
+    rwa [Diffeomorph.symm_apply_apply]
+  filter_upwards [ht.eventually he] with x hx
+  rw [TauCeti.Diffeotopy.final_symm, ← hx, Diffeomorph.apply_symm_apply]
+
+theorem IsotopicRelEnds.trans {l m n : FramedSmoothDiagramMovie M}
+    (h : l.IsotopicRelEnds m) (h' : m.IsotopicRelEnds n) : l.IsotopicRelEnds n := by
+  obtain ⟨Φ, hΦ, he⟩ := h
+  obtain ⟨Ψ, hΨ, he'⟩ := h'
+  refine ⟨_, hΦ.trans hΨ, ?_⟩
+  have ht : Tendsto Φ.final (𝓝ˢ l.movie.surface.carrier) (𝓝ˢ m.movie.surface.carrier) := by
+    apply Φ.final.continuous.tendsto_nhdsSet
+    rw [hΦ.2.2]
+    exact mapsTo_image _ _
+  filter_upwards [he, ht.eventually he'] with x hx hy
+  rw [TauCeti.Diffeotopy.final_trans]
+  exact hy.trans hx
+
 /-- A single analytic movie change, with its actual ambient framed transport.
 The family has at most one of the fifteen geometric exceptional types or a
 distant exchange. The normal equation at every intermediate time is the
@@ -109,8 +138,9 @@ transport, not just the projection of an unframed comparison. -/
 def Step (m n : FramedSmoothDiagramMovie M) : Prop := Nonempty (ElementaryComparison m n)
 
 /-- The framed relative geometric theorem needed by spherical descent.
-It is an explicit hypothesis until the normal-germ and framing-generator
-comparison with Queffelec–Walker Theorem 4.2 is supplied. -/
+The normal equation travels with the ambient motion (F l.596–601).
+The comparison with the generators of Queffelec–Walker Theorem 4.2
+belongs to the separate translation to decorated words. -/
 def Complete : Prop := ∀ m n : FramedSmoothDiagramMovie M,
   m.IsotopicRelEnds n → Relation.EqvGen Step m n
 
