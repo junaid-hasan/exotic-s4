@@ -521,8 +521,11 @@ private theorem move_to_torusCurve {x : Circle × Circle} (γ : Path x x)
   let p := PathConnectedSpace.somePath x ((1 : Circle), (1 : Circle))
   exact ⟨p, by simpa only [hb] using crossing_torusCurve_transport γ p⟩
 
-private theorem degree_comp_expLoop_homotopic_id {f : C(Circle, Circle)}
-    (hf : f.Homotopic (ContinuousMap.id Circle)) : Circle.degree (Circle.expLoop.map f.continuous) = 1 := by
+/-- Given a circle map homotopic to the identity, its image of the positive generator
+has winding one (X §3.1, lines 953–961). -/
+theorem degree_comp_expLoop_homotopic_id {f : C(Circle, Circle)}
+    (hf : f.Homotopic (ContinuousMap.id Circle)) :
+    Circle.degree (Circle.expLoop.map f.continuous) = 1 := by
   let H := hf.some
   rw [← Circle.degree_expLoop]
   apply Circle.degree_eq_of_homotopy _ _
@@ -560,7 +563,9 @@ private theorem crossingDiskParallel_to_rawSlope :
   rw [Path.map_trans, Path.map_trans] at he
   exact join_basedComparisons p q' hp he
 
-private theorem null_of_transported_null {X : Type*} [TopologicalSpace X] {x y : X}
+/-- Given a path transporting one based loop to another and a null-homotopy of the
+first loop, the second loop is null-homotopic (X §3.1, lines 953–961). -/
+theorem null_of_transported_null {X : Type*} [TopologicalSpace X] {x y : X}
     {γ : Path x x} {δ : Path y y} (p : Path x y) (h : (γ.trans p).Homotopic (p.trans δ))
     (hγ : γ.Homotopic (Path.refl x)) : δ.Homotopic (Path.refl y) := by
   rw [← Path.Homotopic.Quotient.eq] at h hγ ⊢
@@ -577,7 +582,10 @@ private theorem loopClass_null_of_homotopic_refl (X : TopCat) {x : X} (γ : Path
     (pathChain_sub_mem_boundaries₁_of_homotopy ℤ h.some)).trans (loopClass_refl ℤ x)
 
 open TauCeti.HurewiczOne in
-private theorem boundaryHomologyMap_eq_zero_of_torusCurve
+/-- Given a solid-torus neighborhood of an embedded circle and a null-homotopic loop
+in its complement equal to the boundary slope `(n,1)`, that slope maps to zero in
+first homology (X §3.1, lines 953–961). -/
+theorem boundaryHomologyMap_eq_zero_of_torusCurve
     {X : Type} [TopologicalSpace X] [T2Space X]
     {f : Circle → X} {tube : SolidTorus → X} (h : IsSolidTorusNeighborhood f tube)
     (n : ℤ) {x : ↥((range f)ᶜ)} (β : Path x x) (hβ : β.Homotopic (Path.refl x))

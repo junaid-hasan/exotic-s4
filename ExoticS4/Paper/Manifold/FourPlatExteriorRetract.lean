@@ -113,6 +113,36 @@ theorem linkExterior_subset_coreComplement : linkExterior Φ ⊆ coreComplement 
   obtain ⟨i, hi⟩ := mem_iUnion.mp hk
   exact mem_linkExterior.mp hx i ((h.neighborhood i).range_subset_image hi)
 
+include h in
+/-- Given disjoint solid-torus neighborhoods of a link and a continuous family
+with nonzero normal coordinate in one tube, radial expansion gives a family on
+its boundary without changing the core-circle projection (X §3.1, lines 947–961). -/
+theorem tubeFamily_homotopic_boundary {Y : Type*} [TopologicalSpace Y] (i : ι)
+    (q : C(Y, SolidTorus)) (hn : ∀ y, (q y).1.val ≠ 0) :
+    ∃ (g : C(Y, Circle × Circle)) (F : C(I × Y, coreComplement f)),
+      (∀ y, (g y).2 = (q y).2) ∧ (∀ y, (F (0, y)).val = Φ i (q y)) ∧
+        ∀ y, (F (1, y)).val = Φ i (SolidTorus.boundaryInclusion (g y)) := by
+  let G (p : I × Y) := radialExpand p.1 (q p.2) (hn p.2)
+  have hz : Continuous (fun p : I × Y ↦ (q p.2).1.val) :=
+    continuous_subtypeVal.comp (continuous_fst.comp (q.continuous.comp continuous_snd))
+  have ht : Continuous (fun p : I × Y ↦ p.1.val) :=
+    continuous_subtypeVal.comp continuous_fst
+  have hr : Continuous (fun p : I × Y ↦ radialFactor p.1 (q p.2).1.val) :=
+    (continuous_const.sub ht).add (ht.div hz.norm (fun p ↦ norm_ne_zero_iff.mpr (hn p.2)))
+  have hG : Continuous G :=
+    (((hr.smul hz).subtype_mk _).prodMk (continuous_snd.comp (q.continuous.comp continuous_snd)))
+  let E (y : Y) := G (1, y)
+  have hE : Continuous E := hG.comp (continuous_const.prodMk continuous_id)
+  let g : C(Y, Circle × Circle) :=
+    ⟨fun y ↦ (⟨(E y).1.val, mem_sphere_zero_iff_norm.mpr (radialExpand_boundary _ _)⟩, (E y).2),
+      ((continuous_subtypeVal.comp (continuous_fst.comp hE)).subtype_mk _).prodMk
+        (continuous_snd.comp hE)⟩
+  let F : C(I × Y, coreComplement f) :=
+    ⟨fun p ↦ ⟨Φ i (G p), h.image_mem_coreComplement (radialExpand_ne_zero _ _ _)⟩,
+      ((h.neighborhood i).isEmbedding.continuous.comp hG).subtype_mk _⟩
+  refine ⟨g, F, fun _ ↦ rfl, fun y ↦ ?_, fun _ ↦ rfl⟩
+  exact congrArg (Φ i) (radialExpand_zero (q y) (hn y))
+
 private abbrev TubeDomain (f : ι → Circle → X) (Φ : ι → SolidTorus → X) (i : ι) :
     Set (I × ↥(coreComplement f)) := {p | (p.2 : X) ∈ range (Φ i)}
 
