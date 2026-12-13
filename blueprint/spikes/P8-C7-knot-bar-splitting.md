@@ -20,18 +20,46 @@ explicit common-tail basing. Its actual loop classes are the two marked
 self classes and their difference. The construction is transported to the
 native placed product factor in `ReducedDetectionInputs`. The old
 `productCuff` equation and the choice of cuff circles and their base paths
-are removed from the remaining input. `productPants` now asks only for
-`BarPantsComplement` on these constructed circles. The reduced C6 native
-product-model equation was already required by #2034; no additional model
-hypothesis is imposed. The eigenvalue-ratio conditions are unchanged.
+are removed from the remaining input.
 
-The complete complementary pants remain unconstructed, including an outer
-annular chart disjoint from both thin self collars, two global complementary
-charts and their six normalized legs. The original genus-two boundary
-marking cannot supply them: its separating external cuff represents the
-commutator, while the theta band-sum represents the difference of the two
-self classes. Replacing the third cuff without reconstructing the
-complementary charts would not prove a pants decomposition.
+The three theta circles have disjoint smooth annuli on that same surface.
+The tubular neighborhood of the smooth band sum avoids both protected
+strips. The other annuli retain the angular parameters of the self cuffs.
+Their unit levels are at half the protected widths. This supplies the
+tubular neighborhood used by `exists_six_theta_ends` and
+`exists_productBarThetaPackage` (X 1619–1624).
+
+The complement has exactly two connected components. To distinguish them,
+map the outer annulus once around the circle in the normal direction,
+extending by one. After cutting just the self cuffs this map lifts to the
+real line by `selfCut_lift`. Indeed, on each original pair of pants it
+extends over the two finite punctures, and the lifts agree up to a constant
+on each connected overlap with the external annulus. Removing the band sum
+gives another lift equal to zero at both unit levels. The difference of the
+two lifts is constant on each component and changes by a full turn between
+the levels. Together with `thetaCut_component_cover` this proves the claim.
+
+Each component meets every cuff. For either self cuff the corresponding
+torus coordinate, inverted for the second cuff, has degree one on the band
+sum and is constant on the other self cuff. A homotopy makes this map
+equal to the angular coordinate near the band sum. If both sides of the
+chosen self cuff lay on one component, the signed normal coordinate would
+extend across that self cuff. Multiplication by the absolute transverse
+coordinate near the other self cuff would extend it by zero there.
+Together these maps would give a map from the compact surface to the open
+cylinder with a one-point fibre at which it is a local homeomorphism.
+Its degree would be ±1, contradicting failure of surjectivity.
+Thus `thetaSide` determines every signed half-annulus before the
+parametrizations are chosen (X 1619–1624).
+
+The remaining bar-45 input `HasThetaPantsCharts` asks for a diffeomorphism
+from each of these components to the twice-punctured plane carrying the
+three assigned unit levels to the marked legs, with either angular direction.
+`thetaPantsComplement` recovers all fields of `BarPantsComplement` and
+`productThetaComplement` transports it to the placed factor. The global
+parametrizations remain open. The original external cuff represents the
+commutator, while the new band sum represents the difference of the two
+self classes.
 
 For the knot bars, the requested splitting remains open. X 976–978 prescribes
 extending the framed surgery ribbons to a stabilized splitting. X 1445–1455

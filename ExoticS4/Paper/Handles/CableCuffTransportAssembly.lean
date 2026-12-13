@@ -17,6 +17,7 @@ import ExoticS4.Paper.Manifold.AEndMidpointHomology
 import ExoticS4.Paper.Manifold.ProductBarDiskTransport
 import ExoticS4.Paper.Manifold.ProductBarThetaSelfCollars
 import ExoticS4.Paper.Manifold.ProductBarThetaComponents
+import ExoticS4.Paper.Manifold.ProductBarThetaLegCharts
 import ExoticS4.Paper.Manifold.ProductBarThetaIncidence
 import ExoticS4.Paper.Handles.CableCutRotation
 import ExoticS4.Paper.Handles.CableCutSkein

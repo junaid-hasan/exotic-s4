@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.KnotBarPiece
-import TauCeti.Analysis.Normed.Module.Connected
+module
+
+public import ExoticS4.Paper.Manifold.KnotBarPiece
+public import TauCeti.Analysis.Normed.Module.Connected
 
 /-!
 # The two physical half-annuli at a marked self cuff
@@ -10,7 +12,7 @@ levels of its self-cuff collar (X l.618–623, 640–648, 652–669).
 
 set_option autoImplicit false
 
-noncomputable section
+public noncomputable section
 
 open Set Metric Topology Filter
 open scoped unitInterval Real
@@ -72,6 +74,7 @@ private theorem expLoop_onto : Function.Surjective (Circle.expLoop : I → Circl
     simpa only [zero_add, Circle.exp_surjective.range_eq] using Circle.periodic_exp.image_Icc Real.two_pi_pos 0
   obtain ⟨θ, hθ, rfl⟩ := (Set.ext_iff.mp hset u).mpr (mem_univ u)
   refine ⟨⟨θ / (2 * π), div_nonneg hθ.1 Real.two_pi_pos.le, (div_le_one Real.two_pi_pos).mpr hθ.2⟩, ?_⟩
+  rw [Circle.expLoop_apply]
   change Circle.exp (2 * π * (θ / (2 * π))) = _
   rw [mul_div_cancel₀ _ Real.two_pi_pos.ne']
 

@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Manifold.ProductBarSelfCut
-import ExoticS4.Paper.Manifold.ProductBarThetaLegCharts
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarSelfCut
+public import ExoticS4.Paper.Manifold.ProductBarThetaCollars
 
 /-! # Components met by the two sides of the rounded outer cuff (X l.1619–1624) -/
+
+public section
 
 open Set Topology
 namespace ExoticS4.KnotBar.ProductBar.ThetaBand
@@ -37,9 +41,9 @@ private theorem component_cover {X : Type*} [TopologicalSpace X] [LocallyConnect
   exact Subset.antisymm (fun x hx => (sub (hcover ▸ Or.inl hx)).elim id (fun hu => hlocal ⟨hu,hx⟩))
     (union_subset (connectedComponentIn_subset Y a) (connectedComponentIn_subset Y b))
 
-/-- Every component of the actual three-circle cut contains at least one
-of the two signed outer levels. Thus there are at most two components, and
-their two possible representatives are explicit (X l.1619–1624). -/
+/-- Given a full annulus about the third circle disjoint from both self cuffs,
+every component of the three-circle cut contains a signed outer level. Thus
+there are at most two components, with explicit representatives (X l.1619–1624). -/
 theorem thetaCut_component_cover {d : C(Circle, RoundedBoundary)}
     (c : Collar) (hc : c.source = univ) (h0 : ∀ z : Circle, c (z,0) = d z)
     (hself : c.target ⊆ (range (selfCuff true) ∪ range (selfCuff false))ᶜ) :
@@ -72,7 +76,8 @@ theorem thetaCut_component_cover {d : C(Circle, RoundedBoundary)}
   have side (J : Set ℝ) (hJ : IsPreconnected J) (hJ0 : ∀ y ∈ J, y ≠ 0) {v : ℝ} (hv : v ∈ J) :
       c '' (univ ×ˢ J) ⊆ connectedComponentIn Y (c (1,v)) := by
     have hcon := (isPreconnected_univ (α := Circle)).prod hJ
-    apply (hcon.image c (c.toOpenPartialHomeomorph.continuousOn.mono (fun q _ => source q))).subset_connectedComponentIn
+    have him := hcon.image c (c.toOpenPartialHomeomorph.continuousOn.mono (fun q _ => source q))
+    apply him.subset_connectedComponentIn
     · exact ⟨(1,v), ⟨trivial,hv⟩, rfl⟩
     · rintro _ ⟨q, hq, rfl⟩
       exact mem q (hJ0 _ hq.2)
