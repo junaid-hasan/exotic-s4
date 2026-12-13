@@ -51,6 +51,8 @@ import ExoticS4.Lib.Algebra.Fricke
 import ExoticS4.Lib.Algebra.FrobeniusExamples
 import ExoticS4.Lib.Algebra.FrobeniusKhovanovAlgebra
 import ExoticS4.Lib.Algebra.FrobeniusReciprocity
+import ExoticS4.Lib.Algebra.GaloisRingExt
+import ExoticS4.Lib.Algebra.GaloisTorsorDescent
 import ExoticS4.Lib.Algebra.GradedCompletionLimit
 import ExoticS4.Lib.Algebra.GradedEckmannHilton
 import ExoticS4.Lib.Algebra.GradedModule
