@@ -78,6 +78,7 @@ import ExoticS4.Lib.Algebra.NineWordGram
 import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PantsCharacterAlgebra
 import ExoticS4.Lib.Algebra.PeripheralTrace
+import ExoticS4.Lib.Algebra.PolarizedTrace
 import ExoticS4.Lib.Algebra.PoleRescaling
 import ExoticS4.Lib.Algebra.PowerSeriesHensel
 import ExoticS4.Lib.Algebra.ProfileBaseChange

@@ -913,7 +913,19 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
 3. **Trace algebra identities** (l.2609-2619, 3095-3104). From cyclic invariance, T_1 = 2 and the
    polarized identity derive T_{ab^2} = T_b T_{ab} - d_b T_a, multiplicativity of d, P_g = T_g^2/d_g;
    the 2x2 matrix trace identity; TL_3 with loop value 2: alternator in s_i = 1 - e_i vanishes;
-   integrality of B over B'. Mathlib: Matrix.trace, Cayley-Hamilton, FreeAlgebra. S-M.
+   integrality of B over B'. The 2x2 matrix part is formalized in `ExoticS4/Lib/Algebra/PolarizedTrace.lean`
+   (`trace_polarized`, `two_mul_det`, `trace_mul_mul`, `trace_mul_inv`,
+   `trace_sq_sub_sq`): given matrices over a commutative ring, the polarized identity,
+   Cayley–Hamilton recurrence and denominator-free determinant identities hold. Inverse
+   formulas require a unit determinant; formulas using division by 2 require 2 invertible,
+   in which case d_b = (T_b^2 - T_{b^2})/2 = det b. The adjugate identity
+   reuses `Characters.trace_mul_adjugate_fin_two`. TL_3 with loop value 2
+   is in `Lib/Algebra/TemperleyLiebThree.lean`. Given a family of trace values, integrality
+   of its ordinary trace ring over its squared-trace subalgebra is in
+   `Lib/Algebra/TraceRing.lean`; identification with the paper's skein algebras remains open.
+   The general skein algebras, the skein-module level statement of
+   Theorem 4.4, and the pseudocharacter specialization remain open. Mathlib: Matrix.trace,
+   Cayley-Hamilton. S-M.
 4. **Lemma 2.2 as arc-algebra combinatorics** (l.1201-1247). Given the Bar-Natan/Khovanov disk
    category (or its arc algebra model over A = k[T], Frobenius algebra A[X]/(X^2 - T)):
    Hom(z_a,z_b) = q^{m-c(a,b)}(A[X]/(X^2-T))^{(x) c(a,b)}; perfect cup-cap pairing; delooping
