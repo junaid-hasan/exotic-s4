@@ -1,7 +1,8 @@
 module
 
 public import ExoticS4.Lib.Annular.DerivedModules
-public import ExoticS4.Lib.Annular.GradedArc
+public import ExoticS4.Lib.Annular.BigradedShift
+public import ExoticS4.Lib.Annular.RationalShifts
 public import ExoticS4.Lib.Annular.RationalTensor
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.Algebra.Coalgebra.Comodule.Abelian
@@ -14,7 +15,9 @@ In X l.3890–3896 and 4316–4353 the defect is the value of a right adjoint
 on the annular unit. The paper identifies its bounded-below part using
 rational cochains. This file specifies that value by the restricted
 Yoneda comparison on the actual bounded derived category of graded
-finite-dimensional rational representations.
+finite-dimensional rational representations. Its cohomological shift and
+rotation comparisons are required at construction and consumed by the
+character-lift calculation of X 4923–4929.
 -/
 
 @[expose] public noncomputable section
@@ -24,79 +27,23 @@ open scoped TensorProduct
 
 namespace ExoticS4.Annular
 
-/-- Coordinate Hopf algebra for the extension by loop rotation (X l.3868–3888).
-The presentation is required on all commutative algebras. -/
-structure GradedArcCoordinates (k : Type) [Field k] where
-  /-- The coordinate Hopf algebra of the semidirect product. -/
-  coordinate : CommHopfAlgCat.{0} k
-  /-- Its represented points with their multiplication over every value algebra. -/
-  points : HopfAlgebra.pointsFunctor (R := k) (H := coordinate) ≅ gradedArcPoints k
-
 variable {k : Type} [Field k]
 
-/-- The arc Hopf algebra represents arcs, naturally in the value algebra. -/
-def arcPointsIso (k : Type) [Field k] :
-    HopfAlgebra.pointsFunctor (R := k) (H := ArcGroup.PGL2Arc k) ≅
-      HopfAlgebra.positiveLoopGroup k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) := by
-  let e (A : CommAlgCat.{0} k) :
-      (HopfAlgebra.pointsFunctor (R := k) (H := ArcGroup.PGL2Arc k)).obj A ≅
-        (HopfAlgebra.positiveLoopGroup k
-          (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k)).obj A :=
-    (HopfAlgebra.positiveLoopPointsMulEquiv k
-      (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) A).toGrpIso
-  refine NatIso.ofComponents e fun {A B} f => GrpCat.ext fun x => ?_
-  change HopfAlgebra.positiveLoopPointsMulEquiv k
-      (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) B (AlgHom.mapValue f.hom x) =
-    AlgHom.mapValue (PowerSeries.mapAlgHom f.hom) (HopfAlgebra.positiveLoopPointsMulEquiv k
-      (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) A x)
-  exact HopfAlgebra.positiveLoopPointsMulEquiv_naturality f.hom x
-
-/-- The coordinate restriction to the normal subgroup of arcs. -/
-def GradedArcCoordinates.restrict (B : GradedArcCoordinates k) :
-    B.coordinate ⟶ CommHopfAlgCat.of k (ArcGroup.PGL2Arc k) :=
-  TauCeti.CommHopfAlgCat.homOfPointsMap ((arcPointsIso k).hom ≫
-    gradedArcInclusion k ≫ B.points.inv)
-
-/-- Rational representations including the grading torus. -/
-abbrev GradedArcCoordinates.Rep (B : GradedArcCoordinates k) :=
-  ComoduleCat.{0, 0, 0} k B.coordinate
-
-/-- Use the standard localization of rational cochain complexes. -/
-scoped instance instDerivedRationalComodules (k H : Type) [Field k] [Ring H] [Bialgebra k H] :
-    HasDerivedCategory.{1} (ComoduleCat.{0, 0, 0} k H) := HasDerivedCategory.standard _
-
-/-- Forget the grading torus and retain the rational arc action. -/
-def GradedArcCoordinates.forgetGrading (B : GradedArcCoordinates k) :
-    B.Rep ⥤ ComoduleCat.{0, 0, 0} k (ArcGroup.PGL2Arc k) :=
-  ComoduleCat.corestrict B.restrict.hom.toCoalgHom
-
-/-- The trivial representation in perverse degree zero. -/
-def GradedArcCoordinates.unit (B : GradedArcCoordinates k) : DerivedCategory B.Rep :=
-  letI : Comodule k B.coordinate k := Comodule.trivial
-  (DerivedCategory.singleFunctor B.Rep 0).obj (ComoduleCat.of k B.coordinate k)
-
-/-- Over the grading torus extension, the bounded derived objects of finite-dimensional
-representations are tested by perverse bounds and finite-dimensional cohomology. -/
-def GradedArcCoordinates.boundedFinite (B : GradedArcCoordinates k)
-    (X : DerivedCategory B.Rep) : Prop :=
-  (∃ lo hi : ℤ, X.IsGE lo ∧ X.IsLE hi) ∧
-    ∀ n : ℤ, Module.Finite k ((DerivedCategory.homologyFunctor B.Rep n).obj X)
-
-/-- The source of compact tests in X l.4330–4353. -/
-abbrev GradedArcCoordinates.Compact (B : GradedArcCoordinates k) :=
-  ObjectProperty.FullSubcategory B.boundedFinite
-
-/-- Winding-zero realization and its right-adjoint value on the empty core,
-specified on bounded finite tests (X l.3890–3896, 4330–4353). -/
+/-- Graded winding-zero realization and its right-adjoint value on the empty
+core, specified on bounded finite tests (X l.3890–3896, 4325–4353). -/
 structure DefectRealization (C : DGCat k) (one : C.Obj) where
   /-- Rational coordinates for the grading-torus extension. -/
   coordinates : GradedArcCoordinates k
   /-- Winding-zero realization on bounded finite rational tests. -/
   L : coordinates.Compact ⥤ C.DerivedRightModules
+  /-- Realization preserves cohomological shift (X 4325–4329). -/
+  shiftOne : coordinates.shiftCompact 1 ⋙ L ≅ L ⋙ C.derivedBidegShift 1 0
+  /-- Rotation weight one realizes as `[2]⟨-2⟩` (X 3868–3871, 4325–4329). -/
+  twistOne : coordinates.twistCompact 1 ⋙ L ≅ L ⋙ C.derivedBidegShift 2 (-2)
   /-- Realizations of bounded objects come from the annular dg category. -/
   realization : ∀ X : coordinates.Compact, Σ a : C.Obj, L.obj X ≅ C.derivedRepresentable a
   /-- The source of the adjoint unit is the actual trivial rational representation. -/
-  unit_compact : coordinates.boundedFinite coordinates.unit
+  unit_compact : coordinates.boundedFinite coordinates.unit := coordinates.unit_boundedFinite
   /-- Realization sends the trivial representation to the empty core. -/
   unitIso : L.obj ⟨coordinates.unit, unit_compact⟩ ≅ C.derivedRepresentable one
   /-- The bounded-below rational object representing maps to the empty core. -/

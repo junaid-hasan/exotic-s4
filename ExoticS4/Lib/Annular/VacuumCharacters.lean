@@ -22,28 +22,6 @@ attribute [local instance 1100] Module.Free.of_divisionRing Module.Flat.of_free
 
 variable {k : Type} [Field k] (B : GradedArcCoordinates k)
 
-/-- Project the semidirect product of arc points onto loop rotation. -/
-def rotationProjection (k : Type) [Field k] : gradedArcPoints k ⟶ gradingTorus k :=
-  TauCeti.GrpCat.semidirectProductRightHom
-    (HopfAlgebra.positiveLoopGroup k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k))
-    (gradingTorus k) (gradingAction k) (fun {_ _} f a x => gradingAction_natural k f a x)
-
-/-- Map loop-rotation points to the corresponding Laurent characters. -/
-def torusPoints (k : Type) [Field k] :
-    gradingTorus k ⟶ HopfAlgebra.pointsFunctor (R := k) (H := LaurentPolynomial k) where
-  app A := GrpCat.ofHom (MultiplicativeGroup.pointsMulEquiv (R := k) (A := A)).symm.toMonoidHom
-  naturality _ _ f := GrpCat.ext fun a =>
-    (MultiplicativeGroup.mapValue_pointsMulEquiv_symm_apply f.hom a).symm
-
-/-- The Hopf map classifying the rotation character of the fixed coordinate presentation. -/
-def GradedArcCoordinates.rotationPullback :
-    CommHopfAlgCat.of k (LaurentPolynomial k) ⟶ B.coordinate :=
-  TauCeti.CommHopfAlgCat.homOfPointsMap (B.points.hom ≫ rotationProjection k ≫ torusPoints k)
-
-/-- The actual group-like of rotation weight q on the graded arc group. -/
-def GradedArcCoordinates.vacuumCharacter (q : ℤ) : GroupLike k B.coordinate :=
-  B.rotationPullback.hom.mapGroupLike (MultiplicativeGroup.groupLikeT k ^ q)
-
 theorem GradedArcCoordinates.restrict_vacuumCharacter (q : ℤ) :
     B.restrict.hom (B.vacuumCharacter q).val = 1 := by
   let H := ArcGroup.PGL2Arc k
@@ -88,11 +66,6 @@ theorem GradedArcCoordinates.restrict_vacuumCharacter (q : ℤ) :
 def GradedArcCoordinates.vacuumLift (n q : ℤ) : B.Compact :=
   letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
   B.finiteSingle (ComoduleCat.of k B.coordinate k) (inferInstanceAs (Module.Finite k k)) n
-
-/-- The graded scalar with its actual rotation coaction (X 4345–4353). -/
-abbrev GradedArcCoordinates.characterLine (q : ℤ) : B.Rep :=
-  letI := Comodule.groupLike (M := k) (B.vacuumCharacter q)
-  ComoduleCat.of k B.coordinate k
 
 /-- The identity of the underlying field marks the restricted rotation line
 before passing to complexes (X 4345–4353). -/

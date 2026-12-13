@@ -129,29 +129,6 @@ theorem cofiber_isGE_two_of_finite_tests [HasDerivedCategory.{1} (ComoduleCat k 
 
 open scoped ExoticS4.Annular
 
-/-- A finite rational comodule placed in one perverse degree is a bounded finite test
-(X l.4333–4338). -/
-def GradedArcCoordinates.finiteSingle (B : GradedArcCoordinates k) (V : B.Rep)
-    (hV : Module.Finite k V) (n : ℤ) : B.Compact :=
-  ⟨(singleFunctor B.Rep n).obj V, ⟨n, n, inferInstance, inferInstance⟩, by
-    intro i
-    rcases lt_trichotomy i n with hi | rfl | hi
-    · have h := DerivedCategory.isZero_of_isGE ((singleFunctor B.Rep n).obj V) n i hi
-      have : Subsingleton ↑((DerivedCategory.homologyFunctor B.Rep i).obj
-          ((singleFunctor B.Rep n).obj V)) :=
-        ModuleCat.subsingleton_of_isZero ((forget₂ B.Rep (ModuleCat k)).map_isZero h)
-      infer_instance
-    · let := hV
-      have e : V ≅ (DerivedCategory.homologyFunctor B.Rep i).obj
-          ((singleFunctor B.Rep i).obj V) :=
-        (singleFunctorCompHomologyFunctorIso B.Rep i).symm.app V
-      exact Module.Finite.equiv (ComoduleCat.isoToLinearEquiv k B.coordinate e)
-    · have h := DerivedCategory.isZero_of_isLE ((singleFunctor B.Rep n).obj V) n i hi
-      have : Subsingleton ↑((DerivedCategory.homologyFunctor B.Rep i).obj
-          ((singleFunctor B.Rep n).obj V)) :=
-        ModuleCat.subsingleton_of_isZero ((forget₂ B.Rep (ModuleCat k)).map_isZero h)
-      infer_instance⟩
-
 namespace DefectRealization
 
 variable {C : DGCat k} {one : C.Obj} (D : DefectRealization C one)
