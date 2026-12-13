@@ -1,6 +1,8 @@
 /- The named inputs to the local derived gluing theory (F Theorem 1.1, l.237–287, 1181–1302). -/
 module
 
+public import ExoticS4.Lib.Gluing.SignedBandUnits
+
 public import ExoticS4.Lib.Gluing.RotatedDiskAssembly
 
 /-!

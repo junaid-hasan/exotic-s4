@@ -1,5 +1,7 @@
 module
 
+public import ExoticS4.Lib.Gluing.SignedBandUnits
+
 public import ExoticS4.Lib.Annular.RotationResolution
 public import ExoticS4.Paper.EmptyCutSupport
 public import ExoticS4.Paper.MeridionalBendCalibration

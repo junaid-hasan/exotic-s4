@@ -168,8 +168,11 @@ arc multiplication; they do not assume a replacement multiplication or a cut mod
 1. Construct the geometric annular dg category / Hom complex from cut presentations.
    `PlanarStack` and `CutCoherence` supply planar stacking and its natural
    associativity isomorphism, and `core P` retains orientations and the seam.
-   Natural unit cylinder isomorphisms and the geometric bending and transverse-braiding
-   comparisons remain to connect to `Strict.Trace.complex`. Sewing to `FoamCat ... Empty` discards the
+   Natural unit cylinder isomorphisms, naturality and the triangle identity are constructed in
+   `Band{Subdivision,Units,UnitNaturality,UnitTriangle}.lean`; `ReducedBandUnits.lean` descends
+   them through T=0, and `BandComplexUnits.lean` supplies units for the existing signed finite
+   complexes. The geometric bending and transverse-braiding comparisons and strictification
+   remain to connect to `Strict.Trace.complex`. Sewing to `FoamCat ... Empty` discards the
    seam and supplies only a disk category, so that operation cannot be substituted
    for the annular category.
 2. Construct the chain comparison from `Ann.Hom (core P) (core Q)` to normalized
