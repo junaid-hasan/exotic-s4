@@ -17,10 +17,9 @@ relative corner rounding. `thetaCuff` consists of the two original self
 circles and this band-sum circle. All three are smooth, embedded and pairwise
 disjoint. `thetaPlacement` puts them on each negative collar level, with
 explicit common-tail basing. Its actual loop classes are the two marked
-self classes and their difference. The construction is transported to the
-native placed product factor in `ReducedDetectionInputs`. The old
-`productCuff` equation and the choice of cuff circles and their base paths
-are removed from the remaining input.
+self classes and their difference. For the final pants decomposition
+the construction uses another representative of the same free homotopy
+class and applies the common basing argument to that representative.
 
 The three theta circles have disjoint smooth annuli on that same surface.
 The tubular neighborhood of the smooth band sum avoids both protected
@@ -52,14 +51,40 @@ Its degree would be ±1, contradicting failure of surjectivity.
 Thus `thetaSide` determines every signed half-annulus before the
 parametrizations are chosen (X 1619–1624).
 
-The remaining bar-45 input `HasThetaPantsCharts` asks for a diffeomorphism
-from each of these components to the twice-punctured plane carrying the
-three assigned unit levels to the marked legs, with either angular direction.
-`thetaPantsComplement` recovers all fields of `BarPantsComplement` and
-`productThetaComplement` transports it to the placed factor. The global
-parametrizations remain open. The original external cuff represents the
-commutator, while the new band sum represents the difference of the two
-self classes.
+The construction of the two marked pairs of pants now proceeds as follows
+(X 649–656, 1619–1629).
+
+1. Cut just along the two self circles. Straighten the coordinate at
+   infinity on each of the original pants near the external circle.
+   Choose a small regular level of the opened radius. The logarithm of
+   the rescaled radius extends across the joining annulus as a smooth
+   odd coordinate. Using inversion on the lower sheet gives a single
+   diffeomorphism to the plane punctured at 0, `k` and `1/k`, with
+   `0 < k < 1`. Infinity is the fourth end. Each self collar has a smooth
+   disk coordinate there and at the finite ends, using the same radial
+   parameter on both sides.
+2. The assignment `thetaSide` pairs one upper end with the finite lower
+   end and the other with infinity. Translate the first upper end to zero.
+   Diffeomorphisms of the plane with compact support away from the marked
+   circle move the finite lower end to `r` and the other upper end to
+   `1/r`. The entire marked circle lies in the annulus between these radii.
+3. Project the marked circle radially to the unit circle. The projection
+   has degree 1 or −1 because the first torus coordinate on the original
+   circle has degree 1. Choose the orientation accordingly. This gives a
+   free homotopy on the rounded surface. Applying `roundedCuffs_commonTail`
+   to the resulting circle gives the three based classes A, B and AB⁻¹.
+4. Use inversion on the exterior disk. On each disk send the ordered
+   punctures to 0 and 1 and the outer leg to the circle of radius 2.
+   The smooth disc theorem matches both finite legs inside disjoint
+   disks of radius 1/3. Taking a common small width for both self collars
+   gives all six pointwise leg identities, including their angular signs.
+
+[`exists_rounded_theta_pants`](../../ExoticS4/Paper/Manifold/ProductBarThetaPants.lean)
+constructs the full `BarPantsDecomposition` at any negative collar level.
+Given the identification `c6.productSpace`, `exists_productThetaPants`
+transports it to the placed bar. `ReducedDetectionPin.productMarking`
+uses the decomposition and the three based classes directly.
+`ReducedDetectionPin` now asks only for the two knot-bar markings.
 
 For the knot bars, the requested splitting remains open. X 976–978 prescribes
 extending the framed surgery ribbons to a stabilized splitting. X 1445–1455

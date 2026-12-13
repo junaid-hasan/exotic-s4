@@ -121,17 +121,17 @@ theorem exists_pantsEndAdjustment (r : Fin 3)
   rw [he z, ← planarPantsEndDiffeomorph_val r (Λ z), ← planarPantsEndDiffeomorph_val r z]
   exact congrArg Subtype.val (d.apply_symm_apply ((ψ.subtype hpres) (d z)))
 
-/-- Matching centered parametrized disks on a compact set can be done within one pants end.
-The sign condition uses the actual real derivatives of the two disk parametrizations. -/
-theorem exists_pantsEndAdjustment_matching (r : Fin 3)
+/-- Given two parametrized disks centered at zero inside the puncture disk,
+with the same orientation, match them on a compact set by a diffeomorphism
+supported inside that puncture disk (X l.649–656, 1619–1624). -/
+theorem exists_diskAdjustment_matching
     (f g : TauCeti.SmoothEmbedding 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ℂ ℂ)
     (hf : range f ⊆ Metric.ball (0 : ℂ) (1 / 3)) (hg : range g ⊆ Metric.ball (0 : ℂ) (1 / 3))
     (hf₀ : f 0 = 0) (hg₀ : g 0 = 0)
     (hdet : 0 < (fderiv ℝ f 0).det * (fderiv ℝ g 0).det) {A : Set ℂ} (hA : IsCompact A) :
-    ∃ e : planarPants ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ planarPants,
-      (∀ x ∈ A, ∀ z : planarPantsEnd r, endCoord r z.val = f x →
-        endCoord r (e z.val) = g x) ∧
-      ∀ z : planarPants, endCoord r z ∉ endDisk → e z = z := by
+    ∃ (ψ : ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ) (C : Set ℂ),
+      IsCompact C ∧ C ⊆ Metric.ball 0 (1 / 3) ∧ (∀ z, z ∉ C → ψ z = z) ∧
+      ψ 0 = 0 ∧ ∀ x ∈ A, ψ (f x) = g x := by
   let B : Opens ℂ := ⟨range f ∪ range g,
     (f.isLocalDiffeomorph rfl (by simp)).isOpen_range.union
       (g.isLocalDiffeomorph rfl (by simp)).isOpen_range⟩
@@ -161,10 +161,25 @@ theorem exists_pantsEndAdjustment_matching (r : Fin 3)
   have hCB : C ⊆ Metric.ball 0 (1 / 3) := by
     rintro _ ⟨z, _, rfl⟩
     exact z.property.elim (fun hz ↦ hf hz) (fun hz ↦ hg hz)
+  exact ⟨ψ, C, hC, hCB, hψK, hψ₀, fun x hx ↦ hψfg x (mem_insert_of_mem 0 hx)⟩
+
+/-- Matching centered parametrized disks on a compact set can be done within one pants end.
+The sign condition uses the actual real derivatives of the two disk parametrizations. -/
+theorem exists_pantsEndAdjustment_matching (r : Fin 3)
+    (f g : TauCeti.SmoothEmbedding 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ℂ ℂ)
+    (hf : range f ⊆ Metric.ball (0 : ℂ) (1 / 3)) (hg : range g ⊆ Metric.ball (0 : ℂ) (1 / 3))
+    (hf₀ : f 0 = 0) (hg₀ : g 0 = 0)
+    (hdet : 0 < (fderiv ℝ f 0).det * (fderiv ℝ g 0).det) {A : Set ℂ} (hA : IsCompact A) :
+    ∃ e : planarPants ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ planarPants,
+      (∀ x ∈ A, ∀ z : planarPantsEnd r, endCoord r z.val = f x →
+        endCoord r (e z.val) = g x) ∧
+      ∀ z : planarPants, endCoord r z ∉ endDisk → e z = z := by
+  obtain ⟨ψ, C, hC, hCB, hψK, hψ₀, hψfg⟩ :=
+    exists_diskAdjustment_matching f g hf hg hf₀ hg₀ hdet hA
   obtain ⟨e, he, heC⟩ := exists_pantsEndAdjustment r ψ hψ₀ hC.isClosed hCB hψK
   refine ⟨e, fun x hx z heq ↦ ?_, fun z hz ↦ heC z ?_⟩
   · rw [he z, heq]
-    exact hψfg x (mem_insert_of_mem 0 hx)
+    exact hψfg x hx
   · intro h
     exact hz ⟨norm_pos_iff.mpr (endCoord_ne_zero r z.property),
       mem_ball_zero_iff.mp (hCB h)⟩
