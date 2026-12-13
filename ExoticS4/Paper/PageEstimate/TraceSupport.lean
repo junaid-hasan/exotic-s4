@@ -46,9 +46,17 @@ torus):
 * `TraceHeart.support_unique`: the conditions of Theorem B determine the primitive slope
   and the weight.
 * `TraceClasses.act_eq_zero` (Theorem C of the note, Section 4): if the classes of `δ = 0`
-  and bar length zero sit at simples with one nonperipheral part, and the trace class of the stack with the node
-  is supported on simples with a different nonperipheral part, the node class acts by zero.
-  `TraceClasses.act_sq_eq_zero` is the same for the slot class `t = c_B²`.
+  and bar length zero sit at simples with one nonperipheral part, and the trace class of the
+  stack with the node is supported on simples with a different nonperipheral part, the node
+  class acts by zero. `TraceClasses.act_sq_eq_zero` is the same for the slot class `t = c_B²`.
+* `posHalfTwistC`, `posFullTwist`, `braid_relation_slopes`, `halfTwist_comp_posFullTwist_sq`:
+  the positive half and full twists about `c_C` (`τ(a, b) = (a, b - 2a)`) matching `halfTwist`
+  under `σ₁ σ₂ σ₁ = σ₂ σ₁ σ₂` (X 470–495; `fullTwist` above is `τ⁻¹`), with
+  `TraceHeart.support_posFullTwist` and `TraceHeart.two_dvd_of_nodeC`.
+* `TraceHeart.support_det_offDiag`, `no_jet_lengthOne_halfTwist`,
+  `no_jet_zero_two_halfTwist`, `no_jet_lengthOne_fullTwist`, `no_jet_zero_two_fullTwist`:
+  for weight-one passes on `W_B` (`c_C`) and `W_C^0` (`c_B`), no bar-length-one chain `(θ; m)`
+  of `δ = 0` with a degree-`(-1, 2)` jet `θ` (Lemma X:7.4) exists at any simple `μ`.
 * `localizedModule_atPrime_subsingleton`: a module killed by `t` vanishes after localization
   at a prime not containing `t`. `DGCat.residueTorOneAt_of_slot_class` in
   `ResidueEdgeCohomology.lean` draws the consequence for the first Tor group under the
@@ -380,5 +388,270 @@ theorem localizedModule_atPrime_subsingleton {A : Type} [CommRing A]
     (𝔭 : Ideal A) [𝔭.IsPrime] {M : Type} [AddCommGroup M] [Module A M] {t : A} (ht : t ∉ 𝔭)
     (h : ∀ m : M, t • m = 0) : Subsingleton (LocalizedModule 𝔭.primeCompl M) :=
   localizedModule_subsingleton_of_smul_eq_zero 𝔭.primeCompl ht h
+
+/-! ### Positive full twist at `C` and bar-length-one jet exclusion -/
+
+/-- The positive (counterclockwise) half twist `σ₂` about `c_C = γ_{(0,1)}` on slopes.
+Together with `halfTwist` (`σ₁`), it satisfies the braid relation `σ₁ σ₂ σ₁ = σ₂ σ₁ σ₂`
+and `σ₁ σ₂²` has square `-I` (Paper X 470–495). -/
+def posHalfTwistC (u : ℤ × ℤ) : ℤ × ℤ := (u.1, u.2 - u.1)
+
+/-- The positive (counterclockwise) full twist `τ = σ₂²` about `c_C = γ_{(0,1)}` on slopes
+(Paper X 470–472; `fullTwist` above is its inverse `τ⁻¹`). -/
+def posFullTwist (u : ℤ × ℤ) : ℤ × ℤ := (u.1, u.2 - 2 * u.1)
+
+theorem posFullTwist_eq_comp (u : ℤ × ℤ) :
+    posFullTwist u = posHalfTwistC (posHalfTwistC u) := by
+  ext <;> simp [posFullTwist, posHalfTwistC]; ring
+
+theorem braid_relation_slopes (u : ℤ × ℤ) :
+    halfTwist (posHalfTwistC (halfTwist u)) = posHalfTwistC (halfTwist (posHalfTwistC u)) := by
+  ext <;> simp [halfTwist, posHalfTwistC]
+
+theorem halfTwist_comp_posFullTwist_sq (u : ℤ × ℤ) :
+    halfTwist (posFullTwist (halfTwist (posFullTwist u))) = (-u.1, -u.2) := by
+  ext <;> simp [halfTwist, posFullTwist] <;> ring
+
+namespace TraceHeart
+
+variable {P : Type} (H : TraceHeart P)
+
+/-- **The side of `C` for the positive full twist.** For `τ(a, b) = (a, b - 2a)` about `c_C`
+and `g = S_w(γ_v)` with `v = (x, y)`, `x ≠ 0`, `w ≥ 1`, if `Hom^{δ=0}(L_μ, τ L_μ ⊗ g) ≠ 0`
+then `μ` has a nonperipheral part, `a ≠ 0`, `(a, b - a)` is proportional to `(x, y)` and
+`w |det(v, u)| = 2 n a²`. -/
+theorem support_posFullTwist {μ τμ g : Label P}
+    (hw : τμ.weight = μ.weight) (hs : τμ.slope = posFullTwist μ.slope)
+    (h : H.HomInto μ τμ g) (hg : 0 < g.weight) (hx : g.slope.1 ≠ 0) (hu : μ.slope ≠ 0) :
+    0 < μ.weight ∧ μ.slope.1 ≠ 0 ∧
+      g.slope.1 * (μ.slope.2 - μ.slope.1) = g.slope.2 * μ.slope.1 ∧
+      (g.weight : ℤ) * |det g.slope μ.slope| = (μ.weight : ℤ) * (2 * μ.slope.1 ^ 2) := by
+  have hpos : 0 < μ.weight :=
+    H.weight_pos_of_homInto hw h (0, 1) hg (by simpa [det] using hx)
+  obtain ⟨e1, e2⟩ := H.support_det posFullTwist hw hs h
+  obtain ⟨n, ⟨a, b⟩, _⟩ := μ
+  obtain ⟨w, ⟨x, y⟩, _⟩ := g
+  simp only [det, posFullTwist] at e1 e2 hx hu hpos hg ⊢
+  have hdet : a * (b - 2 * a) - b * a = -(2 * a ^ 2) := by ring
+  rw [hdet, abs_neg, abs_of_nonneg (show (0 : ℤ) ≤ 2 * a ^ 2 by positivity)] at e1 e2
+  have hw0 : (w : ℤ) ≠ 0 := by exact_mod_cast hg.ne'
+  have ha : a ≠ 0 := by
+    rintro rfl
+    have : x * b = 0 := by simpa [hg.ne'] using e1
+    rcases mul_eq_zero.mp this with h | h
+    · exact hx h
+    · exact hu (by rw [h]; rfl)
+  refine ⟨hpos, ha, ?_, e1⟩
+  have heq : |x * b - y * a| = |x * (b - 2 * a) - y * a| :=
+    mul_left_cancel₀ hw0 (e1.trans e2.symm)
+  rcases abs_eq_abs.mp heq with h | h
+  · have : x * a = 0 := by linarith
+    rcases mul_eq_zero.mp this with h | h
+    · exact absurd h hx
+    · exact absurd h ha
+  · linarith
+
+/-- **The node of `B` in `W_C^0`.** For `g = S_w(c_B)`, `c_B = γ_{(1,0)}`, under `posFullTwist`:
+a class of `δ = 0` and bar length zero forces `2 ∣ w`. -/
+theorem two_dvd_of_nodeC {μ τμ g : Label P}
+    (hw : τμ.weight = μ.weight) (hs : τμ.slope = posFullTwist μ.slope)
+    (h : H.HomInto μ τμ g) (hg : 0 < g.weight) (hv : g.slope = (1, 0)) (hu : μ.slope ≠ 0) :
+    2 ∣ g.weight := by
+  obtain ⟨-, ha, hprop, hdet⟩ :=
+    H.support_posFullTwist hw hs h hg (by rw [hv]; exact one_ne_zero) hu
+  rw [hv] at hprop hdet
+  simp only [det, one_mul, zero_mul, sub_zero] at hprop hdet
+  have hba : μ.slope.2 = μ.slope.1 := by linarith
+  rw [hba] at hdet
+  have h2 : (g.weight : ℤ) * |μ.slope.1| = (2 * μ.weight * |μ.slope.1|) * |μ.slope.1| := by
+    rw [hdet, mul_assoc, mul_assoc, abs_mul_abs_self]; ring
+  have := mul_right_cancel₀ (abs_ne_zero.mpr ha) h2
+  have h3 : (2 : ℤ) ∣ g.weight := ⟨μ.weight * |μ.slope.1|, by rw [this]; ring⟩
+  exact_mod_cast h3
+
+/-- **Off-diagonal determinant bound.** For two labels `μ₀, μ₁` on the same nonperipheral curve
+`γ_u` (the pattern of a degree-`(-1, 2)` jet `θ : L_{μ₀} → L_{μ₁}` in Lemma X:7.4), if
+`Hom^{δ=0}(L_{μ₁}, T L_{μ₀} ⊗ g) ≠ 0` then `w |det(v, u)| = n₀ |det(u, T u)|` and
+`w |det(v, T u)| = n₁ |det(u, T u)|`. -/
+theorem support_det_offDiag (T : ℤ × ℤ → ℤ × ℤ) {μ₀ Tμ₀ μ₁ g : Label P}
+    (hw : Tμ₀.weight = μ₀.weight) (hs : Tμ₀.slope = T μ₀.slope) (hu : μ₁.slope = μ₀.slope)
+    (h : H.HomInto μ₁ Tμ₀ g) :
+    (g.weight : ℤ) * |det g.slope μ₀.slope| = (μ₀.weight : ℤ) * |det μ₀.slope (T μ₀.slope)| ∧
+      (g.weight : ℤ) * |det g.slope (T μ₀.slope)| =
+        (μ₁.weight : ℤ) * |det μ₀.slope (T μ₀.slope)| := by
+  have h1 := H.intersection_bound (H.factor_of_homInto h)
+  have h2 := H.intersection_bound (H.factor_of_homOut (H.bend_left h))
+  have h3 := H.intersection_bound (H.factor_of_homOut (H.bend_right h))
+  simp only [H.star_weight, H.star_slope, hw, hs, hu] at h1 h2 h3
+  have a2 := h2 μ₀.slope
+  have a3 := h3 μ₀.slope
+  have b2 := h2 (T μ₀.slope)
+  have b1 := h1 (T μ₀.slope)
+  simp only [det_self, abs_zero, mul_zero, add_zero, zero_add] at a2 a3 b2 b1
+  rw [det_comm_abs (T μ₀.slope) μ₀.slope] at a2 a3
+  constructor <;> omega
+
+/-- **Bar-length-one jet exclusion in `W_B` (weight-one pass).** On `g = S_1(c_C) ⊠ P`,
+no chain `(θ; m)` of bar length one and `δ = 0` with `θ ∈ E^{(-1, 2)}(L_{μ₀}, L_{μ₁})`
+between two labels on the same curve `γ_u` (`u.2 ≠ 0`, `|n₁ - n₀| ∈ {0, 2}`) can exist. -/
+theorem no_jet_lengthOne_halfTwist {μ₀ σμ₀ μ₁ g : Label P}
+    (hw : σμ₀.weight = μ₀.weight) (hs : σμ₀.slope = halfTwist μ₀.slope)
+    (hu : μ₁.slope = μ₀.slope) (hb : μ₀.slope.2 ≠ 0)
+    (hg : g.weight = 1) (hv : g.slope = (0, 1))
+    (hstep : (μ₁.weight : ℤ) = μ₀.weight ∨ |(μ₁.weight : ℤ) - μ₀.weight| = 2) :
+    ¬ H.HomInto μ₁ σμ₀ g := by
+  intro h
+  obtain ⟨e1, e2⟩ := H.support_det_offDiag halfTwist hw hs hu h
+  rw [hg, hv] at e1 e2
+  obtain ⟨n₀, ⟨a, b⟩, _⟩ := μ₀
+  obtain ⟨n₁, _, _⟩ := μ₁
+  simp only [det, halfTwist, Nat.cast_one, one_mul, zero_mul, zero_sub, abs_neg] at e1 e2 hb hstep
+  have hdet : a * b - b * (a + b) = -(b ^ 2) := by ring
+  rw [hdet, abs_neg, abs_of_nonneg (sq_nonneg b)] at e1 e2
+  rcases hstep with h0 | h2
+  · rw [h0] at e2
+    have ha : |a| = |a + b| := e1.trans e2.symm
+    rcases abs_eq_abs.mp ha with h' | h'
+    · exact hb (by linarith)
+    · have hb2 : b = -2 * a := by linarith
+      have ha0 : a ≠ 0 := fun h0' => hb (by rw [hb2, h0', mul_zero])
+      rw [hb2] at e1
+      have hsq : |a| ^ 2 = a ^ 2 := sq_abs a
+      have hmul : 1 * |a| = (4 * (n₀ : ℤ) * |a|) * |a| := by
+        calc 1 * |a| = |a| := one_mul _
+          _ = (n₀ : ℤ) * (-2 * a) ^ 2 := e1
+          _ = 4 * (n₀ : ℤ) * a ^ 2 := by ring
+          _ = 4 * (n₀ : ℤ) * |a| ^ 2 := by rw [← hsq]
+          _ = (4 * (n₀ : ℤ) * |a|) * |a| := by ring
+      have h1 : (1 : ℤ) = 4 * (n₀ : ℤ) * |a| := mul_right_cancel₀ (abs_ne_zero.mpr ha0) hmul
+      have : (4 : ℤ) ∣ 1 := ⟨(n₀ : ℤ) * |a|, by linarith⟩
+      omega
+  · have htri : |(a + b) - a| ≥ |(|a + b| - |a|)| := by
+      simpa using abs_abs_sub_abs_le_abs_sub (a + b) a
+    have hdiff : |a + b| - |a| = ((n₁ : ℤ) - n₀) * b ^ 2 := by linarith
+    rw [hdiff, abs_mul, h2, abs_of_nonneg (sq_nonneg b)] at htri
+    simp only [add_sub_cancel_left] at htri
+    have hbpos : 1 ≤ |b| := Int.one_le_abs hb
+    have hsq : |b| ^ 2 = b ^ 2 := sq_abs b
+    nlinarith
+
+/-- **Bar-length-one jet exclusion in `W_B` (weight `0 ↔ 2`).** No `δ = 0` map exists from
+`S_2(γ)` to `σ(1) ⊗ g` or from `1` to `σ(S_2(γ)) ⊗ g` for a weight-one pass `g = S_1(c_C) ⊠ P`. -/
+theorem no_jet_zero_two_halfTwist {μ₀ σμ₀ μ₁ g : Label P}
+    (hw : σμ₀.weight = μ₀.weight) (hs : σμ₀.slope = halfTwist μ₀.slope)
+    (hg : g.weight = 1) (hv : g.slope = (0, 1))
+    (hstep : (μ₀.weight = 0 ∧ μ₁.weight = 2 ∧ μ₁.slope ≠ 0) ∨
+      (μ₀.weight = 2 ∧ μ₁.weight = 0 ∧ μ₀.slope ≠ 0)) :
+    ¬ H.HomInto μ₁ σμ₀ g := by
+  intro h
+  rcases hstep with ⟨h0, h2, hne⟩ | ⟨h2, h0, hne⟩
+  · have hb1 := H.intersection_bound (H.factor_of_homInto h)
+    simp only [hw, h0, h2, hg, hv, Nat.cast_zero, zero_mul, zero_add, Nat.cast_one, one_mul,
+      Nat.cast_ofNat] at hb1
+    have c1 := hb1 (0, 1)
+    have c2 := hb1 (1, 0)
+    simp only [det, mul_zero, mul_one, sub_zero, zero_sub, abs_zero, abs_neg, abs_one] at c1 c2
+    rcases μ₁ with ⟨_, ⟨a, b⟩, _⟩
+    simp only at c1 c2 hne
+    have ha0 : a = 0 := abs_eq_zero.mp (by have := abs_nonneg a; omega)
+    have hb0 : b = 0 := abs_eq_zero.mp (by have := abs_nonneg b; omega)
+    exact hne (by rw [ha0, hb0]; rfl)
+  · have hb3 := H.intersection_bound (H.factor_of_homOut (H.bend_right h))
+    simp only [H.star_weight, H.star_slope, hw, hs, h0, h2, hg, hv, Nat.cast_zero, zero_mul,
+      zero_add, Nat.cast_one, one_mul, Nat.cast_ofNat] at hb3
+    have c1 := hb3 (0, 1)
+    have c2 := hb3 (1, 0)
+    simp only [det, halfTwist, mul_zero, mul_one, sub_zero, zero_sub,
+      abs_zero, abs_neg, abs_one] at c1 c2
+    rcases μ₀ with ⟨_, ⟨a, b⟩, _⟩
+    simp only at c1 c2 hne
+    have hb0 : b = 0 := abs_eq_zero.mp (by have := abs_nonneg b; omega)
+    have hab0 : a + b = 0 := abs_eq_zero.mp (by have := abs_nonneg (a + b); omega)
+    have ha0 : a = 0 := by omega
+    exact hne (by rw [ha0, hb0]; rfl)
+
+/-- **Bar-length-one jet exclusion in `W_C^0` (weight-one pass).** On `g = S_1(c_B) ⊠ P`
+under `posFullTwist`, no chain `(θ; m)` of bar length one and `δ = 0` with
+`θ ∈ E^{(-1, 2)}(L_{μ₀}, L_{μ₁})` between two labels on the same curve `γ_u`
+(`u.1 ≠ 0`, `|n₁ - n₀| ∈ {0, 2}`) can exist. -/
+theorem no_jet_lengthOne_fullTwist {μ₀ τμ₀ μ₁ g : Label P}
+    (hw : τμ₀.weight = μ₀.weight) (hs : τμ₀.slope = posFullTwist μ₀.slope)
+    (hu : μ₁.slope = μ₀.slope) (ha : μ₀.slope.1 ≠ 0)
+    (hg : g.weight = 1) (hv : g.slope = (1, 0))
+    (hstep : (μ₁.weight : ℤ) = μ₀.weight ∨ |(μ₁.weight : ℤ) - μ₀.weight| = 2) :
+    ¬ H.HomInto μ₁ τμ₀ g := by
+  intro h
+  obtain ⟨e1, e2⟩ := H.support_det_offDiag posFullTwist hw hs hu h
+  rw [hg, hv] at e1 e2
+  obtain ⟨n₀, ⟨a, b⟩, _⟩ := μ₀
+  obtain ⟨n₁, _, _⟩ := μ₁
+  simp only [det, posFullTwist, Nat.cast_one, one_mul, zero_mul, sub_zero] at e1 e2 ha hstep
+  have hdet : a * (b - 2 * a) - b * a = -(2 * a ^ 2) := by ring
+  rw [hdet, abs_neg, abs_of_nonneg (show (0 : ℤ) ≤ 2 * a ^ 2 by positivity)] at e1 e2
+  rcases hstep with h0 | h2
+  · rw [h0] at e2
+    have hb : |b| = |b - 2 * a| := e1.trans e2.symm
+    rcases abs_eq_abs.mp hb with h' | h'
+    · exact ha (by linarith)
+    · have hba : b = a := by linarith
+      rw [hba] at e1
+      have hsq : |a| ^ 2 = a ^ 2 := sq_abs a
+      have hmul : 1 * |a| = (2 * (n₀ : ℤ) * |a|) * |a| := by
+        calc 1 * |a| = |a| := one_mul _
+          _ = (n₀ : ℤ) * (2 * a ^ 2) := e1
+          _ = 2 * (n₀ : ℤ) * a ^ 2 := by ring
+          _ = 2 * (n₀ : ℤ) * |a| ^ 2 := by rw [← hsq]
+          _ = (2 * (n₀ : ℤ) * |a|) * |a| := by ring
+      have h1 : (1 : ℤ) = 2 * (n₀ : ℤ) * |a| := mul_right_cancel₀ (abs_ne_zero.mpr ha) hmul
+      have : (2 : ℤ) ∣ 1 := ⟨(n₀ : ℤ) * |a|, by linarith⟩
+      omega
+  · have htri : |(b - 2 * a) - b| ≥ |(|b - 2 * a| - |b|)| := by
+      simpa using abs_abs_sub_abs_le_abs_sub (b - 2 * a) b
+    have hdiff : |b - 2 * a| - |b| = ((n₁ : ℤ) - n₀) * (2 * a ^ 2) := by linarith
+    rw [hdiff, abs_mul, h2, abs_of_nonneg (show (0 : ℤ) ≤ 2 * a ^ 2 by positivity)] at htri
+    have hsub : |(b - 2 * a) - b| = 2 * |a| := by
+      rw [show (b - 2 * a) - b = -(2 * a) by ring, abs_neg, abs_mul,
+        abs_of_pos (by norm_num : (0 : ℤ) < 2)]
+    rw [hsub] at htri
+    have hapos : 1 ≤ |a| := Int.one_le_abs ha
+    have hsq : |a| ^ 2 = a ^ 2 := sq_abs a
+    nlinarith
+
+/-- **Bar-length-one jet exclusion in `W_C^0` (weight `0 ↔ 2`).** No `δ = 0` map exists from
+`S_2(γ)` to `τ(1) ⊗ g` or from `1` to `τ(S_2(γ)) ⊗ g` for a weight-one pass `g = S_1(c_B) ⊠ P`. -/
+theorem no_jet_zero_two_fullTwist {μ₀ τμ₀ μ₁ g : Label P}
+    (hw : τμ₀.weight = μ₀.weight) (hs : τμ₀.slope = posFullTwist μ₀.slope)
+    (hg : g.weight = 1) (hv : g.slope = (1, 0))
+    (hstep : (μ₀.weight = 0 ∧ μ₁.weight = 2 ∧ μ₁.slope ≠ 0) ∨
+      (μ₀.weight = 2 ∧ μ₁.weight = 0 ∧ μ₀.slope ≠ 0)) :
+    ¬ H.HomInto μ₁ τμ₀ g := by
+  intro h
+  rcases hstep with ⟨h0, h2, hne⟩ | ⟨h2, h0, hne⟩
+  · have hb1 := H.intersection_bound (H.factor_of_homInto h)
+    simp only [hw, h0, h2, hg, hv, Nat.cast_zero, zero_mul, zero_add, Nat.cast_one, one_mul,
+      Nat.cast_ofNat] at hb1
+    have c1 := hb1 (1, 0)
+    have c2 := hb1 (0, 1)
+    simp only [det, mul_zero, mul_one, sub_zero, zero_sub, abs_zero, abs_neg, abs_one] at c1 c2
+    rcases μ₁ with ⟨_, ⟨a, b⟩, _⟩
+    simp only at c1 c2 hne
+    have ha0 : a = 0 := abs_eq_zero.mp (by have := abs_nonneg a; omega)
+    have hb0 : b = 0 := abs_eq_zero.mp (by have := abs_nonneg b; omega)
+    exact hne (by rw [ha0, hb0]; rfl)
+  · have hb3 := H.intersection_bound (H.factor_of_homOut (H.bend_right h))
+    simp only [H.star_weight, H.star_slope, hw, hs, h0, h2, hg, hv, Nat.cast_zero, zero_mul,
+      zero_add, Nat.cast_one, one_mul, Nat.cast_ofNat] at hb3
+    have c1 := hb3 (1, 0)
+    have c2 := hb3 (0, 1)
+    simp only [det, posFullTwist, mul_zero, mul_one, sub_zero, zero_sub,
+      abs_zero, abs_neg, abs_one] at c1 c2
+    rcases μ₀ with ⟨_, ⟨a, b⟩, _⟩
+    simp only at c1 c2 hne
+    have ha0 : a = 0 := abs_eq_zero.mp (by have := abs_nonneg a; omega)
+    have hb2a0 : b - 2 * a = 0 := abs_eq_zero.mp (by have := abs_nonneg (b - 2 * a); omega)
+    have hb0 : b = 0 := by omega
+    exact hne (by rw [ha0, hb0]; rfl)
+
+end TraceHeart
 
 end ExoticS4.PageTrace

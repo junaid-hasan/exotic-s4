@@ -353,6 +353,15 @@ the trace. Chains of positive bar length made of arrows of `δ = 1` also have `�
 row `δ = 0` is open again. At `μ = γ_(1,1)` and `γ_(2,1)` no such class is found on the
 first page with arrows of bidegree `(0, 1)`. The part of bidegree `(−1, 2)` is not computed.
 
+Update (runs fable-f1h-hand through d-residue-test,
+[X-page-pants-capping](X-page-pants-capping.md), [X-page-WC-filling](X-page-WC-filling.md)):
+for the weight-one passes on `W_B` and on the filled piece `W_C` (meridian `x₇ + 2 q`),
+bar-length-one chains with `(-1, 2)` jets are excluded for all `μ` (`TraceSupport.lean`), and
+the bar-length-zero `(0, 1)` pants-class modules are supported on codimension-two loci
+contained in the seam denominators of Lemma X:4.1 and Theorem X:5.B (making `p₃ ≠ 4`
+independently sharp on `W_C`). Nothing contradicts Theorem X:11.1 at admissible pins
+(including the product-bar pin).
+
 With part 1, a nonzero `Tor_1` contradicts Theorem X:11.1 for every choice of bars. Vanishing
 for the first few labels is evidence for the estimate that does not pass through Sections 11.2
 to 11.6.

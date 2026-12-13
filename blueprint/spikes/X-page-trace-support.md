@@ -16,6 +16,14 @@ Lean: `ExoticS4/Paper/PageEstimate/ResidueEdgeTop.lean`.
 > and the conclusion that the first Tor group vanishes "because the module is zero" are not
 > established. For `w = 4` the class exists for one handedness only, in bidegree `(4, −4)`.
 
+> **Update (run d-residue-test, [X-page-WC-filling](X-page-WC-filling.md)).**
+> Section 0 and Section 6 below wrote `τ(a, b) = (a, b + 2a)` for the full twist about `c_C`;
+> with `σ(a, b) = (a + b, b)`, the braid relation `σ₁ σ₂ σ₁ = σ₂ σ₁ σ₂` forces the positive
+> full twist of X 470–472 to be `τ(a, b) = (a, b − 2a)` (so `S₂(c_B)` sits at `μ = γ_{(1,1)}`,
+> `τ μ = γ_{(1,−1)}`, in bidegree `(2, −2)`). The filled piece `W_C`, lifts, Input `(C)` of
+> `R_cab` (Proposition X:9.3), `S₄(c_C)` vs. Section 11.6, and bar-length-one jet exclusion are
+> treated there.
+
 ## Verdict
 
 **(T-res) is not refuted at its first page, and the test proposed in the earlier note is
@@ -363,6 +371,11 @@ gives a class of `δ = 1` or cancels against one. The node class acts on these b
 `a`, so there is no reason for `H¹_δ V_o` to vanish.
 
 ## 6. The side of `C`
+
+*(Sign note: `τ(a, b) = (a, b + 2a)` below is the inverse full twist; the positive full twist
+matching `σ(a, b) = (a + b, b)` is `τ(a, b) = (a, b − 2a)`, with `S₂(c_B)` at `μ = γ_{(1,1)}`
+in bidegree `(2, −2)`. For the filled piece `W_C`, its weight-one passes `z_{yz}` and `z_{pq}`,
+and lifts, see [X-page-WC-filling](X-page-WC-filling.md).)*
 
 For the full twist `τ(a, b) = (a, b + 2a)` about `c_C` the proof of Theorem B gives, for
 `g = S_w(γ_v)` crossing `c_C` in the unfilled mapping torus: `u + τu ∝ v` and
