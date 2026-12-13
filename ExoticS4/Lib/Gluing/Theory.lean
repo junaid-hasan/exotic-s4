@@ -5,6 +5,7 @@ four"), Theorem F:1.1, as an interface in the language of dg categories and bar 
 module
 
 public import ExoticS4.Lib.Homological.DGCat.BarBalance
+public import ExoticS4.Lib.Gl2.Blanchet.ClosedBindings
 public import ExoticS4.Lib.Gl2.Tangle.Movie.VacuumHomology
 public import ExoticS4.Lib.Gluing.ExteriorSubstitution
 public import ExoticS4.Lib.Lasagna.Reindex
