@@ -1,10 +1,8 @@
 module
 
-public import ExoticS4.Lib.Movie.SmoothMovieDisplacement
-public import ExoticS4.Lib.Movie.FlagJetRowsAtlas
-public import ExoticS4.Lib.Movie.FlagMotionEndpoint
+public import ExoticS4.Lib.Movie.Completeness.Transversality.MultiplePoints
 
-/-! # Selecting a relative perturbation with full projection rank (F l.587–601). -/
+/-! # Relative projection transversality (F l.587–601). -/
 
 @[expose] public noncomputable section
 
@@ -24,6 +22,7 @@ open TauCeti
 variable {m n : SmoothDiagramMovie M} (D : Motion m n)
 
 open Metric
+
 local notation "V" => FlagAmbientSpace
 
 /-- A box in space-time containing the moving part of the compact band.
@@ -100,8 +99,8 @@ open TauCeti
 variable {m n : SmoothDiagramMovie M}
 
 open MeasureTheory
-local notation "V" => FlagAmbientSpace
 
+local notation "V" => FlagAmbientSpace
 variable {D : Motion m n} (w : D.Window)
 
 /-- All derivatives vanish at a protected point, even on the boundary
@@ -169,11 +168,9 @@ open TauCeti
 variable {m n : SmoothDiagramMovie M}
 
 open MeasureTheory
+
 local notation "V" => FlagAmbientSpace
-
-variable {D : Motion m n} (w : D.Window)
-
-variable {u : ℝ × V → V} {s : I} {p : M}
+variable {D : Motion m n} (w : D.Window) {u : ℝ × V → V} {s : I} {p : M}
 
 /-- A protected point of the original movie does not move (F l.587–601). -/
 theorem unchanged (hu : RelativeDisplacement u) (hf : w.FlatOff u)
@@ -247,11 +244,8 @@ open scoped unitInterval
 open TauCeti
 
 variable {m n : SmoothDiagramMovie M}
-
 local notation "V" => FlagAmbientSpace
-
 variable {Φ : Diffeotopy 𝓘(ℝ, V) ∞ V} {h : m.surface.RealizesIsotopyRelEnds n.surface Φ}
-
 variable (w : (ofIsotopy Φ h).Window)
 
 theorem continuedFamily_left {t : ℝ} (ht : t ≤ 1 / 4) :
@@ -270,17 +264,17 @@ theorem continuedFamily_right {t : ℝ} (ht : 3 / 4 ≤ t) :
 fixed-time rank. At physical collars use the germs of the original embedding.
 At the final parameter end use the identified carrier only in the interior of
 the band (F l.587–601). -/
-theorem Window.fixed_rank (s : I) {k : ℕ} (hk : 1 ≤ k) {x : Fin (k + 1) → M}
+theorem Window.fixed_tangents (s : I) {k : ℕ} {x : Fin (k + 1) → M}
     (hx : Injective x) (hc : ∀ i, x i ∈ (ofIsotopy Φ h).family.core)
     (hp : ∀ i j, (ofIsotopy Φ h).family.projection s (x i) =
       (ofIsotopy Φ h).family.projection s (x j))
     (hf : ∀ i, (s.val, (ofIsotopy Φ h).family.embed s (x i)) ∉ w.region) :
-    (ofIsotopy Φ h).family.IsRegularMultipleAtTime s x := by
+    (ofIsotopy Φ h).family.OrdinaryTangents s x := by
   by_cases hi : (ofIsotopy Φ h).family.height s (x 0) ∈ Ioo w.δ (1 - w.δ)
   · have ht : s.val ∉ Ioo (1 / 4 : ℝ) (3 / 4) :=
       fun h' => hf 0 ((w.mem_region (hc 0)).mpr ⟨h', hi⟩)
     by_cases he : s.val ≤ 1 / 4
-    · exact FlagFamily.fixed_rank_of_germs m hk hx hp hc
+    · exact FlagFamily.ordinaryTangents_of_germs m hx hp hc
         fun _ => EventuallyEq.of_eq (continuedFamily_left he)
     · have he' : 3 / 4 ≤ s.val := le_of_not_gt fun hl => ht ⟨lt_of_not_ge he, hl⟩
       have heq : (ofIsotopy Φ h).family.embed s '' (ofIsotopy Φ h).family.core =
@@ -288,30 +282,32 @@ theorem Window.fixed_rank (s : I) {k : ℕ} (hk : 1 ≤ k) {x : Fin (k + 1) → 
         change (continuedFamily Φ m).embed s '' m.surface.band = _
         rw [continuedFamily_right he', h.2.2, SmoothMovieSurface.carrier, image_image]
         rfl
-      refine FlagFamily.fixed_rank_of_carrier n hk hx hp hc heq fun i => ?_
+      refine FlagFamily.ordinaryTangents_of_carrier n hx hp hc heq fun i => ?_
       unfold FlagFamily.height
       rw [hp i 0]
       exact ⟨w.pos.trans hi.1, hi.2.trans (sub_lt_self _ w.pos)⟩
-  · refine FlagFamily.fixed_rank_of_germs m hk hx hp hc fun i => w.fixed_germ ?_
+  · refine FlagFamily.ordinaryTangents_of_germs m hx hp hc fun i => w.fixed_germ ?_
     unfold FlagFamily.height
     rw [hp i 0]
     exact hi
 
 /-- Flatness of the cutoff transfers all protected rows, including those
 right at its boundary, to the perturbed family (F l.587–601). -/
-theorem Window.protected_rank {u : ℝ × V → V} (hu : RelativeDisplacement u) (hf : w.FlatOff u)
-    (s : I) {k : ℕ} (hk : 1 ≤ k) {x : Fin (k + 1) → M}
+theorem Window.protected_tangents {u : ℝ × V → V} (hu : RelativeDisplacement u) (hf : w.FlatOff u)
+    (s : I) {k : ℕ} {x : Fin (k + 1) → M}
     (hx : Injective x) (hc : ∀ i, x i ∈ (ofIsotopy Φ h).family.core)
     (hp : ∀ i j, ((ofIsotopy Φ h).perturb hu).family.projection s (x i) =
       ((ofIsotopy Φ h).perturb hu).family.projection s (x j))
     (ho : ∀ i, (s.val, (ofIsotopy Φ h).family.embed s (x i)) ∉ w.region) :
-    ((ofIsotopy Φ h).perturb hu).family.IsRegularMultipleAtTime s x := by
+    ((ofIsotopy Φ h).perturb hu).family.OrdinaryTangents s x := by
   have he (i) := congrArg Prod.fst (w.unchanged hu hf (ho i))
   have hp' (i j) : (ofIsotopy Φ h).family.projection s (x i) =
       (ofIsotopy Φ h).family.projection s (x j) :=
     (he i).symm.trans ((hp i j).trans (he j))
-  apply (w.fixed_rank s hk hx hc hp' ho).of_tangents
-  exact fun i v => ⟨v, DFunLike.congr_fun (FlagFamily.tangentMap_flat hu (hf _ (ho i) 1)) v⟩
+  obtain ⟨l, y, hy, inj, pr, hT⟩ := w.fixed_tangents s hx hc hp' ho
+  refine ⟨l, y, hy, inj, pr, fun i v => ?_⟩
+  obtain ⟨z, hz⟩ := hT i v
+  exact ⟨z, (DFunLike.congr_fun (FlagFamily.tangentMap_flat hu (hf _ (ho i) 1)) z).trans hz⟩
 
 end ExoticS4.Movie.SmoothDiagramMovie.Motion
 
@@ -344,22 +340,21 @@ theorem FlagFamily.MultipleRank.no_quintuple {A : FlagFamily M} (h : A.MultipleR
 namespace SmoothDiagramMovie.Motion
 
 local notation "V" => FlagAmbientSpace
-
 variable {m n : SmoothDiagramMovie M} {Φ : Diffeotopy 𝓘(ℝ, V) ∞ V}
   {h : m.surface.RealizesIsotopyRelEnds n.surface Φ} (w : (ofIsotopy Φ h).Window)
 
-/-- Every sheet is active, or the whole coincidence is transverse even
-with time fixed (F l.587–601). -/
-theorem Window.active_or_fixedRank {u : ℝ × V → V} (hu : RelativeDisplacement u)
-    (hf : w.FlatOff u) {k : ℕ} (hk : 1 ≤ k)
+/-- Every sheet is active, or the tangent planes of the coincidence
+come from an ordinary endpoint (F l.587–601). -/
+theorem Window.active_or_ordinaryTangents {u : ℝ × V → V} (hu : RelativeDisplacement u)
+    (hf : w.FlatOff u) {k : ℕ}
     (q : ((ofIsotopy Φ h).perturb hu).family.multiple (k + 1))
     (ht : q.val.1 ∈ Icc (0 : ℝ) 1) (hc : ∀ i, q.val.2 i ∈ (ofIsotopy Φ h).family.core) :
     (∀ i, (q.val.1, (ofIsotopy Φ h).family.embed q.val.1 (q.val.2 i)) ∈ w.region) ∨
-      ((ofIsotopy Φ h).perturb hu).family.IsRegularMultipleAtTime q.val.1 q.val.2 := by
+      ((ofIsotopy Φ h).perturb hu).family.OrdinaryTangents q.val.1 q.val.2 := by
   let s : I := ⟨q.val.1, ht⟩
   apply or_iff_not_imp_left.mpr
   intro hot
-  apply w.protected_rank hu hf s hk q.property.1 hc q.property.2
+  apply w.protected_tangents hu hf s q.property.1 hc q.property.2
   intro i hi
   apply hot
   intro j
@@ -370,6 +365,16 @@ theorem Window.active_or_fixedRank {u : ℝ × V → V} (hu : RelativeDisplaceme
   change ((ofIsotopy Φ h).perturb hu).family.height s (q.val.2 i) =
     ((ofIsotopy Φ h).perturb hu).family.height s (q.val.2 j) at he
   exact he ▸ hh.2
+
+/-- Every sheet is active, or the whole coincidence is transverse even
+with time fixed (F l.587–601). -/
+theorem Window.active_or_fixedRank {u : ℝ × V → V} (hu : RelativeDisplacement u)
+    (hf : w.FlatOff u) {k : ℕ} (hk : 1 ≤ k)
+    (q : ((ofIsotopy Φ h).perturb hu).family.multiple (k + 1))
+    (ht : q.val.1 ∈ Icc (0 : ℝ) 1) (hc : ∀ i, q.val.2 i ∈ (ofIsotopy Φ h).family.core) :
+    (∀ i, (q.val.1, (ofIsotopy Φ h).family.embed q.val.1 (q.val.2 i)) ∈ w.region) ∨
+      ((ofIsotopy Φ h).perturb hu).family.IsRegularMultipleAtTime q.val.1 q.val.2 := by
+  exact (w.active_or_ordinaryTangents hu hf q ht hc).imp_right fun h => h.fixed_rank hk
 
 /-- Combine the moving and protected equations using equality of physical
 heights at a coincidence. This is a full-measure condition on the common
@@ -387,6 +392,77 @@ theorem Window.ae_multipleRank {ι : Type*} [Fintype ι] {d : ℕ} (hd : 4 ≤ d
   rcases w.active_or_fixedRank hu hf hk q ht hc with hot | hr
   · exact ha hu k (hk'.trans hd) q hc hot
   · exact hr.isRegularMultiple
+
+end SmoothDiagramMovie.Motion
+
+end ExoticS4.Movie
+
+/-! ## Relative projection transversality for a smooth movie isotopy -/
+
+namespace ExoticS4.Movie
+
+open Set Function Filter
+open scoped Manifold ContDiff Topology
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
+  [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
+
+open TauCeti MeasureTheory MixedFlagSites
+
+/-- The seven projection incidence conditions from `FlagGeneric` that
+concern rank, double and triple charts, and the crossing requirements
+at triple folds and quadruple points (F l.587–601). -/
+def FlagFamily.TransverseMultiples (A : FlagFamily M) : Prop :=
+  (∀ q : A.multiple 2, q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) →
+    Nonempty (FlagStratumChart (A.multiple 2) q FlagSourcePlane)) ∧
+  (∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) →
+    Nonempty (FlagStratumChart (A.multiple 3) q ℝ)) ∧
+  (∀ k : ℕ, 1 ≤ k → k ≤ 3 → ∀ q : A.multiple (k + 1),
+    q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) → A.IsRegularMultiple q) ∧
+  (∀ q : A.multiple 4, q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) →
+    ∀ i : Fin 3 ↪ Fin 4, A.IsRegularTripleAtTime q.val.1 (q.val.2 ∘ i)) ∧
+  (∀ q : A.multiple 4, q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) →
+    ∀ i : Fin 2 ↪ Fin 4, A.IsTransverseStillPair q.val.1 (q.val.2 ∘ i)) ∧
+  (∀ q : A.multiple 5, q.val.1 ∈ Icc (0 : ℝ) 1 → ¬∀ i, q.val.2 i ∈ A.core) ∧
+  (∀ q : A.multiple 3, q.val.1 ∈ Icc (0 : ℝ) 1 → (∀ i, q.val.2 i ∈ A.core) →
+    ∀ d : FlagStratumChart (A.multiple 3) q ℝ, deriv d.time 0 = 0 →
+      ∀ pair : Fin 2 ↪ Fin 3, A.IsTransverseStillPair q.val.1 (q.val.2 ∘ pair))
+
+namespace SmoothDiagramMovie.Motion
+
+local notation "V" => FlagAmbientSpace
+variable {m n : SmoothDiagramMovie M} {Φ : Diffeotopy 𝓘(ℝ, V) ∞ V}
+  {h : m.surface.RealizesIsotopyRelEnds n.surface Φ} (w : (ofIsotopy Φ h).Window)
+
+/-- The full-measure conclusion can be intersected with further
+transversality tests on the identical displacement (F l.587–601). -/
+theorem Window.ae_transverseMultiples {ι : Type*} [Fintype ι] {d : ℕ} (hd : 7 ≤ d)
+    (e : (ℝ × V) ≃L[ℝ] EuclideanSpace ℝ ι) {b : EuclideanSpace ℝ ι → ℝ}
+    (hb : ContDiff ℝ ∞ b) (hs : support (b ∘ e) = w.region) :
+    ∀ᵐ a : Fin 3 → FlagPolynomialCoefficients ι d ∂Measure.addHaar,
+      ∀ hu : RelativeDisplacement (projectedPolynomialMotion e b a),
+        w.FlatOff (projectedPolynomialMotion e b a) →
+        ((ofIsotopy Φ h).perturb hu).family.TransverseMultiples := by
+  let F := (ofIsotopy Φ h).family
+  filter_upwards [w.ae_multipleRank (d := d) (by omega) e hb hs, ae_quadruple F e hb hd,
+    ae_triple_fold F e hb (d := d) (by omega)] with a hm hq ht
+  intro hu hf
+  let B := ((ofIsotopy Φ h).perturb hu).family
+  have hr := hm hu hf
+  have quad (q : B.multiple 4) (hs' : q.val.1 ∈ Icc (0 : ℝ) 1) (hc : ∀ i, q.val.2 i ∈ B.core) :
+      (∀ i : Fin 3 ↪ Fin 4, B.IsRegularTripleAtTime q.val.1 (q.val.2 ∘ i)) ∧
+      (∀ i : Fin 2 ↪ Fin 4, B.IsTransverseStillPair q.val.1 (q.val.2 ∘ i)) := by
+    rcases w.active_or_fixedRank hu hf (k := 3) (by decide) q hs' hc with ha | he
+    · exact hq hu q hc fun i => show _ ∈ support (b ∘ e) from hs.symm ▸ ha i
+    · exact (FlagFamily.quadruple_not_regular_at_time _ he).elim
+  refine ⟨fun q ht hc => (hr 1 le_rfl (by decide) q ht hc).double_chart,
+    fun q ht hc => (hr 2 (by decide) (by decide) q ht hc).triple_chart,
+    fun k h₁ h₂ => hr k h₁ (by omega), fun q ht hc => (quad q ht hc).1,
+    fun q ht hc => (quad q ht hc).2, hr.no_quintuple, ?_⟩
+  intro q hs' hc c he
+  rcases w.active_or_fixedRank hu hf (k := 2) (by decide) q hs' hc with ha | hr'
+  · exact (ht hu q hc (fun i => show _ ∈ support (b ∘ e) from hs.symm ▸ ha i)).2.2 c he
+  · exact (FlagFamily.triple_time_regular hr' c he).elim
 
 end SmoothDiagramMovie.Motion
 

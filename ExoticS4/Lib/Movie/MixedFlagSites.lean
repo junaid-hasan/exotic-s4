@@ -312,7 +312,7 @@ theorem ae_spatial_jet_rows (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
     ∀ᵐ a : P ∂Measure.addHaar, ∀ x ∈ U,
       let row := fun q => L q (fun i =>
         let g (z : S) := displaced F e b a z.1 ((chartAt V (j i)).symm z.2)
-        (g (node q i), fderiv ℝ g (node q i) (0,1,0), fderiv ℝ g (node q i) (0,0,1)))
+        (g (node q i), fderiv ℝ g (node q i) (0, 1, 0), fderiv ℝ g (node q i) (0, 0, 1)))
       row x = 0 → Surjective (fderiv ℝ row x) := by
   let film (i : J) (z : S) := F.embed z.1 ((chartAt V (j i)).symm z.2)
   let track (i : J) (z : S) := e (z.1, film i z)
@@ -320,7 +320,7 @@ theorem ae_spatial_jet_rows (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
   have smooth (i : J) (z : S) (hz : z.2 ∈ (chartAt V (j i)).target) :
       ContDiffAt ℝ ∞ (track i) z ∧ ContDiffAt ℝ ∞ (f i) z := by
     have h := (contDiffOn_family_chart F.smooth (j i)).contDiffAt
-      ((isOpen_univ.prod (chartAt V (j i)).open_target).mem_nhds (x := z) ⟨trivial,hz⟩)
+      ((isOpen_univ.prod (chartAt V (j i)).open_target).mem_nhds (x := z) ⟨trivial, hz⟩)
     exact ⟨e.contDiff.contDiffAt.comp _ (contDiffAt_fst.prodMk h), h.fst⟩
   have near (x : X) (hx : x ∈ U) : ∀ᶠ q in 𝓝 x, ∀ i,
       ContDiffAt ℝ ∞ (track i) (node q i) ∧ ContDiffAt ℝ ∞ (f i) (node q i) :=

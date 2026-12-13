@@ -12,9 +12,8 @@ open Set Function Filter
 open scoped Manifold ContDiff Topology
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
-  {J R : Type*} [Fintype J] [NormedAddCommGroup R] [NormedSpace ℝ R]
-
+  [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] {J R : Type*} [Fintype J] [NormedAddCommGroup R]
+  [NormedSpace ℝ R]
 local notation "B" => ℝ × (J → FlagSourcePlane)
 local notation "c" => chartAt FlagSourcePlane (M := M)
 

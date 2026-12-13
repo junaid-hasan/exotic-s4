@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Movie.FlagSliceCoordinates
+public import ExoticS4.Lib.Movie.Completeness.Subdivision.SliceCoordinates
 public import ExoticS4.Lib.Movie.ConfluenceHeightExclusion
 public import ExoticS4.Lib.Movie.FlagBranchReduction
 public import Mathlib.Tactic.LinearCombination
@@ -17,8 +17,8 @@ namespace ExoticS4.Movie.FlagFamily
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {k : ℕ}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {k : ℕ}
 
 /-- The fixed embedding at time `s`, keeping the counted core (F l.587–601). -/
 def freeze (A : FlagFamily M) (s : ℝ) : FlagFamily M where
@@ -117,9 +117,8 @@ namespace ExoticS4.Movie.FlagBranchChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {p : M}
-
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {p : M}
 local notation "V" => FlagSourcePlane
 
 /-- Inverse of the reduced time coordinate, holding the squared separation
@@ -172,8 +171,9 @@ def level (z : V) : V := r.coord (0, z.2)
 theorem level_smooth : ContDiffAt ℝ ∞ r.level 0 :=
   r.smooth.comp (f := fun z : V => ((0, z.2) : V)) _ (contDiffAt_const.prodMk contDiffAt_snd)
 
-theorem level_regular (hj : b.reduced.jacobian 0 ≠ 0) :
-    fderiv ℝ (b.reduced.height ∘ r.level) 0 (0, 1) ≠ 0 := by
+theorem level_jacobian : b.reduced.jacobian 0 =
+    fderiv ℝ b.reduced.time 0 (1, 0) *
+      fderiv ℝ (b.reduced.height ∘ r.level) 0 (0, 1) := by
   let w := fderiv ℝ r.level 0 (0, 1)
   have h0 : r.level 0 = 0 := r.zero
   have ht : Tendsto (fun z : V => ((0, z.2) : V)) (𝓝 0) (𝓝 0) :=
@@ -192,14 +192,15 @@ theorem level_regular (hj : b.reduced.jacobian 0 ≠ 0) :
   have ht0 : fderiv ℝ b.reduced.time 0 w = 0 := DFunLike.congr_fun ht' (0, 1)
   rw [fderiv_comp _ (by rw [h0]; exact b.reduced.smooth_height.differentiableAt (by simp))
     hd, h0]
-  intro h
-  change fderiv ℝ b.reduced.height 0 w = 0 at h
+  change _ = _ * fderiv ℝ b.reduced.height 0 w
   have ew : w = w.1 • ((1, 0) : V) + (0, 1) := by ext <;> simp [hw]
-  rw [ew, map_add, map_smul, smul_eq_mul] at h ht0
-  apply hj
+  rw [ew, map_add, map_smul, smul_eq_mul] at ht0 ⊢
   unfold ReducedBranchFlag.jacobian
-  linear_combination fderiv ℝ b.reduced.time 0 (1, 0) * h -
-    fderiv ℝ b.reduced.height 0 (1, 0) * ht0
+  linear_combination -fderiv ℝ b.reduced.height 0 (1, 0) * ht0
+
+theorem level_regular (hj : b.reduced.jacobian 0 ≠ 0) :
+    fderiv ℝ (b.reduced.height ∘ r.level) 0 (0, 1) ≠ 0 :=
+  right_ne_zero_of_mul (r.level_jacobian ▸ hj)
 
 end TimeInverse
 
@@ -212,9 +213,8 @@ namespace ExoticS4.Movie.FlagBranchChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {p : M}
-
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {p : M}
 local notation "V" => FlagSourcePlane
 
 namespace TimeInverse
@@ -291,11 +291,9 @@ namespace ExoticS4.Movie.FlagBranchChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {p : M}
-
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {p : M}
 local notation "V" => FlagSourcePlane
-
 variable {h : (s, fun _ : Fin 2 => p) ∈ closure (A.multiple 2)}
   (d : FlagStratumChart (closure (A.multiple 2)) ⟨(s, fun _ => p), h⟩ V)
   (ht : ∀ᶠ z in 𝓝 0, d.time z = s + z.1)
@@ -385,19 +383,17 @@ namespace ExoticS4.Movie.FlagBranchChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {p : M}
-
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {p : M}
 local notation "V" => FlagSourcePlane
 
-/-- A regular branch on a slice stays regular when that slice is made
-stationary. The nonzero reduced height slope is taken at fixed physical
-time, after passing to the squared separation coordinate (S8 §3,
-F l.587–601). -/
-theorem stationary (b : FlagBranchChart A s p)
-    (ht : fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0) (hj : b.reduced.jacobian 0 ≠ 0) :
+/-- Freezing the parameter divides the reduced Jacobian by the
+nonzero time derivative along the diagonal (F l.587–601). -/
+theorem stationary_jacobian (b : FlagBranchChart A s p)
+    (ht : fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0) :
     ∃ D : FlagBranchChart (A.freeze s) 0 p,
-      fderiv ℝ D.reduced.time 0 (1, 0) ≠ 0 ∧ D.reduced.jacobian 0 ≠ 0 := by
+      fderiv ℝ D.reduced.time 0 (1, 0) ≠ 0 ∧
+        b.reduced.jacobian 0 = fderiv ℝ b.reduced.time 0 (1, 0) * D.reduced.jacobian 0 := by
   obtain ⟨r⟩ := b.exists_timeInverse ht
   obtain ⟨d, hd, hh, hb, hi⟩ := r.exists_signed
   obtain ⟨h', D, hD⟩ := stationary_signed d hd hb
@@ -435,8 +431,19 @@ theorem stationary (b : FlagBranchChart A s p)
   · change fderiv ℝ (Prod.fst : V → ℝ) 0 (1, 0) ≠ 0
     rw [fderiv_fst]
     exact one_ne_zero
-  · change R.jacobian 0 ≠ 0
-    simpa [R, ReducedBranchFlag.jacobian, fderiv_fst] using r.level_regular hj
+  · change _ = _ * R.jacobian 0
+    simpa [R, ReducedBranchFlag.jacobian, fderiv_fst] using r.level_jacobian
+
+/-- A regular branch on a slice stays regular when that slice is made
+stationary. The nonzero reduced height slope is taken at fixed physical
+time, after passing to the squared separation coordinate (S8 §3,
+F l.587–601). -/
+theorem stationary (b : FlagBranchChart A s p)
+    (ht : fderiv ℝ b.reduced.time 0 (1, 0) ≠ 0) (hj : b.reduced.jacobian 0 ≠ 0) :
+    ∃ D : FlagBranchChart (A.freeze s) 0 p,
+      fderiv ℝ D.reduced.time 0 (1, 0) ≠ 0 ∧ D.reduced.jacobian 0 ≠ 0 := by
+  obtain ⟨D, hD, he⟩ := b.stationary_jacobian ht
+  exact ⟨D, hD, right_ne_zero_of_mul (he ▸ hj)⟩
 
 end ExoticS4.Movie.FlagBranchChart
 
@@ -445,8 +452,8 @@ namespace ExoticS4.Movie.FlagFamily.freeze
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {p : M}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {p : M}
 
 theorem regularSingle (h : FlagConfiguration.regularSingle (A := A) s p) :
     FlagConfiguration.regularSingle (A := A.freeze s) 0 p := by
@@ -463,8 +470,8 @@ namespace ExoticS4.Movie.FlagFamily
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A : FlagFamily M} {s : ℝ} {k : ℕ}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A : FlagFamily M}
+  {s : ℝ} {k : ℕ}
 
 namespace freeze
 

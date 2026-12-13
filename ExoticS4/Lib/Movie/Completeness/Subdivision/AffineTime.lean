@@ -56,8 +56,8 @@ theorem hasDerivAt (t : ℝ) : HasDerivAt c.time c.slope t := by
   rw [show ⇑c.time = (fun s => c.time 0 + c.slope * s) from funext c.formula]
   simpa using ((hasDerivAt_id' t).const_mul c.slope).const_add (c.time 0)
 
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F]
 
 theorem deriv_comp (f : ℝ → ℝ) (x : ℝ) :
     deriv (fun t => c.time (f t)) x = c.slope * deriv f x := by
@@ -149,9 +149,8 @@ namespace ExoticS4.Movie.FlagFamily.AffineTime
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A B : FlagFamily M} (c : AffineTime A B)
-
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A B : FlagFamily M}
+  (c : AffineTime A B)
 variable {k : ℕ}
 
 /-- Affine change of time on configurations of `k` ordered sources (F l.587–601). -/
@@ -258,9 +257,8 @@ namespace ExoticS4.Movie.FlagFamily.AffineTime
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A B : FlagFamily M} (c : AffineTime A B)
-
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A B : FlagFamily M}
+  (c : AffineTime A B)
 variable {s : ℝ} {p : M}
 
 theorem velocity {f g : ℝ → ℝ} (h : ∀ t, g (c.time t) = f t) (t : ℝ) :
@@ -344,8 +342,8 @@ namespace ExoticS4.Movie.FlagFamily.AffineTime
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {A B : FlagFamily M} (c : AffineTime A B)
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {A B : FlagFamily M}
+  (c : AffineTime A B)
 
 /-- Apply the change of isotopy time to a resolved branch flag (F l.587–601). -/
 def reduced (b : ReducedBranchFlag) : ReducedBranchFlag where

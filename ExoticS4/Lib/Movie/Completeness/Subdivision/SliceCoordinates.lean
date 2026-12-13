@@ -15,9 +15,8 @@ namespace ExoticS4.Movie.FlagStratumChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {k : ℕ} {X Y : Set (ℝ × (Fin k → M))} {q : X}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {k : ℕ}
+  {X : Set (ℝ × (Fin k → M))} {q : X} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A pair of continuous local inverses gives a chart after restricting the
 neighborhoods of the two centers (F l.587–601). -/
@@ -101,9 +100,8 @@ namespace ExoticS4.Movie.FlagStratumChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {k : ℕ} {X Y : Set (ℝ × (Fin k → M))} {q : X}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {k : ℕ}
+  {X Y : Set (ℝ × (Fin k → M))} {q : X} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {d : FlagStratumChart X q E}
 
 namespace TimeCoordinate
@@ -185,9 +183,8 @@ namespace ExoticS4.Movie.FlagStratumChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {k : ℕ} {X Y : Set (ℝ × (Fin k → M))} {q : X}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {k : ℕ}
+  {X Y : Set (ℝ × (Fin k → M))} {q : X} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {d : FlagStratumChart X q E}
 
 namespace TimeCoordinate
@@ -247,9 +244,8 @@ namespace ExoticS4.Movie.FlagStratumChart
 open Set Function Filter
 open scoped Manifold ContDiff Topology
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
-  {k : ℕ} {X Y : Set (ℝ × (Fin k → M))} {q : X}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M] {k : ℕ}
+  {X : Set (ℝ × (Fin k → M))} {q : X} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 theorem inj_of_left_inverse {f g : E → E} (h : f 0 = 0)
     (hf : ContDiffAt ℝ ∞ f 0) (hg : ContDiffAt ℝ ∞ g 0)
