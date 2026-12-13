@@ -119,12 +119,16 @@ binding. The cut surfaces map to TauCeti's `NilPreFoam` with the correct Euler
 characteristic. The blue handle element is computed from the actual Frobenius
 coproduct. Closed blue/red genus formulas, sphere values `0,1,-1`, the
 one-binding coefficient expansion, and boundary-index reordering are proved.
-The data allow abstract prefoams without asserting embeddability in a ball.
-The evaluation is not yet proved invariant under the embedded red-facet
-relations, and no open foam gluing is defined. Consequently it cannot yet be
-used to construct arbitrary `Iω` or to identify the geometric movie moves.
-relations. The circle sewing below is a partial extension, so this evaluation
-cannot yet construct arbitrary `Iω` or identify the geometric movie moves.
+
+[`Blanchet/BindingOrder.lean`](../ExoticS4/Lib/Gl2/Blanchet/BindingOrder.lean)
+proves that interchanging the two blue sides at `n` binding circles multiplies
+the closed evaluation by `(-1)^n` (BHPW Figure 1, **465–487**, and (2.23),
+**730–747**). If a single binding meets the same connected blue facet twice,
+the evaluation vanishes. Swapping its two basis indices pairs terms of
+opposite sign, and each fixed term has a zero determinant. This argument
+also works in characteristic two. Both results concern abstract cut surfaces.
+Invariance under the embedded red-facet relations and the identification
+of geometric movie moves in F **1272–1283** remain open.
 
 [`Blanchet/FacetSewing.lean`](../ExoticS4/Lib/Gl2/Blanchet/FacetSewing.lean)
 proves separating and nonseparating sewing for both facet colors. Regular
