@@ -97,6 +97,26 @@ associative foam composition, and compatibility with closed evaluation
 open. Its announced result therefore does not yet discharge this prerequisite.
 No work on those constructions is duplicated here.
 
+## Closed evaluation under the identifications in item 4
+
+[`ClosedEvalCongr.lean`](../ExoticS4/Lib/Gl2/Blanchet/ClosedEvalCongr.lean)
+proves `ClosedPrefoam.eval_congr` over every commutative base ring.
+Bijections on binding circles and connected facets that preserve the ordered
+attachments, genera and dots give equal state sums (BHPW (2.23), 730–747).
+The proof transports the two blue basis indices at each binding together.
+
+For whole-boundary gluing, `gluedFacetSwap` preserves the dot count and
+Euler characteristic of each facet. With compatible blue corners it also
+preserves the boundary count, so the two Euler formulas force equal genera
+even for webs with vertices. For vertex-free webs,
+`closedCircleComposite_eval_swap` gives equal evaluations in both orders
+of gluing. Comparing parenthesizations still requires constructing the
+identifications for every complementary closure, including any changes
+of binding order. `CircleUniversalConstruction.lean` now proves descent through
+the evaluation radical for regular-circle boundaries. This is a quotient
+construction; identification with Frobenius tensor contraction or the
+embedded local-relation quotient remains open.
+
 ## What follows this prerequisite
 
 One must still compare the open foam category with the **same** signed

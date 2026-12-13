@@ -92,10 +92,14 @@ specialization. This is the local algebra of the binding. The finite cut
 surface contraction below uses it, but the embedded foam-relation quotient
 and the comparison foams `Iω` remain unconstructed. Thus the general event
 phases of F **1272–1283** remain open.
-specialization. This is the local algebra of the binding; it does not yet
-construct cut surfaces, embedded foams, the local-relation quotient or the
-comparison foams `Iω`. Thus it does not determine the general event phases
-of F **1272–1283**.
+
+[`Blanchet/ClosedTheta.lean`](../ExoticS4/Lib/Gl2/Blanchet/ClosedTheta.lean)
+evaluates the closed theta foam directly from the state sum in BHPW (2.23),
+**730–747**. With `p` dots on the positive blue disk and `n` on the negative
+one, its value `T(p,n)` is `ε(x^p conjugate(x^n))`. In particular,
+`T(p+1,n) + T(p,n+1) = e₁ T(p,n)` by (2.8), **499–501, 762–767**.
+Equal dot counts give zero. A single dot gives `+1` on the positive disk
+and `-1` on the negative disk (Example 2.12, **749–761**).
 
 [`Blanchet/CircleMembrane.lean`](../ExoticS4/Lib/Gl2/Blanchet/CircleMembrane.lean)
 contracts the red disk with the blue coevaluation in TauCeti's trace-dual
@@ -119,12 +123,16 @@ binding. The cut surfaces map to TauCeti's `NilPreFoam` with the correct Euler
 characteristic. The blue handle element is computed from the actual Frobenius
 coproduct. Closed blue/red genus formulas, sphere values `0,1,-1`, the
 one-binding coefficient expansion, and boundary-index reordering are proved.
-The data allow abstract prefoams without asserting embeddability in a ball.
-The evaluation is not yet proved invariant under the embedded red-facet
-relations, and no open foam gluing is defined. Consequently it cannot yet be
-used to construct arbitrary `Iω` or to identify the geometric movie moves.
-relations. The circle sewing below is a partial extension, so this evaluation
-cannot yet construct arbitrary `Iω` or identify the geometric movie moves.
+
+[`Blanchet/BindingOrder.lean`](../ExoticS4/Lib/Gl2/Blanchet/BindingOrder.lean)
+proves that interchanging the two blue sides at `n` binding circles multiplies
+the closed evaluation by `(-1)^n` (BHPW Figure 1, **465–487**, and (2.23),
+**730–747**). If a single binding meets the same connected blue facet twice,
+the evaluation vanishes. Swapping its two basis indices pairs terms of
+opposite sign, and each fixed term has a zero determinant. This argument
+also works in characteristic two. Both results concern abstract cut surfaces.
+Invariance under the embedded red-facet relations and the identification
+of geometric movie moves in F **1272–1283** remain open.
 
 [`Blanchet/FacetSewing.lean`](../ExoticS4/Lib/Gl2/Blanchet/FacetSewing.lean)
 proves separating and nonseparating sewing for both facet colors. Regular
