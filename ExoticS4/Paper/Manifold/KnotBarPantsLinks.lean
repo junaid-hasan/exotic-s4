@@ -15,7 +15,7 @@ finite certificates do not identify a smooth handlebody in the knot bar.
 
 set_option maxRecDepth 16384
 
-namespace ExoticS4.KnotBar.Pants
+namespace ExoticS4.KnotBar.Pants.Seed
 
 /-- The cyclically ordered neighbors of every vertex (X l.1489–1503). -/
 def linkCycle : Fin 28 → List (Fin 28) :=
@@ -109,12 +109,4 @@ theorem paths_to_zero : ∀ v,
       (pathToZero v).IsChain Adjacent := by
   decide
 
-/-- The vertex, edge and face counts have Euler characteristic two, and exactly
-the handlebody counts of X l.1489–1496. This is a finite incidence count,
-not a calculation of the singular Euler characteristic of the splitting surface. -/
-theorem cell_counts :
-    Fintype.card (Fin 28) + Fintype.card (Fin 52) = Fintype.card (Fin 78) + 2 ∧
-    28 = genus + 1 ∧ 78 = 3 * genus - 3 ∧ 52 = 2 * genus - 2 := by
-  decide
-
-end ExoticS4.KnotBar.Pants
+end ExoticS4.KnotBar.Pants.Seed

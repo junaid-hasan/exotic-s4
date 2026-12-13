@@ -86,8 +86,8 @@ theorem knotGenerator_generates (i : Fin 2) :
 
 /-- A word assignment containing the prescribed generators generates the whole
 placed knot-bar group (X l.1505–1522). -/
-theorem generates_of_generatorVertex {n : ℕ} (i : Fin 2) (word : Fin n → B.H i.castSucc)
-    (vertex : BarGenerator → Fin n) (h : ∀ j, word (vertex j) = e.knotGenerator i j) :
+theorem generates_of_generatorVertex {α : Type*} (i : Fin 2) (word : α → B.H i.castSucc)
+    (vertex : BarGenerator → α) (h : ∀ j, word (vertex j) = e.knotGenerator i j) :
     Subgroup.closure (Set.range word) = ⊤ := by
   rw [eq_top_iff, ← e.knotGenerator_generates i, Subgroup.closure_le]
   exact fun _ ⟨j, hj⟩ ↦ Subgroup.subset_closure ⟨vertex j, (h j).trans hj⟩

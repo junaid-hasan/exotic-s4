@@ -17,7 +17,7 @@ with a handlebody inside the actual knot bar is asserted by these counts.
 
 set_option maxRecDepth 16384
 
-namespace ExoticS4.KnotBar.Pants
+namespace ExoticS4.KnotBar.Pants.Seed
 
 /-- Genus prescribed by this finite incidence, not the minimal Heegaard genus
 of the satellite exterior (X l.1489–1505). -/
@@ -332,4 +332,4 @@ theorem cycle_third_vertex : ∀ c P r s t,
     ∀ d u, face P t ≠ cycle d u := by
   decide
 
-end ExoticS4.KnotBar.Pants
+end ExoticS4.KnotBar.Pants.Seed
