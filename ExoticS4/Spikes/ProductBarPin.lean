@@ -242,4 +242,99 @@ theorem isEmpty_narrowMarking_rat (B : BarGroups) (i : Fin 3)
     (ρ : B.H i →* Matrix.SpecialLinearGroup (Fin 2) ℚ) : IsEmpty (NarrowMarking B i ρ) :=
   ⟨fun M => M.transcendental_sq_trace ⟨0, M.pos.1⟩ 0 (isAlgebraic_algebraMap (R := ℚ) (A := ℚ) _)⟩
 
+section SignInvolution
+
+open scoped commutatorElement
+
+/-- Negate the `SL₂`-lift of the first free generator `ga` while fixing `gb`. -/
+def signFlipA {K : Type*} [CommRing K] (ρ : F₂ →* SL₂ K) : F₂ →* SL₂ K :=
+  FreeGroup.lift ![-(ρ ga), ρ gb]
+
+theorem signFlipA_eq_pm {K : Type*} [CommRing K] (ρ : F₂ →* SL₂ K) (g : F₂) :
+    signFlipA ρ g = ρ g ∨ signFlipA ρ g = -(ρ g) := by
+  induction g using FreeGroup.induction_on with
+  | one => exact .inl (by simp)
+  | of i =>
+    fin_cases i
+    · exact .inr (by simp [signFlipA, ga])
+    · exact .inl (by simp [signFlipA, gb])
+  | inv_of i ih =>
+    rw [map_inv, map_inv]
+    rcases ih with h | h
+    · exact .inl (congrArg Inv.inv h)
+    · exact .inr (by rw [h, inv_neg])
+  | mul x y ihx ihy =>
+    rw [map_mul, map_mul]
+    rcases ihx with hx | hx <;> rcases ihy with hy | hy
+    · exact .inl (by rw [hx, hy])
+    · exact .inr (by rw [hx, hy, mul_neg])
+    · exact .inr (by rw [hx, hy, neg_mul])
+    · exact .inl (by rw [hx, hy, neg_mul_neg])
+
+theorem signFlipA_sq_trace {K : Type*} [CommRing K] (ρ : F₂ →* SL₂ K) (g : F₂) :
+    (signFlipA ρ g).val.trace ^ 2 = (ρ g).val.trace ^ 2 := by
+  rcases signFlipA_eq_pm ρ g with h | h
+  · rw [h]
+  · rw [h, Matrix.SpecialLinearGroup.coe_neg, Matrix.trace_neg, neg_sq]
+
+theorem signFlipA_commutator {K : Type*} [CommRing K] (ρ : F₂ →* SL₂ K) :
+    signFlipA ρ ⁅ga, gb⁆ = ρ ⁅ga, gb⁆ := by
+  simp [signFlipA, commutatorElement_def, ga, gb]
+
+/-- The involution `σ` on matched representations of three product bars that negates the
+`SL₂`-lifts of `a₁₂` and `a₄₅` while leaving bar `03`, `b₁₂` and `b₄₅` unchanged. It preserves
+every projective representation and every squared trace, and negates the polygon-2 trace `X`. -/
+def flipX {K : Type*} [CommRing K] (ρ : Fin 3 → (F₂ →* SL₂ K)) : Fin 3 → (F₂ →* SL₂ K) :=
+  ![ρ 0, signFlipA (ρ 1), signFlipA (ρ 2)]
+
+theorem flipX_sq_trace {K : Type*} [CommRing K] (ρ : Fin 3 → (F₂ →* SL₂ K)) (i : Fin 3) (g : F₂) :
+    (flipX ρ i g).val.trace ^ 2 = (ρ i g).val.trace ^ 2 := by
+  fin_cases i
+  · rfl
+  · exact signFlipA_sq_trace (ρ 1) g
+  · exact signFlipA_sq_trace (ρ 2) g
+
+theorem flipX_commutator {K : Type*} [CommRing K] (ρ : Fin 3 → (F₂ →* SL₂ K)) (i : Fin 3) :
+    flipX ρ i ⁅ga, gb⁆ = ρ i ⁅ga, gb⁆ := by
+  fin_cases i
+  · rfl
+  · exact signFlipA_commutator (ρ 1)
+  · exact signFlipA_commutator (ρ 2)
+
+theorem flipX_matched {K : Type} [CommRing K] {ρ : Fin 3 → (F₂ →* SL₂ K)} {x y X Y : K}
+    (hm : PolygonMatched barGroups (fun i g => (ρ i g).val.trace) ![x, y, X, Y]) :
+    PolygonMatched barGroups (fun i g => (flipX ρ i g).val.trace) ![x, y, -X, Y] := by
+  refine ⟨⟨hm.p0.1, ?_, hm.p0.2.2⟩, ⟨hm.p1.1, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · simpa [flipX, barGroups, signFlipA, gb] using hm.p0.2.1
+  · change (signFlipA (ρ 1) ⁅ga, gb⁆).val.trace = y
+    rw [signFlipA_commutator]
+    exact hm.p1.2
+  · simpa [flipX, barGroups, signFlipA, ga, Matrix.trace_neg] using congrArg Neg.neg hm.p2.1
+  · simpa [flipX, barGroups, signFlipA, ga, Matrix.trace_neg] using congrArg Neg.neg hm.p2.2
+  · simpa [flipX, barGroups, signFlipA, gb] using hm.p3.1
+  · change (signFlipA (ρ 2) ⁅ga, gb⁆).val.trace = Y
+    rw [signFlipA_commutator]
+    exact hm.p3.2
+
+/-- **Failure of Lemma X:10.1's unsquared `X`-formula on three product bars (X l.6098–6099).**
+No function of the squared traces of all words in the three product bars agrees with the
+polygon-2 trace `X` on all polygon-matched triples: `flipX fuchsianRep` has the same squared
+trace on every word as `fuchsianRep` while negating `X = 5/2`. -/
+theorem not_exists_sqTrace_formula_X :
+    ¬ ∃ Φ : (Fin 3 → F₂ → ℚ) → ℚ,
+      ∀ (ρ : Fin 3 → (F₂ →* SL₂ ℚ)) (t : Fin 4 → ℚ),
+        PolygonMatched barGroups (fun i g => (ρ i g).val.trace) t →
+        Φ (fun i g => (ρ i g).val.trace ^ 2) = t 2 := by
+  rintro ⟨Φ, hΦ⟩
+  have h1 := hΦ fuchsianRep _ fuchsianRep_matched
+  have h2 := hΦ (flipX fuchsianRep) _ (flipX_matched fuchsianRep_matched)
+  have heq : (fun i g => (flipX fuchsianRep i g).val.trace ^ 2) =
+      (fun i g => (fuchsianRep i g).val.trace ^ 2) := by
+    funext i g
+    exact flipX_sq_trace fuchsianRep i g
+  rw [heq, h1] at h2
+  norm_num at h2
+
+end SignInvolution
+
 end ExoticS4.Spikes.ProductBar

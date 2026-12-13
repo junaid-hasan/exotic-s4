@@ -80,6 +80,23 @@ theorem torus_norm (x y d : k) :
       = torusNorm x y (d ^ 2) := by
   unfold torusNorm; ring
 
+/-- On the unstabilized Heegaard pants of product bar `03` (cuffs `a, b, a b⁻¹`), the cuff traces
+`(x, y, z)` satisfy `x² + y² + z² - x y z - 2 = x`, and the Lemma 4.1 pair-retraction denominator
+factors as `(x - 2) (2 x y z + x - 2)`. -/
+theorem bar03_pantsRed {x y z : k} (h : x ^ 2 + y ^ 2 + z ^ 2 - x * y * z - 2 = x) :
+    pantsRed (x ^ 2) (y ^ 2) (z ^ 2) = (x - 2) * (2 * x * y * z + x - 2) := by
+  unfold pantsRed
+  linear_combination (x ^ 2 + y ^ 2 + z ^ 2 + x * y * z + x - 6) * h
+
+/-- Polynomial identities for the quadratic `P(Z) = Z² - x y Z + (x² + y² - x - 2)` on the
+unstabilized Heegaard surface of product bar `03` (used in the Galois proof of Proposition 3.4(2)
+in `blueprint/spikes/S4-where-knots-enter.md`). -/
+theorem bar03_quad_identities (x y : k) :
+    (x * y) ^ 2 - 4 * (x ^ 2 + y ^ 2 - x - 2) = (x - 2) * ((x + 2) * y ^ 2 - 4 * (x + 1)) ∧
+    (2 : k) ^ 2 - x * y * 2 + (x ^ 2 + y ^ 2 - x - 2) = (x - y) ^ 2 - (x - 2) ∧
+    (-2 : k) ^ 2 - x * y * (-2) + (x ^ 2 + y ^ 2 - x - 2) = (x + y) ^ 2 - (x - 2) := by
+  refine ⟨by ring, by ring, by ring⟩
+
 end Charts
 
 /-- The chart conditions of X Theorem 8.5 for squared polygon traces `t` and ordinary external
