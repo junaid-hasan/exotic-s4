@@ -54,8 +54,7 @@ framed MM7 normalization, multisheet incidence, and local still/fold readings
    and resolved closure for `framedModelHeight`, establishes the additive
    1-parameter shear group on split branch graphs, and composes split-graph
    factorization, lateral shearing, reduced MM7 normalization, and compactly
-   supported framed ambient diffeotopies into an end-to-end normal-form
-   pipeline.
+   supported framed ambient diffeotopies into a combined normal-form construction.
 
 3. **Section 3 — Projection Atlas Adapters, Multisheet & Relative Multisheet
    Incidence:**
@@ -78,11 +77,10 @@ framed MM7 normalization, multisheet incidence, and local still/fold readings
    branch height equality, and depth-order compatibility with nearby crossing
    readings.
 
-5. **Section 5 — Master Projection Multisheet & MM7 Normalization Assembly:**
-   Combines all twelve leaf modules into top-level suites and unconditional
-   synthesis theorems covering smooth projection perturbations, branch and
-   framed MM7 normalization, multisheet and relative atlas transversality, and
-   local crossing and tangency readings.
+5. **Section 5 — Combined Projection Multisheet & MM7 Normalization Assembly:**
+   Combines twelve modules into bundled suites and synthesis theorems covering smooth projection
+   perturbations, branch and framed MM7 normalization, multisheet and relative atlas
+   transversality, and local crossing and tangency evaluations.
 -/
 
 @[expose] public noncomputable section
@@ -1058,11 +1056,10 @@ theorem monotone_planar_stage (hB : ContDiff ℝ ∞ B) (s t u : ℝ)
 
 end SplitGraphFactorPackage
 
-/-- End-to-end Section 2 unifying pipeline: starting from a split branch graph
-`(A, B)`, packages its reduced-height factorization (`SplitGraphFactorPackage`),
-its reduced MM7 height chart (`ReducedMM7ChartPackage`), and its compactly
-supported framed ambient normalization (`FramedMM7NormalizationPackage`)
-(F l.596–601; Bar-Natan Fig. 12; S8 §5.1). -/
+/-- Section 2 combined normalization structure: given a split branch graph `(A, B)`, packages its
+reduced-height factorization (`SplitGraphFactorPackage`), its reduced MM7 height chart
+(`ReducedMM7ChartPackage`), and its compactly supported framed ambient normalization
+(`FramedMM7NormalizationPackage`) (F l.596–601; Bar-Natan Fig. 12; S8 §5.1). -/
 structure SplitGraphToFramedMM7Pipeline (A B : SplitGraph.Base → ℝ) where
   /-- Step 1: Hadamard factorization of the odd split-graph coefficient `B`. -/
   factorPkg : SplitGraphFactorPackage A B
@@ -1074,9 +1071,9 @@ structure SplitGraphToFramedMM7Pipeline (A B : SplitGraph.Base → ℝ) where
 
 namespace SplitGraphToFramedMM7Pipeline
 
-/-- End-to-end construction of `SplitGraphToFramedMM7Pipeline` from a smooth
-split graph `(A, B)` whose constructed reduced height satisfies the MM7
-critical, Hessian, and mixed-derivative nondegeneracy conditions (F l.596–601). -/
+/-- Construction of `SplitGraphToFramedMM7Pipeline` given a smooth split graph `(A, B)` whose
+constructed reduced height satisfies the MM7 critical, Hessian, and mixed-derivative
+nondegeneracy conditions (`hB`, `h0`, `htrans`, `hmm7`; F l.596–601). -/
 theorem exists_of_splitGraph_mm7_jet {A B : SplitGraph.Base → ℝ}
     (hB : ContDiff ℝ ∞ B) (h0 : B 0 = 0)
     (htrans : fderiv ℝ B 0 (1, 0) ≠ 0)
@@ -1098,10 +1095,10 @@ theorem exists_of_splitGraph_mm7_jet {A B : SplitGraph.Base → ℝ}
 
 variable {A B : SplitGraph.Base → ℝ} (pipe : SplitGraphToFramedMM7Pipeline A B)
 
-/-- End-to-end pullback of the full ordered normal framing from the normalized
-MM7 model back to the original split graph `SplitGraph.normal A B`, composing
-the lateral shear `SplitGraph.shear 1` with the compactly supported framed
-diffeotopy `Φ` (F l.596–601). -/
+/-- Pullback of the ordered normal framing from the normalized MM7 model back to the original
+split graph `SplitGraph.normal A B`, given `pipe : SplitGraphToFramedMM7Pipeline A B`,
+smoothness `hA, hB`, `hA0 : A 0 = 0`, and `hU : U ∈ 𝓝 0`, composing the lateral shear
+`SplitGraph.shear 1` with the compactly supported framed diffeotopy `Φ` (F l.596–601). -/
 theorem exists_composed_normal_pullback
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hA0 : A 0 = 0)
     {U : Set (ℝ × HeightGraph.Ambient)} (hU : U ∈ 𝓝 0) :
@@ -1972,11 +1969,10 @@ theorem master_double_diagonal_branch_synthesis (s x m u t : ℝ) :
     MM7.closure_doublePoints,
     fun _ hε => MM7.r2_arbitrarily_close hε⟩
 
-/-- Master Suite 2 — End-to-End Split-Graph to Framed MM7 Normalization:
-unifies `ProjectionMM7SplitGraph`, `ProjectionMM7Normalization`,
-`ProjectionMM7FramedNormalization`, `ProjectionBranch`, and
-`ProjectionDividedDifference`, constructing from a smooth split graph `(A, B)`
-with transverse height derivative and MM7 reduced-height jet:
+/-- Suite 2 — Split-Graph to Framed MM7 Normalization: combines `ProjectionMM7SplitGraph`,
+`ProjectionMM7Normalization`, `ProjectionMM7FramedNormalization`, `ProjectionBranch`, and
+`ProjectionDividedDifference`, constructing from a smooth split graph `(A, B)` with transverse
+height derivative and MM7 reduced-height jet:
 1. the smooth reduced height `h` and Hadamard unit `SplitGraph.factor B h`,
 2. the reduced MM7 chart with its exact R2 locus and unique boundary
    exceptional point,
@@ -2148,8 +2144,8 @@ structure MasterProjectionMultisheetMM7Bundle
     iteratedDeriv 2 (fun r => d.chart.height A 0 (0, r)) 0 ≠ 0 →
     Nonempty (DoubleFoldReadingPackage d n)
 
-/-- Unconditional capstone theorem: every smooth `FlagFamily M` canonically
-carries the complete `MasterProjectionMultisheetMM7Bundle` (F l.587–601). -/
+/-- Combined summary theorem: given any smooth `FlagFamily M`, constructs
+`MasterProjectionMultisheetMM7Bundle A` (F l.587–601). -/
 theorem master_projection_multisheet_mm7_unification
     {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
     [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]

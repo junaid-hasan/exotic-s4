@@ -2207,8 +2207,10 @@ theorem closedOperation_graft (graft : F.IsSubstAlong i G F' a) (hG : G.IsInUnit
       weight G (endRadius G).outputSheet (sD ∘ closedGraftSheetG graft hG))
   rw [closedLabelProduct_graft graft hG sD, closedWeight_graft graft hG sD]
 
-/-- Unconditional ball substitution for `evaluateClosed` along any index
-bijection (MWW Definition 5.3; F l.1294–1306, 1351–1354). -/
+/-- Ball substitution for `evaluateClosed` along any index bijection `e`, given
+`hG : G.IsInUnitBall`, `h : F.IsSubstAlong i G F' e`, and `hv : evaluate G = F.label i`
+(using intrinsic surface capping for sheet-exponent parity; MWW Definition 5.3;
+F l.1294–1306, 1351–1354). -/
 theorem evaluateClosed_substAlong (F : Filling Label W o c) (i : Fin F.n)
     (G : BallFilling Label (F.link i)) (F' : Filling Label W o c)
     {e : Fin F'.n ≃ {j : Fin F.n // j ≠ i} ⊕ Fin G.n}

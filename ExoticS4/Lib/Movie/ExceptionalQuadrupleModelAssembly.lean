@@ -74,11 +74,10 @@ Figs. 11–13; Queffelec–Walker §4.4, §4.9):
    and fiberwise-increasing ambient depth flattenings coupled with independent
    arbitrary-level tube shears.
 
-5. **Section 5 — Master Exceptional Quadruple-Model Unifying Assembly**:
-   Packages the complete reference MM10 atlas (`ExceptionalQuadrupleReferenceAtlas`),
-   the end-to-end germ-to-reference normalization pipeline
-   (`ExceptionalQuadrupleGermPipeline`), and the unconditional master assembly
-   theorem unifying all fifteen leaves.
+5. **Section 5 — Combined Exceptional Quadruple-Model Assembly**:
+   Packages the reference MM10 atlas (`ExceptionalQuadrupleReferenceAtlas`),
+   the germ-to-reference normalization structure (`ExceptionalQuadrupleGermPipeline`),
+   and the combined assembly theorem across fifteen modules.
 -/
 
 @[expose] public noncomputable section
@@ -2116,9 +2115,8 @@ structure ExceptionalQuadrupleReferenceAtlas (R : Type) [CommRing R] (P : Gl2.Pi
   at the standard integer depths `0, 1, 2, 3`. -/
   standardDepthTubes : Tubes (fun i : Fin 4 => (i.val : ℝ))
 
-/-- Canonical unconditional existence of `ExceptionalQuadrupleReferenceAtlas`
-for any coefficient ring `R`, pigments `P`, color type `k`, and framing
-corrections `ref`. -/
+/-- Canonical existence of `ExceptionalQuadrupleReferenceAtlas` for any coefficient ring `R`,
+pigments `P`, color type `k`, and framing corrections `ref`. -/
 theorem ExceptionalQuadrupleReferenceAtlas.exists_canonical (R : Type) [CommRing R]
     (P : Gl2.Pigments R) (k : Type) (ref : Fin 4 → ℤ) :
     Nonempty (ExceptionalQuadrupleReferenceAtlas R P k ref) := by
@@ -2131,13 +2129,12 @@ theorem ExceptionalQuadrupleReferenceAtlas.exists_canonical (R : Type) [CommRing
     canonicalCollarCurvatureBoundaryPackage,
     adm, tubes⟩⟩
 
-/-- End-to-end germ-to-reference normalization pipeline unifying affine tangent
-admission (`ExceptionalQuadrupleTangent`), compactly supported four-graph
-Hadamard deformation (`ExceptionalGraphDeformation`), arbitrary-level ambient
-depth flattening & tube shear (`ExceptionalQuadrupleDepth`), chamber-wide still
-& placed-diagram invariance (`ExceptionalQuadrupleFamily`, `Stills`, `Word`,
-`PlacedStills`), and connected family boundary comparisons
-(`ExceptionalModelFamily`). -/
+/-- Germ-to-reference normalization structure combining affine tangent admission
+(`ExceptionalQuadrupleTangent`), compactly supported four-graph Hadamard deformation
+(`ExceptionalGraphDeformation`), arbitrary-level ambient depth flattening & tube shear
+(`ExceptionalQuadrupleDepth`), chamber-wide still & placed-diagram invariance
+(`ExceptionalQuadrupleFamily`, `Stills`, `Word`, `PlacedStills`), and connected family boundary
+comparisons (`ExceptionalModelFamily`). -/
 structure ExceptionalQuadrupleGermPipeline
     {E₁ E₂ : Type*} [AddCommGroup E₁] [Module ℝ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
@@ -2203,9 +2200,8 @@ theorem ExceptionalQuadrupleGermPipeline.exists_of_hypotheses
   exact ⟨⟨adm, gdef, dnorm, atlas, fun BR path actual CR =>
     ExceptionalModel.exceptional_germ_has_model BR adm.parameter path actual CR⟩⟩
 
-/-- **Master Exceptional Quadruple-Model Assembly Theorem**:
-Unconditionally unifies all fifteen `ExoticS4.Lib.Movie.Exceptional*` leaves in
-one theorem:
+/-- **Combined Exceptional Quadruple-Model Assembly Theorem**:
+Combines fifteen `ExoticS4.Lib.Movie.Exceptional*` modules into one theorem:
 1. Full 16-kind smooth Carter–Saito catalogue (`ExceptionalModel`), MM5/MM6
    triple models (`ExceptionalTriple`), MM7/MM8 branch models
    (`ExceptionalBranchMovies`), and contractibility of both the 1-parameter

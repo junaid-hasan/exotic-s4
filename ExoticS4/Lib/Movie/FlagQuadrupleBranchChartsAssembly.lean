@@ -57,8 +57,8 @@ S8 §§3, 5; T4):
    extension for even germs, exact diagonal inward derivative formulas, shear
    perturbation of separate-sheet slopes, `SignedZeroChart` resolution and
    persistent divided-difference regularity, simultaneous reduction of signed
-   branch charts with projection extensions, and the end-to-end MM8 partial-
-   diagonal triple curve pipeline from `FlagGeneric`.
+   branch charts with projection extensions, and the MM8 partial-diagonal triple curve
+   construction given `FlagGeneric`.
 
 3. **Section 3 — Morse–Sheet Passages, Mixed Graph Density & Fixed-Time
    Multisheet Charts:**
@@ -81,11 +81,10 @@ S8 §§3, 5; T4):
    positive-chamber affine MM10 `ModelChart` normalizations.
 
 5. **Section 5 — Master Flag Quadruple & Branch Charts Unifying Assembly:**
-   Combines all fifteen leaf modules into top-level bundled suites
-   (`BranchLocalSuite`, `MorseSheetSuite`, `QuadrupleCompleteSuite`,
-   `MasterFlagQuadrupleBranchChartsBundle`) and flagship cross-leaf synthesis
-   theorems uniting branch collisions, MM8 triple curves, Morse–sheet
-   isolation & density, and complete MM10 quadruple geometry.
+   Combines fifteen modules into bundled suites (`BranchLocalSuite`, `MorseSheetSuite`,
+   `QuadrupleCompleteSuite`, `MasterFlagQuadrupleBranchChartsBundle`) and combined theorems
+   given `FlagGeneric A` covering branch collisions, MM8 triple curves, Morse–sheet
+   isolation & density, and MM10 quadruple geometry.
 -/
 
 @[expose] public noncomputable section
@@ -1080,12 +1079,11 @@ theorem MM8TripleCurvePackage.exists_of_transverse
     ((frequently_map.mpr hmemFreq).filter_mono htend).mem_closure
   exact ⟨⟨g, hg0, hgs, hdt, hmult, htend, hclos⟩⟩
 
-/-- End-to-end MM8 cross-leaf synthesis from `FlagGeneric A`: at any branch-
-through-sheet coincidence `(s, p, q)` on `[0, 1] × A.core`, simultaneously
-extracts `HeightDepthBranchGraphPackage`, `FlagBranchChart`,
-`BranchExceptionExcisionPackage`, and `MM8TripleCurvePackage` (unifying
-`FlagGeneric`, `FlagAdaptedSource`, `FlagDiagonalFiniteness`,
-`FlagBranchReduction`, and `FlagMixedBranch`). -/
+/-- Combined MM8 synthesis given `FlagGeneric A`: at any branch-through-sheet coincidence
+`(s, p, q)` on `[0, 1] × A.core`, extracts `HeightDepthBranchGraphPackage`, `FlagBranchChart`,
+`BranchExceptionExcisionPackage`, and `MM8TripleCurvePackage` (combining `FlagGeneric`,
+`FlagAdaptedSource`, `FlagDiagonalFiniteness`, `FlagBranchReduction`, and
+`FlagMixedBranch`). -/
 theorem FlagGeneric.exists_mm8_complete_package
     [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
     {A : FlagFamily M} (hA : FlagGeneric A) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
@@ -1965,10 +1963,9 @@ structure QuadrupleCompleteSuite (A : FlagFamily M) (q : A.multiple 4)
   pairUniqueness : ∀ e : Fin 2 ↪ Fin 4,
     StillPairUniquenessPackage A q.val.1 (q.val.2 ∘ e)
 
-/-- Unconditional existence of `QuadrupleCompleteSuite`: every quadruple
-`q : A.multiple 4` on `[0, 1] × A.core` of a `FlagGeneric A` family in a
-Hausdorff smooth surface, together with any open neighborhood `U ∋ 0`, admits
-the complete seven-leaf MM10 quadruple suite. -/
+/-- Existence of `QuadrupleCompleteSuite`: given a `FlagGeneric A` family in a Hausdorff smooth
+surface, a quadruple `q : A.multiple 4` on `[0, 1] × A.core`, and an open neighborhood `U ∋ 0`,
+constructs the seven-module MM10 quadruple suite. -/
 theorem QuadrupleCompleteSuite.exists_of_flagGeneric
     [T2Space M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
     {A : FlagFamily M} (hA : FlagGeneric A) (q : A.multiple 4)
@@ -2005,8 +2002,8 @@ structure BranchLocalSuite (A : FlagFamily M) (s : ℝ) (p : M) where
   /-- Optional height–depth global spatial graph whenever height is regular at `(s, p)`. -/
   heightDepthGraph : ¬ A.IsHeightCritical s p → Nonempty (HeightDepthBranchGraphPackage A s p)
 
-/-- Unconditional existence of `BranchLocalSuite` at every projection branch on
-`[0, 1] × A.core` of a `FlagGeneric A` family. -/
+/-- Existence of `BranchLocalSuite` given `FlagGeneric A` at any projection branch `(s, p)` on
+`[0, 1] × A.core`. -/
 theorem BranchLocalSuite.exists_of_flagGeneric
     [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
     {A : FlagFamily M} (hA : FlagGeneric A) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
@@ -2018,8 +2015,8 @@ theorem BranchLocalSuite.exists_of_flagGeneric
     flagBranchChart_eventually_both_sheets_height b,
     fun hnh => HeightDepthBranchGraphPackage.exists_of_regularHeightBranch A hb hnh⟩⟩
 
-/-- Flagship Suite 1 — Branch Collisions, Squared Separation, Implicit Charts &
-Diagonal Excision Synthesis: unifies `FlagGeneric`, `FlagAdaptedSource`,
+/-- Suite 1 — Branch Collisions, Squared Separation, Implicit Charts & Diagonal Excision:
+given `hA : FlagGeneric A`, combines `FlagGeneric`, `FlagAdaptedSource`,
 `FlagDiagonalFiniteness`, `FlagSquaredSeparation`, `FlagImplicitBranch`, and
 `FlagBranchReduction` (Paper F l.587–601; S8 §§3, 5; T4). -/
 theorem flagship_branch_collision_and_resolution_synthesis
@@ -2046,10 +2043,9 @@ theorem flagship_branch_collision_and_resolution_synthesis
   · intro f hf a hzero hreg
     exact NormalizedBranchResolutionPackage.exists_of_regular hf hzero hreg
 
-/-- Flagship Suite 2 — MM8 Branch-Through-Sheet & Shear-Slope Synthesis:
-unifies `FlagGeneric`, `FlagAdaptedSource`, `FlagDiagonalFiniteness`,
-`FlagSquaredSeparation`, `FlagBranchReduction`, and `FlagMixedBranch`
-(Paper F l.587–601; S8 l.158). -/
+/-- Suite 2 — MM8 Branch-Through-Sheet & Shear-Slope Synthesis: given `hA : FlagGeneric A`,
+combines `FlagGeneric`, `FlagAdaptedSource`, `FlagDiagonalFiniteness`, `FlagSquaredSeparation`,
+`FlagBranchReduction`, and `FlagMixedBranch` (Paper F l.587–601; S8 l.158). -/
 theorem flagship_mm8_branch_through_sheet_synthesis
     [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
     {A : FlagFamily M} (hA : FlagGeneric A) :
@@ -2077,9 +2073,9 @@ theorem flagship_mm8_branch_through_sheet_synthesis
     obtain ⟨ε, hε, _, hslope⟩ := exists_small_shear_nonzero_slope L inward read hread hδ
     exact ⟨ε, hε, hslope⟩
 
-/-- Flagship Suite 3 — Morse–Sheet Isolation, Compact Finiteness, Mixed Graph
-Density & Fixed-Time Multisheet Charts Synthesis: unifies `FlagGeneric`,
-`FlagDiagonalFiniteness`, `FlagMorseSheet`, `FlagMixedGraphDensity`, and
+/-- Suite 3 — Morse–Sheet Isolation, Compact Finiteness, Mixed Graph Density & Fixed-Time
+Multisheet Charts: given `hA : FlagGeneric A` on a Hausdorff smooth surface, combines
+`FlagGeneric`, `FlagDiagonalFiniteness`, `FlagMorseSheet`, `FlagMixedGraphDensity`, and
 `FlagQuadrupleCharts` (Paper F l.587–601; MM14/15). -/
 theorem flagship_morse_sheet_and_mixed_density_synthesis
     [T2Space M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
@@ -2105,11 +2101,11 @@ theorem flagship_morse_sheet_and_mixed_density_synthesis
   exact ⟨s, hs, hreg, fun q hq hc =>
     (regularFlagSlice_multisheet_charts_suite hreg).2 q hq hc |>.2.2⟩
 
-/-- Flagship Suite 4 — Complete MM10 Quadruple Geometry Synthesis: unifies
-`FlagGeneric`, `FlagQuadrupleCharts`, `FlagQuadrupleAxis`,
-`FlagBraidSourceCharts`, `FlagQuadrupleCuts`, `FlagQuadrupleGraphDeformation`,
-and `FlagQuadrupleTangentModel` at every generic quadruple (Paper F l.587–601;
-Bar-Natan Fig. 12). -/
+/-- Suite 4 — MM10 Quadruple Geometry Synthesis: given `hA : FlagGeneric A`, a quadruple `q` on
+`[0, 1] × A.core`, an open neighborhood `U ∋ 0`, a height interval `(lo, hi)`, and `0 < ε`,
+combines `FlagGeneric`, `FlagQuadrupleCharts`, `FlagQuadrupleAxis`, `FlagBraidSourceCharts`,
+`FlagQuadrupleCuts`, `FlagQuadrupleGraphDeformation`, and `FlagQuadrupleTangentModel`
+(Paper F l.587–601; Bar-Natan Fig. 12). -/
 theorem flagship_quadruple_complete_synthesis
     [T2Space M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
     {A : FlagFamily M} (hA : FlagGeneric A) (q : A.multiple 4)
@@ -2204,9 +2200,8 @@ structure MasterFlagQuadrupleBranchChartsBundle (A : FlagFamily M) : Prop where
     ∀ {k : ℕ}, 5 ≤ k → ∀ q : A.multiple k, q.val.1 ∈ Icc (0 : ℝ) 1 →
       ¬ ∀ i, q.val.2 i ∈ A.core
 
-/-- Unconditional capstone theorem: every `FlagGeneric A` smooth surface family
-on a Hausdorff smooth surface canonically carries the complete fifteen-leaf
-`MasterFlagQuadrupleBranchChartsBundle A`
+/-- Combined summary theorem: given `hA : FlagGeneric A` on a Hausdorff smooth surface,
+constructs `MasterFlagQuadrupleBranchChartsBundle A`
 (Paper F l.578–601; Bar-Natan Figs. 11–13; S8 §§3, 5; T4). -/
 theorem master_flag_quadruple_branch_charts_unification
     [T2Space M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]

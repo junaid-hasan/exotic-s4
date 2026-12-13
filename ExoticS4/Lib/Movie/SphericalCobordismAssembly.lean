@@ -15,7 +15,7 @@ public import ExoticS4.Lib.Movie.SphericalLee
 This module unifies the geometric spherical cobordism interface
 (`SphericalCobordism`, `SphericalLasagna`, `NullaryShell`, `LeeRoundedRecognition`,
 `SmallDiskMovieLaws`), the signed spherical movie descent
-(`SphericalEvaluation`, `SphericalLee`), and the unconditional Lee lasagna theory
+(`SphericalEvaluation`, `SphericalLee`), and the concrete Lee lasagna theory over `ℚ`
 (`LeeLasagnaTheory`, `LeeLasagnaSphere`, `LeeLasagnaTorus`):
 
 1. **Isotopy equivalence relation and quotient descent:**
@@ -27,7 +27,7 @@ This module unifies the geometric spherical cobordism interface
    and `SignedSphericalMovies.mapLeeCobordism`.
 
 2. **Radial cylinder identity and functorial composition laws:**
-   For every `LasagnaAlgebra k` (and unconditionally for `leeLasagnaAlgebra`),
+   For every `LasagnaAlgebra k` (in particular for `leeLasagnaAlgebra`),
    the radial product cylinder acts as `LinearMap.id` under both `eval` and `glue`
    (`eval_radial`, `glue_radial`), and canonical cobordism composition
    `SphericalCobordism.comp` acts functorially (`eval_comp`, `glue_comp`).
@@ -694,15 +694,14 @@ end LeeSphericalBridge
 
 section UnifiedAssemblyPackage
 
-/-- **Unified spherical cobordism and Lee lasagna assembly** (Paper F l.582–605,
-1272–1306; MWW §4–5; Ren–Willis §2.2, Proposition 2.6 & 2.8; X l.62–80, 269–280):
-packages the unconditional spherical cobordism isotopy quotient, radial identity
-and functorial composition laws, four-ball and `S⁴` exact equivalences, and the
-closed-manifold torus-pair evaluation theorems for `leeLasagnaTheory`. -/
+/-- **Spherical cobordism and Lee lasagna summary** (Paper F l.582–605, 1272–1306; MWW §4–5;
+Ren–Willis §2.2, Proposition 2.6 & 2.8; X l.62–80, 269–280): packages the spherical cobordism
+isotopy quotient, radial identity and functorial composition laws, four-ball and `S⁴`
+equivalences, and closed-manifold torus-pair evaluation theorems for `leeLasagnaTheory`. -/
 structure SphericalLeeLasagnaAssembly where
-  /-- The underlying unconditional Lee lasagna algebra over `ℚ`. -/
+  /-- The underlying concrete Lee lasagna algebra over `ℚ`. -/
   algebra : LasagnaAlgebra ℚ
-  /-- The underlying unconditional Lee skein lasagna theory over `ℚ`. -/
+  /-- The underlying concrete Lee skein lasagna theory over `ℚ`. -/
   theory : LasagnaTheory ℚ
   /-- Compatibility between the algebra and theory fields. -/
   theoryAlgebraEq : theory.algebra = algebra
@@ -743,10 +742,10 @@ structure SphericalLeeLasagnaAssembly where
         leeLasagnaTheory.cls
           (Filling.empty leeLasagnaAlgebra.H o (SurfaceData.empty standardS4) (by simp))
 
-/-- The unconditional assembled package unifying `SphericalCobordism`,
-`SphericalCobordismIso`, `leeLasagnaAlgebra`, `leeLasagnaTheory`, `S⁴`, and
-closed-manifold torus-pair evaluations (Paper F l.582–605, 1272–1306; MWW §4–5;
-Ren–Willis §2.2 & Proposition 2.8; X l.62–80, 269–280). -/
+/-- Canonical instance of `SphericalLeeLasagnaAssembly` combining `SphericalCobordism`,
+`SphericalCobordismIso`, `leeLasagnaAlgebra`, `leeLasagnaTheory`, `S⁴`, and closed-manifold
+torus-pair evaluations (Paper F l.582–605, 1272–1306; MWW §4–5; Ren–Willis §2.2 & Proposition 2.8;
+X l.62–80, 269–280). -/
 def sphericalLeeLasagnaAssembly : SphericalLeeLasagnaAssembly where
   algebra := leeLasagnaAlgebra
   theory := leeLasagnaTheory

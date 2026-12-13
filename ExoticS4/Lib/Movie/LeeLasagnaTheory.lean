@@ -1,7 +1,6 @@
 /-
-The unconditional, concrete, nontrivial lasagna algebra and skein lasagna theory
-for Lee homology over `ℚ` (MWW Definition 5.1–5.3; Ren–Willis Proposition 2.8;
-F l.199–210, 1294–1306).
+Concrete, nontrivial lasagna algebra and skein lasagna theory for unfiltered Lee homology over `ℚ`
+(MWW Definition 5.1–5.3; Ren–Willis Proposition 2.8; F l.199–210, 1294–1306).
 -/
 module
 
@@ -13,9 +12,9 @@ public import ExoticS4.Lib.Movie.LeeRadialUnit
 /-!
 # The Lee skein lasagna algebra and theory
 
-This module assembles the unconditional, concrete, nontrivial `LasagnaAlgebra ℚ`
-and `LasagnaTheory ℚ` for unfiltered Lee homology from the geometric Lee
-evaluation on collared ball fillings (`ExoticS4.Movie.LeeFilling.evaluate`):
+This module constructs the concrete, nontrivial `LasagnaAlgebra ℚ` and `LasagnaTheory ℚ` for
+unfiltered Lee homology from the geometric Lee evaluation on collared ball fillings
+(`ExoticS4.Movie.LeeFilling.evaluate`):
 
 * **Label modules and grading:** `Label ℓ = (LinkComponent ℓ → Bool) → ℚ`, placed
   in homological degree `0` (`grade ℓ h := if h = 0 then ⊤ else ⊥`), giving a
@@ -27,10 +26,10 @@ evaluation on collared ball fillings (`ExoticS4.Movie.LeeFilling.evaluate`):
   `evaluate_of_isRadial` (`LeeRadialUnit.lean`, using `LeeRadial.lean`).
 * **Signed isotopy invariance:** `evaluate_signedIsotopy`, discharging
   `LasagnaAlgebra.ev_isotopic` directly from `evaluate_isotopic` (`LeeIsotopy.lean`).
-* **Signed ball substitution:** `evaluate_signedSubst`, discharging
-  `LasagnaAlgebra.ev_subst` directly from `operation_graft_of_surfaceCapping`
-  (`LeeMultiGraft.lean`) and the unconditional surface-capping theorem
-  `External.DiffTop.exists_cappedSurface` (`DiffTopSurfaceCapping.lean`).
+* **Signed ball substitution:** `evaluate_signedSubst`, proving
+  `LasagnaAlgebra.ev_subst` from `operation_graft_of_surfaceCapping` (`LeeMultiGraft.lean`) and
+  the surface-capping theorem `External.DiffTop.exists_cappedSurface`
+  (`DiffTopSurfaceCapping.lean`).
 * **Empty-link vacuum:** `span_empty` and `evaluate_emptyBall_ne_zero`, showing
   that `Label FramedLink.empty` is one-dimensional and spanned by the nonzero
   evaluation of `Filling.emptyBall Label` (Ren–Willis Proposition 2.8(1),
@@ -137,9 +136,10 @@ theorem evaluate_signedIsotopy {L : FramedLink} (G G' : BallFilling Label L) {ε
       have hG'0 : evaluate G' = 0 := heq.symm.trans hG0
       rw [hG0, hG'0, smul_zero]
 
-/-- Unconditional ball substitution for Lee evaluation along any index bijection,
-discharging sheet-exponent parity via intrinsic surface capping
-(MWW Definition 5.1, sixth item; Ren–Willis Proposition 2.8(5);
+/-- Ball substitution for Lee evaluation along any index bijection `e`, given
+`hG₀ : G₀.IsInUnitBall`, `h : G.IsSubstAlong i G₀ G' e`, and `hv : evaluate G₀ = G.label i`
+(proving sheet-exponent parity via `External.DiffTop.exists_cappedSurface`;
+MWW Definition 5.1, sixth item; Ren–Willis Proposition 2.8(5);
 F l.590–598, 1294–1306, 1351–1354). -/
 theorem evaluate_substAlong {L : FramedLink} (G : BallFilling Label L) (i : Fin G.n)
     (G₀ : BallFilling Label (G.link i)) (G' : BallFilling Label L)
@@ -218,10 +218,9 @@ namespace ExoticS4
 open Movie.LeeFilling
 
 /-- **The Lee lasagna algebra over `ℚ`** (MWW Definition 5.1; Ren–Willis
-Proposition 2.8, equations (11)–(12); F l.199–210, 1294–1306): an unconditional,
-concrete, nontrivial algebra for the lasagna operad whose label spaces are the
-Lee orientation-coordinate spaces `Label ℓ = (LinkComponent ℓ → Bool) → ℚ` in
-homological degree `0`. -/
+Proposition 2.8, equations (11)–(12); F l.199–210, 1294–1306): a concrete, nontrivial algebra for
+the lasagna operad whose label spaces are the Lee orientation-coordinate spaces
+`Label ℓ = (LinkComponent ℓ → Bool) → ℚ` in homological degree `0`. -/
 def leeLasagnaAlgebra : LasagnaAlgebra ℚ where
   H := Label
   addCommGroup _ := inferInstance
@@ -237,8 +236,8 @@ def leeLasagnaAlgebra : LasagnaAlgebra ℚ where
   ev_mem_grade := evaluate_mem_grade
 
 /-- **The Lee skein lasagna theory over `ℚ`** (MWW Definition 5.1–5.3;
-Ren–Willis Proposition 2.8; X l.202–210): the unconditional, concrete,
-nontrivial `LasagnaTheory ℚ` built from `leeLasagnaAlgebra`. -/
+Ren–Willis Proposition 2.8; X l.202–210): the concrete, nontrivial `LasagnaTheory ℚ` built from
+`leeLasagnaAlgebra`. -/
 def leeLasagnaTheory : LasagnaTheory ℚ where
   algebra := leeLasagnaAlgebra
   span_empty := span_empty

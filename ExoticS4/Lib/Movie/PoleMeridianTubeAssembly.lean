@@ -43,20 +43,19 @@ geometric packages and a master assembly theorem covering GM.1 and GM.4:
 3. **`PoleTransportPackage`** (`PrescribedPoleRotation`, `PoleBandSlab`,
    `PoleCollarHeight`, `PoleGermComparison`, `LatitudePoleReading`,
    `RelativeCollarWinding`): prescribed link-disjoint pole rotations with
-   post-chosen outer collars, unconditional `RelativeSlabRealization` of pole
-   bands, punctured-cylinder identification, full-germ `fixedToCarried`
-   comparisons stationary on the left end band, height-coordinate radial collars
-   at motion endpoints, and sharp fixed-exterior / collar-winding obstructions.
+   post-chosen outer collars, `RelativeSlabRealization` of pole bands, punctured-cylinder
+   identification, full-germ `fixedToCarried` comparisons stationary on the left end band,
+   height-coordinate radial collars at motion endpoints, and fixed-exterior / collar-winding
+   obstructions.
 4. **`FramedTubeTwistPackage`** (`TubeExistence`, `ComponentTwist`,
    `RelativeCollarWinding`): framed tubular neighborhoods from normal-bundle
    framings, ambient diffeomorphism pushforward and constant normal-plane twists
    of framed tubes, oriented componentwise radial twist gauges with additive
    integer twist laws, unit normal determinant, and generalized collar-winding
    obstruction for every nonzero twist degree.
-5. **Master Assembly** (`PoleMeridianTubeMasterAssembly` and unifying theorems):
-   unconditional simultaneous construction and coherence tying all four packages
-   together, plus a filling/tube/collar/carrier integration theorem and an
-   obstruction dichotomy theorem.
+5. **Combined Assembly** (`PoleMeridianTubeMasterAssembly` and combined theorems):
+   simultaneous construction and coherence tying all four packages together, plus a
+   filling/tube/collar/carrier integration theorem and an obstruction dichotomy theorem.
 -/
 
 @[expose] public noncomputable section
@@ -646,8 +645,8 @@ namespace SphericalMeridianAtlas
 
 variable {L : FramedLink} {p : LinkPole L} {x : p.support}
 
-/-- Unconditional existence of a `SphericalMeridianAtlas` at every link point
-`x : p.support` and any nonzero shear amplitude `ε ≠ 0` (F l.589–598). -/
+/-- Existence of a `SphericalMeridianAtlas` given a link pole `p`, a link point `x : p.support`,
+and a nonzero shear amplitude `hε : ε ≠ 0` (F l.589–598). -/
 theorem exists_at (p : LinkPole L) (x : p.support) {ε : ℝ} (hε : ε ≠ 0) :
     ∃ A : SphericalMeridianAtlas p x, A.shear = ε := by
   obtain ⟨C⟩ := SphericalMeridianChart.exists_at p x
@@ -791,9 +790,9 @@ namespace PoleTransportPackage
 
 variable {L : FramedLink} {p q : LinkPole L} {Q : E4 ≃ₗᵢ[ℝ] E4}
 
-/-- Unconditional existence of a `PoleTransportPackage` for any two link poles
-`p, q : LinkPole L` and any `Q ∈ SO(4)` sending `p.point` to `q.point`,
-directly wiring `PrescribedPoleRotation` into `PoleBandSlab` (F l.590–598). -/
+/-- Existence of a `PoleTransportPackage` given two link poles `p, q : LinkPole L` and an
+isometry `Q ∈ SO(4)` (`hQ : det Q = 1`) sending `p.point` to `q.point` (`hpq`), connecting
+`PrescribedPoleRotation` with `PoleBandSlab` (F l.590–598). -/
 theorem exists_of_prescribed (p q : LinkPole L) (Q : E4 ≃ₗᵢ[ℝ] E4)
     (hQ : (LinearEquiv.det Q.toLinearEquiv : ℝ) = 1)
     (hpq : Q.unitSphereEquiv p.point = q.point) :
@@ -1179,8 +1178,8 @@ namespace ComponentTwistPackage
 
 variable {L : FramedLink} {x : linkSupport L}
 
-/-- Unconditional existence of a `ComponentTwistPackage` at every point `x` of
-any framed link `L` (F l.596–598). -/
+/-- Existence of a `ComponentTwistPackage` at any point `x : linkSupport L` of a framed link `L`
+(F l.596–598). -/
 theorem exists_at (L : FramedLink) (x : linkSupport L) :
     Nonempty (ComponentTwistPackage L x) := by
   obtain ⟨e, g, hbase, hori, hval, hunit, hother⟩ :=
@@ -1260,8 +1259,8 @@ structure FramedTubeTwistPackage {W M : Type} [TopologicalSpace W] [ChartedSpace
   /-- Oriented componentwise twist package for the chosen spherical link component. -/
   componentTwist : ComponentTwistPackage L x
 
-/-- Construct a `FramedTubeTwistPackage` unconditionally from normal-bundle
-coordinates (`TubeExistence`) and any point `x` of a spherical framed link `L`
+/-- Construct a `FramedTubeTwistPackage` given normal-bundle coordinates (`TubeExistence`) for a
+smooth surface embedding `ι` and a point `x` of a spherical framed link `L`
 (`ComponentTwist`). -/
 theorem FramedTubeTwistPackage.exists_of_normalCoordinates
     {W M : Type} [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4) ∞ W]
@@ -1307,9 +1306,9 @@ namespace PoleMeridianTubeMasterAssembly
 
 variable {L : FramedLink}
 
-/-- Unconditional existence of the master assembly for any framed link `L`, any
-pair of admissible poles `p, q : LinkPole L`, any `Q ∈ SO(4)` with `Q p = q`,
-any link basepoint `x : p.support`, and any nonzero shear amplitude `ε ≠ 0`. -/
+/-- Existence of `PoleMeridianTubeMasterAssembly` given a framed link `L`, a pair of admissible
+poles `p, q : LinkPole L`, `Q ∈ SO(4)` with `Q p = q`, a link basepoint `x : p.support`, and a
+nonzero shear amplitude `hε : ε ≠ 0`. -/
 theorem exists_master (p q : LinkPole L) (Q : E4 ≃ₗᵢ[ℝ] E4)
     (hQ : (LinearEquiv.det Q.toLinearEquiv : ℝ) = 1)
     (hpq : Q.unitSphereEquiv p.point = q.point)

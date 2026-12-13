@@ -40,8 +40,8 @@ cohesive layers:
    Unifies `LeeGraftGeometry`, `LeeMultiGraftGeometry`, and `LeeMultiGraft` into
    `MultiGraftPackage`, establishing the pushout universal property of `sheetQuotientEquiv`,
    compatibility of `graftOrientations` with `connectedGraftOrientations`, dual inner (`G`-side)
-   and outer (`B`-side) spectator sheet preservation, unconditional empty-seam (`0`-circle) graft
-   evaluation without parity hypotheses, multilinearity of `graftLabels`, and two-step operadic
+   and outer (`B`-side) spectator sheet preservation, empty-seam (`0`-circle) graft evaluation
+   without parity hypotheses, multilinearity of `graftLabels`, and two-step operadic
    associativity for disjoint and nested multi-sheet grafts.
 
 3. **Unfiltered orientation sums, radial operations & radial units:**
@@ -59,11 +59,11 @@ cohesive layers:
    signed-ball-marking coherence tying `SignedBallMarking.ordered_graft_operation` to
    `SphericalCobordism.eval` and `M.evaluator.signed.cobordismMap`.
 
-5. **Master Lee graft & orientation unifying assembly:**
-   Packages all fifteen leaves into top-level bundled interfaces (`LeeFillingCompleteInterface`,
-   `LeeMultiGraftCompleteInterface`) together with three master theorems covering the full
-   Ren–Willis Proposition 2.8(5) graft law, radial unitality and vacuum laws, and relative
-   rounded-shell / signed-ball-marking transport.
+5. **Combined Lee graft & orientation assembly:**
+   Packages fifteen modules into bundled interfaces (`LeeFillingCompleteInterface`,
+   `LeeMultiGraftCompleteInterface`) together with three combined theorems covering the
+   Ren–Willis Proposition 2.8(5) graft law (given `SurfaceCappingHypothesis`), radial unitality
+   and vacuum laws, and relative rounded-shell / signed-ball-marking transport.
 -/
 
 @[expose] public noncomputable section
@@ -851,8 +851,8 @@ theorem innerSpectator_sheetEuler (P : MultiGraftPackage B D i G a) (g : Sheet G
     · simp
   rw [hsumB, hsumG, zero_add]
 
-/-- An inner spectator sheet `g : Sheet G` disjoint from the seam unconditionally retains its
-exact exponent numerator in `D` (F l.1294–1306). -/
+/-- Given `P : MultiGraftPackage B D i G a`, an inner spectator sheet `g : Sheet G` disjoint
+from the seam retains its exact exponent numerator in `D` (F l.1294–1306). -/
 theorem innerSpectator_exponentNumerator (P : MultiGraftPackage B D i G a) (g : Sheet G)
     (hspec : ∀ c : LinkComponent (B.link i), (endRadius G).outputSheet c ≠ g) :
     exponentNumerator D (endRadius D).outputSheet (graftSheetG P.graft P.inUnitBall g) =
@@ -879,9 +879,9 @@ theorem innerSpectator_exponentNumerator (P : MultiGraftPackage B D i G a) (g : 
     · simp
   rw [hsumB, hsumG, zero_add]
 
-/-- An inner spectator sheet `g : Sheet G` disjoint from the seam unconditionally retains its
-exact Ren–Willis equation (12) exponent in `D` (without requiring `HasEvenExponents`)
-(F l.1294–1306). -/
+/-- Given `P : MultiGraftPackage B D i G a`, an inner spectator sheet `g : Sheet G` disjoint
+from the seam retains its Ren–Willis equation (12) exponent in `D` without requiring
+`HasEvenExponents` (F l.1294–1306). -/
 theorem innerSpectator_exponent (P : MultiGraftPackage B D i G a) (g : Sheet G)
     (hspec : ∀ c : LinkComponent (B.link i), (endRadius G).outputSheet c ≠ g) :
     exponent D (endRadius D).outputSheet (graftSheetG P.graft P.inUnitBall g) =
@@ -889,8 +889,8 @@ theorem innerSpectator_exponent (P : MultiGraftPackage B D i G a) (g : Sheet G)
   simp only [exponent_eq_numerator_div_two]
   rw [P.innerSpectator_exponentNumerator g hspec]
 
-/-- An outer spectator sheet `b : Sheet B` disjoint from ball `i` unconditionally retains its
-exact exponent numerator in `D` (F l.1294–1306). -/
+/-- Given `P : MultiGraftPackage B D i G a`, an outer spectator sheet `b : Sheet B` disjoint
+from ball `i` retains its exact exponent numerator in `D` (F l.1294–1306). -/
 theorem outerSpectator_exponentNumerator (P : MultiGraftPackage B D i G a) (b : Sheet B)
     (hspec : ∀ c : LinkComponent (B.link i), inputSheet B i c ≠ b) :
     exponentNumerator D (endRadius D).outputSheet (graftSheetB P.graft b) =
@@ -917,9 +917,9 @@ theorem outerSpectator_exponentNumerator (P : MultiGraftPackage B D i G a) (b : 
     exact (hG' g hg).elim
   rw [hsumB, hsumG, add_zero]
 
-/-- An outer spectator sheet `b : Sheet B` disjoint from ball `i` unconditionally retains its
-exact Ren–Willis equation (12) exponent in `D` (without requiring `HasEvenExponents`)
-(F l.1294–1306). -/
+/-- Given `P : MultiGraftPackage B D i G a`, an outer spectator sheet `b : Sheet B` disjoint
+from ball `i` retains its Ren–Willis equation (12) exponent in `D` without requiring
+`HasEvenExponents` (F l.1294–1306). -/
 theorem outerSpectator_exponent_unconditional (P : MultiGraftPackage B D i G a) (b : Sheet B)
     (hspec : ∀ c : LinkComponent (B.link i), inputSheet B i c ≠ b) :
     exponent D (endRadius D).outputSheet (graftSheetB P.graft b) =
@@ -927,7 +927,7 @@ theorem outerSpectator_exponent_unconditional (P : MultiGraftPackage B D i G a) 
   simp only [exponent_eq_numerator_div_two]
   rw [P.outerSpectator_exponentNumerator b hspec]
 
-/-! #### Unconditional empty-seam (`0`-circle) graft theorems -/
+/-! #### Empty-seam (`0`-circle) graft theorems (without parity hypotheses) -/
 
 /-- When the seam link `B.link i` is empty, the number of sheets of `D` is the sum of the numbers
 of sheets of `B` and `G` (F l.1294–1306). -/
@@ -977,8 +977,9 @@ def emptySeamSheetEquiv (P : MultiGraftPackage B D i G a)
       rfl
 
 open Classical in
-/-- **Unconditional weight multiplicativity on an empty-seam graft:** because `Sheet D ≃ Sheet B ⊕
-Sheet G`, the orientation weight factors as a product with no parity hypothesis required
+/-- **Weight multiplicativity on an empty-seam graft:** given `P : MultiGraftPackage B D i G a`
+with `[IsEmpty (LinkComponent (B.link i))]`, since `Sheet D ≃ Sheet B ⊕ Sheet G`, the
+orientation weight factors as a product without requiring `HasEvenExponents`
 (F l.1294–1306; Ren–Willis equation (12)). -/
 theorem emptySeam_weight_mul (P : MultiGraftPackage B D i G a)
     [IsEmpty (LinkComponent (B.link i))] (sD : Sheet D → Bool) :
@@ -1012,8 +1013,9 @@ private theorem tag_apply_eq_label {t u : Σ K, Label K} (h : t = u)
   rfl
 
 open Classical in
-/-- **Unconditional empty-seam (`0`-circle) Lee graft law:** grafting a closed filling into an
-empty input ball composes the Lee evaluations without requiring `HasEvenExponents`
+/-- **Empty-seam (`0`-circle) Lee graft law:** given `P : MultiGraftPackage B D i G a` with
+`[IsEmpty (LinkComponent (B.link i))]`, grafting a closed filling into an empty input ball
+composes the Lee evaluations without requiring `HasEvenExponents`
 (F l.1294–1306; Ren–Willis Prop. 2.8(5)). -/
 theorem emptySeam_evaluate_graft_unconditional {B D : BallFilling Label L} {i : Fin B.n}
     {G : BallFilling Label (B.link i)} {a : Fin D.n ≃ {j : Fin B.n // j ≠ i} ⊕ Fin G.n}
@@ -1948,8 +1950,8 @@ theorem exponent_eq_one {H : FramedLink → Type} (pkg : RoundedShellPackage S)
   rw [exponent_eq_numerator_div_two, pkg.exponentNumerator_eq_two v c]
   norm_num
 
-/-- Every labelled rounded split shell unconditionally satisfies `HasEvenExponents`
-(F l.1294–1306; Ren–Willis (12)). -/
+/-- Given `pkg : RoundedShellPackage S`, every labelled rounded split shell `S.labelled v`
+satisfies `HasEvenExponents` (F l.1294–1306; Ren–Willis (12)). -/
 theorem hasEvenExponents {H : FramedLink → Type} (pkg : RoundedShellPackage S)
     (v : H source) : HasEvenExponents (S.labelled v) := by
   intro c
@@ -2273,10 +2275,9 @@ theorem exists_interface {L : FramedLink} {B D : BallFilling Label L} {i : Fin B
 end LeeMultiGraftCompleteInterface
 
 open Classical in
-/-- **Master Theorem 1 (General Multi-Sheet, Multi-Circle Lee Graft & Orientation Assembly):**
-Under `SurfaceCappingHypothesis`, for any collared ball substitution `B.IsSubstAlong i G D a`
-with `G.IsInUnitBall` (arbitrary numbers of input balls, disconnected sheets, and multi-circle or
-empty seams), and any isotopy `D.Isotopic D'`, ALL of the following hold simultaneously:
+/-- **General Multi-Sheet, Multi-Circle Lee Graft & Orientation Summary:**
+Given `SurfaceCappingHypothesis`, a collared ball substitution `B.IsSubstAlong i G D a`
+with `G.IsInUnitBall`, and an isotopy `D.Isotopic D'`, all of the following hold simultaneously:
 1. Finite surface type holds on `B`, `G`, `D`, and `D'`, and `D` admits a Mayer–Vietoris collar
    open cover whose overlap has Euler characteristic zero;
 2. The sheets of `D` are the pushout `Quot (GraftRel B i G) ≃ Sheet D`, and orientations of `D`
@@ -2346,8 +2347,8 @@ theorem master_lee_graft_orientation_assembly {L : FramedLink}
     operation_graft graft hG hB_even hG_even,
     (evaluate_isotopic motion).symm⟩
 
-/-- **Master Theorem 2 (Vacuum, Radial Unit Cylinder & Left/Right Radial Graft Unitality):**
-Unifies `LeeOrientationSum`, `LeeRadial`, `LeeRadialUnit`, `LeeMultiGraft`, and `LeeIsotopy`:
+/-- **Vacuum, Radial Unit Cylinder & Left/Right Radial Graft Unitality:**
+Combines `LeeOrientationSum`, `LeeRadial`, `LeeRadialUnit`, `LeeMultiGraft`, and `LeeIsotopy`:
 1. The empty ball filling has Euler characteristic `0`, satisfies `HasEvenExponents`, and evaluates
    to the rational vacuum `1`;
 2. Every canonical radial filling `Filling.radial L r hr v` has polar decomposition,
@@ -2395,9 +2396,10 @@ theorem master_lee_radial_unit_and_vacuum_laws (L : FramedLink) (r : ℝ) (hr : 
     fun B D i G a graft hG hB hGrad => evaluate_graft_right_radial ⟨graft, hG⟩ hB hGrad,
     fun D G a graft hG hGeven => evaluate_graft_left_canonical_radial r hr v ⟨graft, hG⟩ hGeven⟩
 
-/-- **Master Theorem 3 (Relative Rounded Split-Shell Graft & Signed Ball Marking Assembly):**
-Unifies `LeePants`, `LeeRoundedCore`, `LeeRelativeShell`, `LeeRelativeBall`, `LeeMultiGraft`, and
-`LeeIsotopy` across a collar-relative isotopy `h : S.Isotopic T` of rounded split-saddle shells:
+/-- **Relative Rounded Split-Shell Graft & Signed Ball Marking Summary:**
+Given a collar-relative isotopy `h : S.Isotopic T` of rounded split-saddle shells, combines
+`LeePants`, `LeeRoundedCore`, `LeeRelativeShell`, `LeeRelativeBall`, `LeeMultiGraft`, and
+`LeeIsotopy`:
 1. Both `S` and `T` have connected carriers, compact cores homeomorphic to `planarSurface 2`
    (and to each other), cellular Euler characteristic `−1`, sheet Euler number `−1`, exponent `1`,
    and `HasEvenExponents`;
