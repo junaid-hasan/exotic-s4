@@ -177,6 +177,16 @@ an embedding, and gluing of facet components and genera are still needed before
 asserting embedded relation (2.10) or a category of embedded foams. The sources
 are BHPW **393–403, 458–487, 514–520, 730–747** and F **1213–1219**.
 
+[`BindingContinuation`](../ExoticS4/Lib/Gl2/Blanchet/BindingContinuation.lean)
+now proves that each interval pairs distinct endpoints of opposite merge/split
+orientation, and that successive finite continuation through two sets of
+identified vertices has the same external endpoints as continuation through
+their union. The proof compares actual finite paths and TauCeti’s first-return
+trace. It does not identify the new closed binding circles, the glued facet
+components or their genera; these are still required for full associative
+prefoam gluing and compatibility of its closed evaluation.
+
+
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
 
