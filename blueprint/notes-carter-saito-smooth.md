@@ -45,3 +45,40 @@ Thus the full endpoint germ is retained. The relative perturbation preserves
 the final ambient diffeomorphism, so general position suffices for both
 analytic relations. Translation to finite decorated words, including the
 framing generators, remains separate (F 596–605, 1272–1302).
+
+## Relative transversality for distinct sheets
+
+[`Motion.exists_transverseMultiples`](../ExoticS4/Lib/Movie/SmoothMovieRankProjection.lean)
+starts with any relative isotopy between the two admitted movies. It constructs
+one ambient displacement satisfying seven fields of `FlagGeneric` on the
+entire band. These are `double_charts`, `triple_charts`, `regular_multiple`,
+`quadruple_triple_regular`, `quadruple_still_transverse`, `no_quintuple` and
+`triple_fold_pairs`. The almost-everywhere statement
+`Window.ae_transverseMultiples` allows further simultaneous tests at any
+polynomial degree at least seven.
+
+* The cutoff is flat off the active region. At a projection coincidence all
+  heights coincide, so the whole tuple is active or the whole tuple is
+  protected. In the latter case the ordinary end or the fixed physical
+  collar supplies fixed-time rank. At the final end the original isotopy
+  specifies an image equality. A smooth local inverse of the embedding
+  recovers the tangent planes there without assuming a source identification.
+* In the active region, the projected position differences have full rank,
+  including in the standard charts centered at the sources. With one
+  common time and k distinct sources, the dimension left is 4 − k.
+  This gives immersed double and triple strata on the continuation and
+  excludes quintuple points.
+* At four sheets, a common direction of three tangent planes would give
+  six more linear equations on six source velocity coordinates. A common
+  horizontal direction of two planes gives four on four. A nonzero solution
+  would give a line by rescaling, contrary to regularity in dimension zero.
+* At three sheets, the same count excludes a common horizontal direction.
+  A common nonzero normal of two sheets would satisfy four equations on
+  three covector coordinates along a one-dimensional triple locus. Rescaling
+  again rules this out. Thus at a fold of triple time the nonzero common
+  tangent has nonzero height velocity and every pair crosses transversely
+  in the still (MM5).
+
+These arguments leave the branch and higher derivative tests, ordinary
+slice conditions, and finiteness and separation of exceptional configurations
+in [GM.3](spikes/GM3-existence.md) open.

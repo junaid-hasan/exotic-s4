@@ -1,6 +1,6 @@
 module
 
-public import ExoticS4.Lib.Movie.FlagAtlasTransversality
+public import ExoticS4.Lib.Movie.FlagProjectionRank
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import Mathlib.Data.Set.Card
@@ -132,8 +132,9 @@ private theorem ae_regular_on_chart (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
       b (e (z p.1 i)) = 0 → w i =
         fderiv ℝ (fun q => ((z q i).2 + projectedPolynomialMotion e b p.2 (z q i)).1) p.1 v) :
     ∀ᵐ a : P ∂Measure.addHaar, ∀ x, (x, a) ∈ U →
-      ProjectionFiberRegular (fun q => L (fun i =>
-        ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1)) time x (Module.finrank ℝ X) := by
+      let G (q : X) := L (fun i => ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1)
+      ProjectionFiberRegular G time x (Module.finrank ℝ X) ∧
+        (G x = 0 → ContDiffAt ℝ ∞ G x ∧ Surjective (fderiv ℝ G x)) := by
   let F (p : X × P) := L (fun i => (z p.1 i).2.1 + projectedValues d b (e ∘ z p.1) p.2 i)
   have hs (p : X × P) (hp : p ∈ U) : ContDiffAt ℝ ∞ F p :=
     L.contDiff.contDiffAt.comp p (contDiffAt_pi.mpr fun i =>
@@ -177,25 +178,34 @@ private theorem ae_regular_on_chart (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E)
   have eqn (a : P) (q : X) : F (q, a) = L (fun i =>
       ((z q i).2 + projectedPolynomialMotion e b a (z q i)).1) := by
     simp only [F, values_apply_motion, Prod.fst_add]
-  exact reg.mono fun a ha x hx hz =>
+  exact reg.mono fun a ha x hx =>
     let smoothF := (hs (x, a) hx).comp x (contDiffAt_id.prodMk (contDiffAt_const (c := a)))
-    have surj : Surjective (fderiv ℝ (fun q => F (q, a)) x) :=
+    have surj (hz : L (fun i =>
+        ((z x i).2 + projectedPolynomialMotion e b a (z x i)).1) = 0) :
+        Surjective (fderiv ℝ (fun q => F (q, a)) x) :=
       (fderiv_slice_left ((hs _ hx).differentiableAt (by simp))).symm ▸
         (isRegularParameterOn_iff.mp ha) x hx ((eqn a x).trans hz)
-    ⟨LinearMap.finrank_le_finrank_of_surjective (f := (fderiv ℝ (fun q => F (q, a)) x).toLinearMap)
-        surj, fun dim =>
-      let ⟨T, hT⟩ := (isInvertible_iff_surjective_of_finrank_eq dim).mpr surj
-      have hd : HasStrictFDerivAt (fun q => F (q, a)) (T : X →L[ℝ] R) x :=
-        smoothF.hasStrictFDerivAt (hT.symm ▸ (smoothF.differentiableAt (by simp)).hasFDerivAt)
-          (by simp)
-      let clock := time ∘ hd.localInverse _ _ _
-      ⟨hd.eventually_left_inverse.mono fun u hu zero => hu.symm.trans
-        ((congrArg _ (((eqn a u).trans zero).trans ((eqn a x).trans hz).symm)).trans
-          hd.localInverse_apply_image),
-        clock, ((eqn a x).trans hz) ▸
-          time.differentiableAt.comp _ hd.to_localInverse.differentiableAt,
-        hd.eventually_left_inverse.mono fun u hu =>
-          (congrArg clock (eqn a u)).symm.trans (congrArg time hu)⟩⟩
+    ⟨fun hz =>
+      have surj := surj hz
+      ⟨LinearMap.finrank_le_finrank_of_surjective
+          (f := (fderiv ℝ (fun q => F (q, a)) x).toLinearMap) surj, fun dim =>
+        let ⟨T, hT⟩ := (isInvertible_iff_surjective_of_finrank_eq dim).mpr surj
+        have hd : HasStrictFDerivAt (fun q => F (q, a)) (T : X →L[ℝ] R) x :=
+          smoothF.hasStrictFDerivAt (hT.symm ▸ (smoothF.differentiableAt (by simp)).hasFDerivAt)
+            (by simp)
+        let clock := time ∘ hd.localInverse _ _ _
+        ⟨hd.eventually_left_inverse.mono fun u hu zero => hu.symm.trans
+          ((congrArg _ (((eqn a u).trans zero).trans ((eqn a x).trans hz).symm)).trans
+            hd.localInverse_apply_image),
+          clock, ((eqn a x).trans hz) ▸
+            time.differentiableAt.comp _ hd.to_localInverse.differentiableAt,
+          hd.eventually_left_inverse.mono fun u hu =>
+            (congrArg clock (eqn a u)).symm.trans (congrArg time hu)⟩⟩,
+    fun hz => by
+      have g := surj hz
+      have eG := funext (eqn a)
+      rw [eG] at g
+      exact ⟨eG ▸ (show ContDiffAt ℝ ∞ (fun q => F (q, a)) x from smoothF), g⟩⟩
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace FlagSourcePlane M]
   [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M]
@@ -231,21 +241,21 @@ private theorem FlagFamily.frozen_projected_derivative (A : FlagFamily M)
 
 set_option maxHeartbeats 600000 in
 -- Elaboration transfers the varying tuple of finite source charts to the physical product.
-/-- F l.587–601. For almost every S3-01d coefficient, a surjective system of
-linear equations on the actual projected positions has no solution on the core
-when the number of rows exceeds the common time and source dimensions and
-the active values and frozen source tangents together span the rows. -/
-theorem FlagFamily.ae_regular_projected_values_with_tangents (A : FlagFamily M)
+/-- Full derivative rank at each incidence in the standard source charts,
+including rows supplied by the tangents of frozen sheets (F l.587–601). -/
+theorem FlagFamily.ae_rank_projected_values_with_tangents (A : FlagFamily M)
     (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b)
     (budget : Fintype.card J ≤ d + 1) (L : (J → FlagProjectionSpace) →L[ℝ] R) :
     ∀ᵐ a : P ∂Measure.addHaar, ∀ (s : ℝ) (x : J → M), Injective x →
       (∀ i, x i ∈ A.core) → (∀ y, ∃ w, L w = y ∧ ∀ i, b (e (s, A.embed s (x i))) = 0 →
         w i ∈ (mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
           (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) (x i)).range) →
-      ProjectionFiberRegular (fun q : ℝ × (J → M) => L (fun i =>
+      let G (q : ℝ × (J → M)) := L (fun i =>
         let y := A.embed q.1 (q.2 i)
-        (y + projectedPolynomialMotion e b a (q.1, y)).1)) Prod.fst (s, x)
-          (1 + 2 * Fintype.card J) := by
+        (y + projectedPolynomialMotion e b a (q.1, y)).1)
+      ProjectionFiberRegular G Prod.fst (s, x) (1 + 2 * Fintype.card J) ∧
+        (G (s, x) = 0 → Surjective (fderiv ℝ (G ∘ ProjectionRank.back x)
+          (ProjectionRank.coords x (s, x)))) := by
   classical
   let c := chartAt FlagSourcePlane (M := M)
   obtain ⟨t, _, cover⟩ := A.compact_core.elim_nhds_subcover (fun p => (c p).source)
@@ -331,11 +341,36 @@ theorem FlagFamily.ae_regular_projected_values_with_tangents (A : FlagFamily M)
     have back : ∀ᶠ v : ℝ × (J → M) in 𝓝 (s, x), src j (coords v) = v.2 :=
       (Filter.eventually_all.mpr fun i => (tend i).eventually
         ((c (j i)).eventually_left_inverse (mem i))).mono fun _ hi => funext hi
-    hdim ▸ (ha j q hu).of_chart (chart := coords) (back := fun w => (w.1, src j w)) hc
+    ⟨hdim ▸ (ha j q hu).1.of_chart (chart := coords) (back := fun w => (w.1, src j w)) hc
       (back.mono fun _ he => Prod.ext rfl he)
       (back.mono fun v he => congrArg (fun y : J → M => L (fun i =>
         (A.embed v.1 (y i) + projectedPolynomialMotion e b a (v.1, A.embed v.1 (y i))).1)) he)
-      (fun _ => rfl)
+      (fun _ => rfl),
+      fun hz => by
+        let G (v : ℝ × (J → M)) := L (fun i => film a v.1 (v.2 i))
+        let j' : J → M := fun i => j i
+        have he : (G ∘ ProjectionRank.back j') q = 0 := by
+          change G (s, src j q) = 0
+          rw [eqSrc]
+          exact hz
+        have rank := (ha j q hu).2 he
+        exact ProjectionRank.of_chart (s := s) (x := x) (j := j') (f := G) mem rank.1 rank.2⟩
+
+/-- Dimension and isolation for linear equations on the projected
+positions with both active and frozen sheets (F l.587–601). -/
+theorem FlagFamily.ae_regular_projected_values_with_tangents (A : FlagFamily M)
+    (e : (ℝ × FlagAmbientSpace) ≃L[ℝ] E) {b : E → ℝ} (hb : ContDiff ℝ ∞ b)
+    (budget : Fintype.card J ≤ d + 1) (L : (J → FlagProjectionSpace) →L[ℝ] R) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ (s : ℝ) (x : J → M), Injective x →
+      (∀ i, x i ∈ A.core) → (∀ y, ∃ w, L w = y ∧ ∀ i, b (e (s, A.embed s (x i))) = 0 →
+        w i ∈ (mvfderiv 𝓘(ℝ, FlagSourcePlane) (fun u =>
+          (A.embed s u + projectedPolynomialMotion e b a (s, A.embed s u)).1) (x i)).range) →
+      ProjectionFiberRegular (fun q : ℝ × (J → M) => L (fun i =>
+        let y := A.embed q.1 (q.2 i)
+        (y + projectedPolynomialMotion e b a (q.1, y)).1)) Prod.fst (s, x)
+          (1 + 2 * Fintype.card J) :=
+  (A.ae_rank_projected_values_with_tangents e hb budget L).mono
+    fun _ h s x inj core lift => (h s x inj core lift).1
 
 /-- F l.599–601. Active values alone suffice when all residual rows can be
 lifted with zero frozen velocity. -/

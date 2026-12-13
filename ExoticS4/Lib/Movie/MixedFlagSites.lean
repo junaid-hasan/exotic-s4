@@ -295,6 +295,54 @@ private theorem physical_in_chart (F : FlagFamily M) (e : (ℝ × FlagAmbientSpa
       displaced F e b a q.1 ((chartAt V j).symm q.2) := by
   simp [perturbed, displaced, projectedPolynomialMotion, Fin.sum_univ_three]
 
+/-- Full rank for a smooth family of surjective linear equations on
+the projected positions and the two spatial columns, in arbitrary source
+charts of the same physical family (F l.587–601). -/
+theorem ae_spatial_jet_rows (F : FlagFamily M) (e : (ℝ × A) ≃L[ℝ] E)
+    {b : E → ℝ} (hb : ContDiff ℝ ∞ b) (budget : 1 + 2 * k ≤ d)
+    (j : J → M) (node : X → J → S) (hn : ∀ i, ContDiff ℝ ∞ (node · i)) (U : Set X)
+    (mem : ∀ x ∈ U, ∀ i, (node x i).2 ∈ (chartAt V (j i)).target)
+    (inj : ∀ x ∈ U, Injective (fun i =>
+      ((node x i).1, (chartAt V (j i)).symm (node x i).2)))
+    (active : ∀ x ∈ U, ∀ i, b (e ((node x i).1, F.embed (node x i).1
+      ((chartAt V (j i)).symm (node x i).2))) ≠ 0)
+    (L : X → (J → Sheet) →L[ℝ] Y)
+    (smoothL : ∀ x ∈ U, ∀ v, ContDiffAt ℝ ∞ (fun z : X × (J → Sheet) => L z.1 z.2) (x, v))
+    (onto : ∀ x ∈ U, Surjective (L x)) :
+    ∀ᵐ a : P ∂Measure.addHaar, ∀ x ∈ U,
+      let row := fun q => L q (fun i =>
+        let g (z : S) := displaced F e b a z.1 ((chartAt V (j i)).symm z.2)
+        (g (node q i), fderiv ℝ g (node q i) (0,1,0), fderiv ℝ g (node q i) (0,0,1)))
+      row x = 0 → Surjective (fderiv ℝ row x) := by
+  let film (i : J) (z : S) := F.embed z.1 ((chartAt V (j i)).symm z.2)
+  let track (i : J) (z : S) := e (z.1, film i z)
+  let f (i : J) (z : S) := (film i z).1
+  have smooth (i : J) (z : S) (hz : z.2 ∈ (chartAt V (j i)).target) :
+      ContDiffAt ℝ ∞ (track i) z ∧ ContDiffAt ℝ ∞ (f i) z := by
+    have h := (contDiffOn_family_chart F.smooth (j i)).contDiffAt
+      ((isOpen_univ.prod (chartAt V (j i)).open_target).mem_nhds (x := z) ⟨trivial,hz⟩)
+    exact ⟨e.contDiff.contDiffAt.comp _ (contDiffAt_fst.prodMk h), h.fst⟩
+  have near (x : X) (hx : x ∈ U) : ∀ᶠ q in 𝓝 x, ∀ i,
+      ContDiffAt ℝ ∞ (track i) (node q i) ∧ ContDiffAt ℝ ∞ (f i) (node q i) :=
+    eventually_all.mpr fun i => ((hn i).continuous.snd.continuousAt.eventually_mem
+      ((chartAt V (j i)).open_target.mem_nhds (mem x hx i))).mono fun _ h => smooth i _ h
+  have distinct (x : X) (hx : x ∈ U) : Injective (fun i => track i (node x i)) := by
+    intro i l h
+    have he := e.injective h
+    have ht : (node x i).1 = (node x l).1 := congrArg (Prod.fst : ℝ × A → ℝ) he
+    have hp : F.embed (node x i).1 ((chartAt V (j i)).symm (node x i).2) =
+        F.embed (node x l).1 ((chartAt V (j l)).symm (node x l).2) := congrArg Prod.snd he
+    rw [ht] at hp
+    exact inj _ hx (Prod.ext ht ((F.embedding _).injective hp))
+  have h := ae_site_rows track f node hb budget U near L (fun _ _ i => (hn i).contDiffAt)
+    (fun x hx i => (smooth i _ (mem x hx i)).1) (fun x hx i => (smooth i _ (mem x hx i)).2)
+    (fun x hx i => immersed_track F (j i) e _ (mem x hx i)) distinct active smoothL onto
+  filter_upwards [h] with a ha
+  have hg (i : J) : perturbed (track i) (f i) b a =
+      fun z : S => displaced F e b a z.1 ((chartAt V (j i)).symm z.2) :=
+    funext fun z => physical_in_chart F e b a (j i) z
+  simpa only [hg, sample] using ha
+
 private theorem normalized_kernel (D : V →L[ℝ] Q) (h : ¬Injective D) :
     ∃ t : ℝ, ∃ swap : Bool, (if swap then D (0,1) + t • D (1,0)
       else D (1,0) + t • D (0,1)) = 0 := by
@@ -340,28 +388,18 @@ private theorem ae_mixedSiteBound_clock (clock : U → ℝ) (hc : ContDiff ℝ �
   have allCharts : ∀ᵐ a : P ∂Measure.addHaar, ∀ j sw, ∀ q ∈ U j, row j a sw q = 0 →
       Surjective (fderiv ℝ (row j a sw) q) := by
     refine ae_all_iff.mpr fun j => ae_all_iff.mpr fun sw => ?_
-    apply ae_site_rows (z j) (f j) node hb budget (U j) _ (fun q => mixedRows L mark sw q.2.2)
-    · intro q hq i
-      exact (nodes i).contDiffAt
-    · intro q hq i
-      exact (smooth j i (node q i) (hq.1 i)).1
-    · intro q hq i
-      exact (smooth j i (node q i) (hq.1 i)).2
-    · intro q hq i
-      exact immersed_track F (j i) e (node q i) (hq.1 i)
-    · intro q hq _ _ eq
-      exact hq.2.1 ((F.embedding (clock q.1)).injective (congrArg Prod.snd (e.injective eq)))
-    · intro q hq
-      exact hq.2.2
-    · intro q hq v
-      let arg (w : Conf × (J → Sheet)) := (w.1.2.2, w.2)
-      have sg : ContDiff ℝ ∞ arg := contDiff_fst.snd.snd.prodMk contDiff_snd
-      exact ((smooth_mixedRows L mark sw).comp (f := arg) sg).contDiffAt
-    · intro q hq
-      exact onto_mixedRows onto mark _ _
-    · intro q hq
-      exact Filter.eventually_all.mpr fun i => ((nodes i).continuous.snd.continuousAt.eventually_mem
-        ((c (j i)).open_target.mem_nhds (hq.1 i))).mono fun r hr => smooth j i (node r i) hr
+    let arg (w : Conf × (J → Sheet)) := (w.1.2.2, w.2)
+    have sg : ContDiff ℝ ∞ arg := contDiff_fst.snd.snd.prodMk contDiff_snd
+    have h := ae_spatial_jet_rows F e hb budget (fun i => j i) node nodes (U j)
+      (fun _ h => h.1) (fun _ h _ _ he => h.2.1 (congrArg Prod.snd he)) (fun _ h => h.2.2)
+      (fun q => mixedRows L mark sw q.2.2)
+      (fun _ _ _ => ((smooth_mixedRows L mark sw).comp (f := arg) sg).contDiffAt)
+      (fun _ _ => onto_mixedRows onto mark _ _)
+    filter_upwards [h] with a ha
+    have hg (i : J) : perturbed (z j i) (f j i) b a =
+        fun q : S => displaced F e b a q.1 ((c (j i)).symm q.2) :=
+      funext fun q => physical_in_chart F e b a (j i) q
+    simpa only [row, hg, sample] using ha
   exact allCharts.mono fun a ha τ x inj core act br cr tie => by
     let s := clock τ
     let pick i := mem_iUnion₂.mp (cover (core i))
