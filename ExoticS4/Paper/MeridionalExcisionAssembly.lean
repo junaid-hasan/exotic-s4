@@ -14,7 +14,7 @@ import ExoticS4.Paper.MarkedMeridionalCut
 /-!
 # Word-Level Meridional Excision, `IdentityBandCut` Operations, and C9 Assembly
 
-This module constructs the meridional excision pipeline feeding `AnnularComparisonAssembly` and
+This module constructs the meridional excision comparison feeding `AnnularComparisonAssembly` and
 `AnnularHeartWiring` (targeting `AnnularClosure.lean:39`):
 
 1. **Canonical `SignedCutOperations` from `IdentityBandCut` and `DGBicat.trace`**:
@@ -33,8 +33,8 @@ This module constructs the meridional excision pipeline feeding `AnnularComparis
    - Builds `WordPlacedExcision.toSignedPowerExcision`, discharging `toPowerHom_unit`,
      `toPowerHom_stack_words`, `toPowerHom_stack`, `glue_quasiIso`, `glue_unit`, and
      `emptyIdentity_of_scalar` from word-level chain and cone reductions.
-3. **End-to-end `MeridionalExcisionPackage` → `AnnularHeartPackage` / C9 bridge**:
-   - Wires `WordPlacedExcision` + `SignedCutPlacement` + `AnnularHeartWiring`
+3. **Conditional `MeridionalExcisionPackage` → `AnnularHeartPackage` / C9 assembly**:
+   - Connects `WordPlacedExcision` + `SignedCutPlacement` + `AnnularHeartWiring`
      (`BoundedHeartRealizationCompat` and `BoundedHeartDGInductionCompat`) to produce
      `AnnularTheory k`, `AnnularComparison G.gl2 A`, `scalar_comparison_of_boundedHeart`,
      `exists_comparison_of_boundedHeart`, and `exists_comparison_assembled_of_boundedHeart`,
@@ -1072,7 +1072,7 @@ end WordPlacedExcision
 
 end WordPlacedExcisionAssembly
 
-/-! ### Section 3: End-to-End `MeridionalExcisionPackage` → `AnnularHeartPackage` / C9 Bridge -/
+/-! ### Section 3: Conditional `MeridionalExcisionPackage` → `AnnularHeartPackage` / C9 Assembly -/
 
 section EndToEndC9Bridge
 
@@ -1081,7 +1081,8 @@ variable {k : Type} [Field k]
 /-- **Word-level C9 meridional excision package**: combines `Prop72AnnularCoreInputs`,
 `DerivedGluingTheory`, `SignedCutPlacement`, `SignedCutOperations`, `WordPlacedExcision`
 (raw cyclic word placements + cone reductions), `MatchingDiskTraceComparison`, `PlacedHeartData`,
-`HeartReconstruction`, and `DefectRealization` into a single bridge producing `AnnularHeartPackage`
+`HeartReconstruction`, and `DefectRealization` into one input record producing
+`AnnularHeartPackage`
 and discharging `AnnularClosure.lean:39` via `AnnularHeartWiring`
 (paper F, lines 262–266, 549–576, 1294–1302; paper X, lines 1742–1961, 3883–4929). -/
 structure MeridionalExcisionPackage.{u, v} (k : Type) [Field k] where
@@ -1174,7 +1175,7 @@ def ofBandBacked.{u, v} (core : Prop72AnnularCoreInputs k) (disk : DerivedGluing
 
 /-- Construct a `MeridionalExcisionPackage` over `Gl2DiskTheory.arc` backed by a strict band
 bicategory, discharging both `SignedCutOperations` (via `BandBackedDisk.toSignedCutOperations`)
-and `MatchingDiskTraceComparison` (via `MatchingDiskTraceComparison.ofArc`) unconditionally. -/
+and `MatchingDiskTraceComparison` (via `MatchingDiskTraceComparison.ofArc`). -/
 def ofBandBackedArc.{u, v} (core : Prop72AnnularCoreInputs k) (disk : DerivedGluingTheory k)
     (hdisk : disk.gl2 = Gl2DiskTheory.arc disk.marking.evaluator.signed.pigments
       disk.marking.evaluator.signed.tee_transcendental)
@@ -1314,7 +1315,7 @@ theorem scalar_comparison_of_boundedHeart
         close (S.sew y x) = A.Ann.cohomologyCategory.compL _ _ _ (close y) (close x) :=
   M.toAnnularHeartPackage.scalar_comparison_of_boundedHeart B
 
-/-- End-to-end C9 existence theorem from `M` and `B : BoundedHeartRealizationCompat M.defect H`
+/-- Conditional C9 existence theorem given `M` and `B : BoundedHeartRealizationCompat M.defect H`
 (targeting `AnnularClosure.lean:39`, paper X, Theorem 7.1, lines 4316–4353, 4923–4929). -/
 theorem exists_comparison_of_boundedHeart
     (B : Annular.BoundedHeartRealizationCompat M.defect H) :
@@ -1395,7 +1396,7 @@ theorem scalar_comparison_of_boundedHeartDGInduction (F : DGFunctor C₀ M.core.
         close (S.sew y x) = A.Ann.cohomologyCategory.compL _ _ _ (close y) (close x) :=
   M.toAnnularHeartPackage.scalar_comparison_of_boundedHeartDGInduction F hu B
 
-/-- End-to-end C9 existence theorem from `M` and a `BoundedHeartDGInductionCompat`. -/
+/-- Conditional C9 existence theorem given `M` and a `BoundedHeartDGInductionCompat`. -/
 theorem exists_comparison_of_boundedHeartDGInduction (F : DGFunctor C₀ M.core.Ann)
     (hu : F.obj u₀ = M.core.core [])
     (B : Annular.BoundedHeartDGInductionCompat M.defect F u₀ H) :

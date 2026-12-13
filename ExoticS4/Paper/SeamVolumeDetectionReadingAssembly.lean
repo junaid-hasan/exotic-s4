@@ -1,8 +1,8 @@
 /-
-Unified Paper X / Paper F assembly of seam volume geometry, marked seam volumes,
+Combined Paper X / Paper F assembly of seam volume geometry, marked seam volumes,
 framed cap slides, horizontal disk cuts, integral good reduction, geometric detection
-modules, bank sheet readings, rounded dot readings, signed cocenter saddles, matching
-functor generators, one-core normalization, and meridional charge obstructions.
+modules, collar-side sheet evaluations, rounded dot evaluations, signed cocenter saddles,
+matching functor generators, one-core normalization, and meridional charge obstructions.
 -/
 module
 
@@ -23,58 +23,57 @@ public import ExoticS4.Paper.OneCoreNormalization
 public import ExoticS4.Paper.MeridionalCharge
 
 /-!
-# Seam volume, detection modules, rounded dot readings & meridional charge assembly
+# Seam volume, detection modules, rounded dot evaluation, and meridional charge assembly
 
-This module unifies fifteen Paper-layer modules of Paper X and Paper F into five
-cohesive cross-leaf pillars and one master assembly interface:
+This module collects fifteen Paper-layer modules of Paper X and Paper F into five
+grouped conditional records and one combined summary interface:
 
-1. **Seam volume geometry, marked volumes, cap transport & framed cap slides
+1. **Seam volume geometry, marked volumes, cap transport, and framed cap slides
    (`SeamVolumeFramedCapPackage`):**
-   Unifies `SeamVolumeGeometry`, `MarkedSeamVolume`, `SeamVolumeCap`, and
+   Combines `SeamVolumeGeometry`, `MarkedSeamVolume`, `SeamVolumeCap`, and
    `FramedCapSlide`. Proves linearity and shift-invariance of `banks`, half-turn
    center exchange and disk disjointness for `normalChart`, collar height/sweep/lift
    identities, extended `SL₂` trace symmetries, monoid laws for `stack` and
    `insertCable`, iterated volume-fixing and negative-sector vanishing on cap powers,
-   and geometric invariants of the positive-bank framed slide `Collar03`.
+   and geometric invariants of the positive-side framed slide `Collar03`.
 
-2. **Horizontal disk cuts, integral good reduction, detection modules & bank sheet
-   readings (`SeamDetectionIntegralPackage`):**
-   Unifies `SeamCylinderCuts`, `SeamIntegralTransport`, `GeometricDetectionModules`,
+2. **Horizontal disk cuts, integral good reduction, detection modules, and collar-side
+   sheet evaluations (`SeamDetectionIntegralPackage`):**
+   Combines `SeamCylinderCuts`, `SeamIntegralTransport`, `GeometricDetectionModules`,
    and `DetectionSheetReading`. Proves exterior functoriality of `DiskCut`, full
    functoriality of `endMap` and `stackAt`, equivalence/algebraic calculus and
-   large-prime reduction for `ClearedPair`, direct construction of `IntegralPage` and
-   `GeometricModules` from a `BankSheetReading`, and end-to-end cap-power sewing.
+   large-prime reduction for `ClearedPair`, construction of `IntegralPage` and
+   `GeometricModules` from a `BankSheetReading`, and conditional cap-power sewing.
 
-3. **Rounded disks, signed cocenter saddles, marked dot coefficients & weight-one
-   readings (`RoundedDotCocenterPackage`):**
-   Unifies `MarkedDiskWeightOne`, `SignedCocenterSaddles`, `MarkedDotCoefficient`,
+3. **Rounded disks, signed cocenter saddles, marked dot coefficients, and weight-one
+   evaluations (`RoundedDotCocenterPackage`):**
+   Combines `MarkedDiskWeightOne`, `SignedCocenterSaddles`, `MarkedDotCoefficient`,
    and `RoundedDotReading`. Proves uniqueness and nonvanishing of the split adjoint
    inclusion, linearity and cyclic/functorial properties of `descendTraceFunctional`,
-   detection criteria for `markedCoefficient` and `markedWeightOne`, and full wiring
-   of `roundedDotCut` into `mono_of_roundedDot`.
+   detection criteria for `markedCoefficient` and `markedWeightOne`, and connection
+   of `roundedDotCut` to `mono_of_roundedDot`.
 
-4. **Matching functor generators, top-dot criterion & constant-`PGL₂` adjoint
+4. **Matching functor generators, top-dot criterion, and constant-`PGL₂` adjoint
    exhaustion (`MatchingGeneratorsExhaustionPackage`):**
-   Unifies `MatchingFunctorGenerators` with `SignedCocenterSaddles`,
+   Combines `MatchingFunctorGenerators` with `SignedCocenterSaddles`,
    `MarkedDotCoefficient`, and `RoundedDotReading`. Establishes round-trip equivalence
-   between `MatchingGenerators` and `DGFunctor`, pushforward along dg functors, exact
-   top-dot bidegree and annihilation laws, unconditional arity-0 and one-arc diagonal
+   between `MatchingGenerators` and `DGFunctor`, pushforward along dg functors,
+   top-dot bidegree and annihilation laws, arity-0 and one-arc diagonal
    quasi-isomorphisms, and combined generator-driven adjoint exhaustion.
 
-5. **One-core normalization & meridional charge obstructions
+5. **One-core normalization and meridional charge obstructions
    (`OneCoreMeridionalChargePackage`):**
-   Unifies `OneCoreNormalization` and `MeridionalCharge`. Establishes the `kˣ`-action
+   Combines `OneCoreNormalization` and `MeridionalCharge`. Establishes the `kˣ`-action
    laws of `scalePositive`, canonical normalization unit extraction and equivariance,
    additivity and charge-sum laws for `feet` and `charges`, exact winding dichotomy
    between compatible sectors (`[true] → [true]`, `[true, false] → []`) and
    incompatible sectors (`[true] → []`), and acyclicity/subsingleton vanishing under
    `scalePositive`.
 
-6. **Master Assembly (`SeamVolumeDetectionReadingMasterAssembly`):**
-   Bundles all five pillar packages and establishes flagship cross-leaf theorems
-   simultaneously uniting seam volume reduction, cap-power sewing, rounded dot
-   detection, matching-generator adjoint exhaustion, one-core normalization, and
-   meridional charge obstructions.
+6. **Combined Summary (`SeamVolumeDetectionReadingMasterAssembly`):**
+   Bundles all five conditional records and restates their conclusions together:
+   seam volume reduction, cap-power sewing, rounded dot detection, matching-generator
+   adjoint exhaustion, one-core normalization, and meridional charge obstructions.
 -/
 
 @[expose] public noncomputable section
@@ -1118,8 +1117,8 @@ theorem integralPage_good_reduction_primes {s : Sheets M} {c : PageCylinderCut s
 
 end DetectionModulesAndBankReading
 
-/-- **Pillar 2 Package**: unified horizontal disk cuts, bank sheet readings, integral
-good reduction, and geometric detection modules (Leaves 5–8). -/
+/-- Bundled horizontal disk cuts, collar-side sheet evaluations, integral
+good reduction, and geometric detection modules. -/
 structure SeamDetectionIntegralPackage {k : Type} [Field k] [CharZero k]
     {G : DerivedGluingTheory k} {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂}
     {pin : MatchedPin k K.bars} {S : VacuumSewing G K pin} (D : PolygonSectorData S) where
@@ -1127,8 +1126,6 @@ structure SeamDetectionIntegralPackage {k : Type} [Field k] [CharZero k]
   modules : GeometricModules D
   /-- Integral page marking for the horizontal page cut, supplying good reduction. -/
   integral : IntegralPage modules.cylinders.page.cut
-  /-- Remaining page estimate data to assemble `PageEstimate` and `FinalSewingComparison`. -/
-  estimates : PageEstimateData modules.polygon
 
 namespace SeamDetectionIntegralPackage
 
@@ -2271,13 +2268,8 @@ variable {k R Slab : Type} [Field k] [CharZero k] [CommRing R] [Invertible (2 : 
 def framedCap : SeamVolumeFramedCapPackage D.toPolygonData :=
   M.detectionIntegral.toFramedCapPackage
 
-/-- **Flagship Theorem 1 (Seam volume, integral good reduction & cap powers — Leaves 1–8)**:
-unites `SeamVolumeGeometry`, `MarkedSeamVolume`, `SeamVolumeCap`, `FramedCapSlide`,
-`SeamCylinderCuts`, `SeamIntegralTransport`, `GeometricDetectionModules`, and
-`DetectionSheetReading` into one simultaneous verification of geometric readings, volume
-invariance on scalars and vacuum, negative-sector vanishing, explicit large-prime and
-characteristic-zero good reduction, framed cap slide equivalence, and all-power torus
-cap sewing. -/
+/-- Combined conditional summary of seam volume geometry, integral good reduction,
+and cap-power sewing given `M : SeamVolumeDetectionReadingMasterAssembly`. -/
 theorem flagship_seam_volume_integral_cap_powers (a : D.toPolygonData.Af) (j : ℕ) :
     ((List.ofFn (blockCoeff D.toPolygonData)).prod, banks cores,
         ZerothHomotopy.mk ((1 : Circle), liftReading K.cutY cores)) =

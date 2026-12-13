@@ -14,10 +14,10 @@ public import ExoticS4.Lib.Annular.ReflectedMeridian
 public import ExoticS4.Lib.Annular.TwoWireTurnMovie
 
 /-!
-# Matching Generators, Rounded Dot Reading, One-Core Normalization & C9 Excision Bridge
+# Matching Generators, Rounded Dot Evaluation, One-Core Normalization & C9 Excision
 
-Bridges the generator-driven matching functor realization (`MatchingFunctorGenerators`), rounded
-one-arc dot reading (`RoundedDotReading`), unique one-core scalar normalization
+Connects the generator-driven matching functor realization (`MatchingFunctorGenerators`), rounded
+one-arc dot evaluation (`RoundedDotReading`), unique one-core scalar normalization
 (`OneCoreNormalization`), integral meridional charge obstruction (`MeridionalCharge`), opposite
 core shadow separation (`AnnularShadow`), marked-disk rational Hom exactness
 (`Handles/MarkedDisk`), meridional subdivision & cyclic recut / turn-movie geometry
@@ -30,7 +30,7 @@ core shadow separation (`AnnularShadow`), marked-disk rational Hom exactness
 
 1. **Generator-driven `SignedPowerExcision` & rounded-dot monomorphism
    (`MatchingExcisionRealization`)**:
-   - Proves unconditional diagonal quasi-isomorphism and degree-two vanishing bounds at arity `0`
+   - Proves diagonal quasi-isomorphism and degree-two vanishing bounds at arity `0`
      (`MatchingGenerators.ofZeroDisk`).
    - Proves `topDot = x`, diagonal quasi-isomorphism, and the balanced two-strand degree-two
      multiplicity bound at arity `1` (`MatchingGenerators.ofOneArcDot`).
@@ -54,9 +54,9 @@ core shadow separation (`AnnularShadow`), marked-disk rational Hom exactness
      `markedTriangle_trivial`, unifies meridional slab sewing and movie concatenation
      (`MeridionalSubdivision`), packages reduced cyclic recut involutivity and naturality
      (`ReducedRecut`) with boundary/permutation web generation (`DiskWebReduction`), and connects
-     the split-hoop oblique crossing / Fox 3-coloring obstruction (`ReflectedMeridian`) with the
+     the split-circle oblique crossing / Fox 3-coloring obstruction (`ReflectedMeridian`) with the
      collared two-wire turn movie reduction and circuit obstruction (`TwoWireTurnMovie`).
-4. **End-to-end C9 reduction theorem**:
+4. **Conditional C9 reduction theorem**:
    - Packages conditional constructors feeding `SignedPowerExcision`, `AnnularComparison`, and
      `AnnularComparisonPlacement.exists_comparison` (including graded-realization, dg-adjunction,
      and Karoubi-projected radial comparison routes) toward `AnnularClosure.lean:39`.
@@ -94,7 +94,7 @@ theorem zeroDisk_topDot_eq_id (T : Gl2DiskTheory k) (r₀ : Matching 0) (a : Mat
   rw [huniv, MatchingGenerators.basisImage_empty]
   exact (MatchingGenerators.ofZeroDisk (hT := hT) T r₀).undot_self a
 
-/-- At arity `0`, the top dot cohomology class of `MatchingGenerators.ofZeroDisk` is unconditionally
+/-- At arity `0`, the top dot cohomology class of `MatchingGenerators.ofZeroDisk` is
 nonzero in `End(T.web a)` (X l.4342–4343). -/
 theorem zeroDisk_topDot_ne_zero (T : Gl2DiskTheory k) (r₀ : Matching 0) (a : Matching 0) :
     ((T.disk 0).Hom ((MatchingGenerators.ofZeroDisk (hT := hT) T r₀).obj a)
@@ -111,14 +111,14 @@ theorem zeroDisk_topDot_ne_zero (T : Gl2DiskTheory k) (r₀ : Matching 0) (a : M
     (zeroDisk_topDot_eq_id hT T r₀ a).symm).trans hzero
 
 /-- At arity `0`, the dg matching functor induced by `MatchingGenerators.ofZeroDisk` is
-unconditionally quasi-isomorphic on diagonal Homs (X l.4342–4343, 4454–4464). -/
+quasi-isomorphic on diagonal Homs (X l.4342–4343, 4454–4464). -/
 theorem zeroDisk_diagonal_quasiIso (T : Gl2DiskTheory k) (r₀ : Matching 0) (a : Matching 0) :
     ((MatchingGenerators.ofZeroDisk (hT := hT) T r₀).toDGFunctor.map a a).QuasiIso :=
   (MatchingGenerators.ofZeroDisk (hT := hT) T r₀).diagonal_quasiIso_of_topDot rfl a
     (zeroDisk_topDot_ne_zero hT T r₀ a)
 
 include hT in
-/-- Unconditional arity-`0` degree-two multiplicity bound on any `SignedPowerExcision`:
+/-- Arity-`0` degree-two multiplicity bound on any `SignedPowerExcision`:
 for any zero-pair cut index (such as `emptyCut`), `H^{0, 2}(Hom(core P, core Q))` is finite
 dimensional with rank bounded by `TauCeti.halfCount 0 2` (X l.4342–4343, 4454–4464). -/
 theorem zeroDisk_degreeTwo_bound {T : Gl2DiskTheory k} {B : AnnularCoreGeometry k}
@@ -287,10 +287,9 @@ def oneArcTraceRaw :
 /-- Commutativity of the explicit raw one-arc trace functional on `matchingDisk hT Matching.oneArc`
 (X l.4731–4734). -/
 theorem oneArcTraceRaw_comm (a b : (matchingDisk hT Matching.oneArc).Obj)
-    {h₁ q₁ h₂ q₂ : ℤ} {f : ((matchingDisk hT Matching.oneArc).Hom b a).V}
+    {h₁ q₁ h₂ : ℤ} {f : ((matchingDisk hT Matching.oneArc).Hom b a).V}
     {x : ((matchingDisk hT Matching.oneArc).Hom a b).V}
-    (hf : f ∈ ((matchingDisk hT Matching.oneArc).Hom b a).deg h₁ q₁)
-    (_hx : x ∈ ((matchingDisk hT Matching.oneArc).Hom a b).deg h₂ q₂) :
+    (hf : f ∈ ((matchingDisk hT Matching.oneArc).Hom b a).deg h₁ q₁) :
     oneArcTraceRaw hT a ((matchingDisk hT Matching.oneArc).compL a b a f x) =
       (Int.negOnePow (h₁ * h₂) : ℤ) •
         oneArcTraceRaw hT b ((matchingDisk hT Matching.oneArc).compL b a b x f) := by
@@ -326,7 +325,7 @@ def oneArcTraceFunctional :
     (Trace.complex (Bimodule.diagonal (matchingDisk hT Matching.oneArc))).H →ₗ[k] k :=
   Trace.descendTraceFunctional (oneArcTraceRaw hT)
     (fun a _ => map_zero (oneArcTraceRaw hT a))
-    (fun a b {_ _ _ _ _ _} hf hx => oneArcTraceRaw_comm hT a b hf hx)
+    (fun a b {_ _ _ _ _ _} hf _ => oneArcTraceRaw_comm hT a b hf)
 
 /-- The descended functional `oneArcTraceFunctional` evaluates to `1` on the cocenter image of the
 single-sheet dot `Arc₀.dot₀`, witnessing `oneArcTraceDot_ne_zero` explicitly (X l.4731–4734). -/
@@ -408,10 +407,9 @@ theorem pullbackOneArcTrace_d (G : DerivedGluingTheory k)
 (X l.4731–4734). -/
 theorem pullbackOneArcTrace_comm (G : DerivedGluingTheory k)
     (F : DGCat.DGFunctor (G.gl2.disk 1) (matchingDisk hT Matching.oneArc))
-    (a b : (G.gl2.disk 1).Obj) {h₁ q₁ h₂ q₂ : ℤ}
+    (a b : (G.gl2.disk 1).Obj) {h₁ q₁ h₂ : ℤ}
     {f : ((G.gl2.disk 1).Hom b a).V} {y : ((G.gl2.disk 1).Hom a b).V}
-    (hf : f ∈ ((G.gl2.disk 1).Hom b a).deg h₁ q₁)
-    (hy : y ∈ ((G.gl2.disk 1).Hom a b).deg h₂ q₂) :
+    (hf : f ∈ ((G.gl2.disk 1).Hom b a).deg h₁ q₁) :
     pullbackOneArcTrace hT G F a ((G.gl2.disk 1).compL a b a f y) =
       (Int.negOnePow (h₁ * h₂) : ℤ) •
         pullbackOneArcTrace hT G F b ((G.gl2.disk 1).compL b a b y f) := by
@@ -428,7 +426,6 @@ theorem pullbackOneArcTrace_comm (G : DerivedGluingTheory k)
       oneArcTraceRaw hT (F.obj b) ((F.map b b).f ((G.gl2.disk 1).compL b a b y f))
   rw [h1, h2]
   exact oneArcTraceRaw_comm hT (F.obj a) (F.obj b) ((F.map b a).deg_le h₁ q₁ hf)
-    ((F.map a b).deg_le h₂ q₂ hy)
 
 /-- Rounded-dot monomorphism directly from a graded trace functional detecting a closed `(0, 2)`
 dot `x` on `p.disk.gl2.disk 1` (X l.4454–4464, 4721–4745). -/
@@ -500,7 +497,7 @@ theorem mono_of_roundedDot_of_modelFunctor (p : AnnularComparisonPlacement k)
   mono_of_roundedDot_of_gradedTrace p triangle V finite split empty real classical_zero
     (pullbackOneArcTrace hT p.disk F)
     (pullbackOneArcTrace_d hT p.disk F)
-    (fun a b {_ _ _ _ _ _} hf hy => pullbackOneArcTrace_comm hT p.disk F a b hf hy)
+    (fun a b {_ _ _ _ _ _} hf _ => pullbackOneArcTrace_comm hT p.disk F a b hf)
     x hxDeg hxClosed hxModel
 
 /-- Packaged all-arity generator-driven matching realization on a `SignedPowerExcision`, combining
@@ -620,7 +617,7 @@ theorem balancedTwoCut_bound :
       B.dotClosed B.dotTraceNe).1
 
 /-- Monic adjoint inclusion of the rounded one-arc dot cut `p.roundedDotCut` together with the
-ordinary reading formula and `Hdeg 0 2` membership (X l.4454–4464, 4721–4745). -/
+ordinary evaluation formula and `Hdeg 0 2` membership (X l.4454–4464, 4721–4745). -/
 theorem roundedDot_mono
     {M : DerivedCategory p.defect.coordinates.Rep} [M.IsGE 2]
     {j : p.defect.defect ⟶ M} {boundary : M ⟶ p.defect.coordinates.unit⟦(1 : ℤ)⟧}
@@ -809,8 +806,8 @@ theorem weighted_web_forces_equal_winding {V E : Type*} [Fintype E] (pos : V →
   MarkedMeridionalCut.winding_of_boundary
     (MarkedMeridionalCut.boundary_weighted_web pos src dst edge weight p q incidence)
 
-/-- The integral cut chain `coreChain P p` realizes the bank boundary difference with augmentation
-equal to `coreWinding P` on each bank (X l.1744–1756). -/
+/-- The integral cut chain `coreChain P p` realizes the collar-side boundary difference with
+augmentation equal to `coreWinding P` on each side (X l.1744–1756). -/
 theorem coreChain_boundary_and_winding (P : List Bool) (p : Fin P.length → X) :
     Chains.boundary ℤ 0 (MarkedMeridionalCut.coreChain P p) =
       MarkedMeridionalCut.feet P (fun i => ((1 : unitInterval), p i)) -
@@ -935,7 +932,7 @@ theorem reducedRotate_conjugates_placement
   rw [← Category.assoc, CyclicRecut.reducedRotate_natural f g, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
 
-/-- Unconditional finite generation of a presented signed disk diagram complex by both
+/-- Finite generation of a presented signed disk diagram complex by both
 boundary webs and explicit boundary-permutation webs (X l.1748–1764, F l.1211–1212). -/
 theorem diagram_boundary_and_permutation_generation [Fintype B] [DecidableEq B]
     (D : Diagram P k B) :
@@ -943,7 +940,7 @@ theorem diagram_boundary_and_permutation_generation [Fintype B] [DecidableEq B]
       Cx.FiniteWebCones (fun X => ∃ perm q, X = FoamCat.permutationWeb perm q) D.complex :=
   ⟨FoamCat.diagram_mem_boundaryWeb D, FoamCat.diagram_mem_permutationWeb D⟩
 
-/-- Split-hoop oblique crossing geometry, framing rotation, bidegree shifts, and Fox 3-coloring
+/-- Split-circle oblique crossing geometry, framing rotation, bidegree shifts, and Fox 3-coloring
 trefoil obstruction from `ReflectedMeridian` (F l.3757–3769, X l.4584–4597, 4685–4702). -/
 theorem reflectedMeridian_splitHoop_summary (ε : ℝ) (hε : 0 < ε) :
     Function.Injective (fun p : ℝ × ℝ => ReflectedMeridian.diagram ε (0, p)) ∧
@@ -1059,14 +1056,14 @@ end MarkedDiskRecutPackage
 
 end MarkedDiskRecutSection
 
-/-! ## Section 4: End-to-end C9 reduction theorem -/
+/-! ## Section 4: Conditional C9 reduction theorem -/
 
 section C9ReductionSection
 
 variable {k R : Type} [Field k] [CommRing R] [Invertible (2 : R)] [Algebra k R]
   {pig : Pigments R} (hT : Transcendental k pig.teeVal)
 
-/-- Conditional C9 excision bridge packaging an `AnnularComparisonPlacement` with all-arity
+/-- Conditional C9 excision inputs packaging an `AnnularComparisonPlacement` with all-arity
 matching generators and a rounded-dot trace detector, ready to discharge
 `AnnularComparisonPlacement.exists_comparison` (Paper X §4 & §7, targeting
 `AnnularClosure.lean:39`). -/
@@ -1150,7 +1147,7 @@ def C9ExcisionBridgeData.normalizationPackage [CharZero k]
     MeridionalNormalizationPackage k :=
   MeridionalNormalizationPackage.ofMarkedExcision (A := B.annularTheory) B.placement.excision
 
-/-- **End-to-end C9 reduction theorem**: given `B : C9ExcisionBridgeData k R hT` over a
+/-- Conditional C9 reduction theorem: given `B : C9ExcisionBridgeData k R hT` over a
 characteristic-zero field, simultaneously establishes:
 1. C9 existence `∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison
    G.gl2 A)` via `AnnularComparisonPlacement.exists_comparison` (targeting
@@ -1194,8 +1191,8 @@ theorem C9ExcisionBridgeData.exists_c9_comparison [CharZero k]
     fun e => B.generators.realization.degreeTwo_bound e,
     fun a => B.generators.oneArc_diagonal_quasiIso a⟩
 
-/-- End-to-end C9 existence and all-degree `VacuumSectionComparison` from
-`GradedRealizationCompat` plus `RoundedDotGeneratorBundle` (X l.4325–4353, 4923–4929). -/
+/-- Conditional C9 existence and all-degree `VacuumSectionComparison` given
+`GradedRealizationCompat` and `RoundedDotGeneratorBundle` (X l.4325–4353, 4923–4929). -/
 theorem exists_c9_and_vacuumSections_of_gradedRealization [CharZero k]
     (p : AnnularComparisonPlacement.{u, v} k)
     (G : Annular.GradedRealizationCompat p.defect)

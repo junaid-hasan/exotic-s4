@@ -12,9 +12,9 @@ public import ExoticS4.Lib.Gluing.SweepAlgebra.SweepDescentRealization
 public import ExoticS4.Lib.Gluing.SweepAlgebra.MixedDigon
 
 /-!
-# Wiring SweepAlgebra into `VacuumSewing`, `SewingWidth`, and `SweepTheory`
+# Connecting `SweepAlgebra` to `VacuumSewing`, `SewingWidth`, and `SweepTheory`
 
-Bridges the `SweepAlgebra` suite (`SweepDescentRealization`, `WidthRegularization`,
+Connects the `SweepAlgebra` modules (`SweepDescentRealization`, `WidthRegularization`,
 `CapCompression`, `CyclicSweepTrace`, `SquareRootDescent`, `CollisionCompletion`, and
 `MixedDigon`) directly into `ExoticS4.Paper.Sewing` (`VacuumSewing`, `ExternalPinWord`),
 `ExoticS4.Paper.SewingWidth*`, `ExoticS4.Paper.VacuumJointFractions`, and
@@ -24,7 +24,7 @@ Bridges the `SweepAlgebra` suite (`SweepDescentRealization`, `WidthRegularizatio
    3095–3145):**
    Every `SweepTheory k F G` natively yields a commutative vacuum trace `k`-algebra
    `VacTraceRing W` inside `H*(End(vacObj))` and a `SweepAlgebra.RankTwoTrace` on
-   `W.Lift` whose paired trace equals `W.vacuumCoeff (W.proj g) 0`. This wires directly into
+   `W.Lift` whose paired trace equals `W.vacuumCoeff (W.proj g) 0`. This feeds directly into
    `SquareRootDescent` (`detRootCover`, `deckZeroSubalgebra`, localized lifts) and
    `CyclicSweepFamily.descendRankTwoTrace` (descending along `W.proj : W.Lift →* G.Word`).
 2. **External pin compatibility, multi-vertex realization, and joint vacuum fractions
@@ -44,13 +44,13 @@ Bridges the `SweepAlgebra` suite (`SweepDescentRealization`, `WidthRegularizatio
    middle localization (F l.3061–3079, 3155–3179, X l.3464–3530, 3751–3774):**
    Applies `FilteredBarEnd` cap-compression invertibility and localization invariance directly to
    `S.Wini`, `S.Wzero`, `S.Wclv = DGCat.barTensor S.N S.Kmod`, and `Sewing.middleLocalizationMap`
-   (discharging Lemma 6.6 acyclicity), and wires `NeutralSewing.RootPresentation` descent into
+   (deriving Lemma 6.6 acyclicity), and connects `NeutralSewing.RootPresentation` descent to
    `VacuumSewing`.
 5. **Separated-color collision completion and mixed-digon cone/red-lift splittings
    (F l.2153–2171, 2273–2392, 2812–2827):**
    Uses `SweepFaceGeometry.separated` to invert non-active color linear-passage pole products in
    `OrderedCompletion (X - C (G.center i))` and transfer finite-order perturbed automorphisms to
-   `ModuleInverseLimit` and its ordered Laurent localization; wires `MixedDigon` commuting
+   `ModuleInverseLimit` and its ordered Laurent localization; connects `MixedDigon` commuting
    parity-reconnection idempotents, `Cx.coneSplitIso` triangle splittings, and unique red homology
    lift transfer into `VacuumSewing`.
 6. **Unified `VacuumSewingSweepPackage`:**
@@ -781,7 +781,7 @@ def SignedStringAt.ofWidthRegularization {x : S.localized.Obj} {site : S.WidthSi
       inverseAction := fun z => hAnn _ hmem z
       pinned := pinned }
 
-/-- **Empty support and `Subsingleton` from a locally nilpotent lower-width ideal + pin reading**
+/-- Empty support and `Subsingleton` from a locally nilpotent lower-width ideal and pin series
 (F l.2805–2933, X l.2205–2243):
 even when `W.lowerIdeal (m - 2)` acts only *locally nilpotently* (rather than strictly by zero)
 on a string module `H` at a positive-width site `0 < S.widthTuple x site`, combining
@@ -864,7 +864,7 @@ theorem GeometricWidthQuotient.acyclic_of_widthRegularization {n : ℕ}
 (F l.2805–2933, X l.2034–2035, 2221–2245):
 if at every occupied successor tuple `n + 1`, some positive site admits a
 `GeometricWidthQuotient n` whose fixed-string modules carry a `WidthRegLeadingWitness` with
-locally nilpotent lower-width ideal and pin readings, then `S.zeroIncl.QuasiIso`. -/
+locally nilpotent lower-width ideal and pin series evaluations, then `S.zeroIncl.QuasiIso`. -/
 theorem zeroIncl_quasiIso_of_widthRegularization (E : SweepTheory k F Y)
     (B : ∀ j, SweepTheory k (P.face j) (P.geometry j))
     (tests : ∀ n (a : S.localized.Obj), S.widthIndex a = n + 1 →
@@ -1292,7 +1292,7 @@ namespace VacuumSewing
 variable {k : Type} [Field k] [CharZero k] {G : DerivedGluingTheory k}
   {p₁ p₂ : ℕ} {K : KnotBarSphere p₁ p₂} {pin : MatchedPin k K.bars}
 
-/-- **Unified `SweepAlgebra` wiring package for a `VacuumSewing G K pin`**:
+/-- Combined `SweepAlgebra` comparison data for a `VacuumSewing G K pin`:
 collects the canonical vacuum trace `k`-algebra `VacTraceRing S.sweeps` and `RankTwoTrace` on
 `S.sweeps.Lift`, its compatibility with `S.sweeps.vacuumCoeff`, `ExternalPinWord K.bars`,
 `MatchedPin k K.bars`, the bar-length cohomology filtrations on `S.Wini` and `S.Wclv`, the
@@ -1331,8 +1331,8 @@ def sweepPackage (S : VacuumSewing G K pin) : VacuumSewingSweepPackage S where
   widthZero_qi := S.thm_5A
   torus_to_clv := S.toClv_torusClass
 
-/-- **End-to-end Theorem 5.A + `toClv` torus-class transport discharged directly from
-`WidthRegularization`** (F l.2805–2933, X l.2034–2035, 2221–2245, 8162–8171):
+/-- Conditional Theorem 5.A and `toClv` torus-class transport derived from
+`WidthRegularization` (F l.2805–2933, X l.2034–2035, 2221–2245, 8162–8171):
 given a `VacuumSewing` whose `initialSewing` carries width-regularized leading-unit witnesses
 at occupied positive tuples (without even using `S.signedWidthTests`), we obtain an independent
 proof `h5A : S.zeroIncl.QuasiIso` and verify that the resulting `H V(X) → H W^clv` composite
