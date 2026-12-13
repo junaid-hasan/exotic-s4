@@ -2,6 +2,8 @@ module
 
 public import ExoticS4.Paper.Manifold.KnotBarPantsWords
 public import ExoticS4.Paper.Manifold.KnotBarPantsLinks
+public import ExoticS4.Paper.Manifold.KnotBarPantsBasis
+public import ExoticS4.Paper.Manifold.BarPantsBasing
 
 /-! # Geometric realization of the knot-bar pants words
 
@@ -42,5 +44,49 @@ structure KnotBarPantsRealization
   (X l.1493–1496, 1513–1522). -/
   cuffClass_eq : ∀ r, bar.groupEquiv (embeddedPants.cuffClass r) =
     e.knotPantsWord words (Pants.edge r).1 * (e.knotPantsWord words (Pants.edge r).2)⁻¹
+
+/-- Once the actual oriented pants curves have the prescribed conjugacy
+classes, choose their basing paths to obtain the exact realization equations
+(X l.1493–1496). The splitting, circle maps and every geometric pants chart
+are inherited from the supplied placement. -/
+noncomputable def KnotBarPantsRealization.ofConjugateCuffs
+    (e : BarGroups.MarkedEquiv (Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂) B)
+    {i : Fin 2} (bar : MarkedBarSpace B i.castSucc)
+    (w : BarGroups.MarkedEquiv.KnotPantsWords (B := B) i)
+    (s : BarHeegaardSplitting bar.space Pants.genus)
+    (D : BarPantsDecomposition s.surface Pants.pants)
+    (h : ∀ r, IsConj (bar.groupEquiv (D.cuffClass r))
+      (e.knotPantsWord w (Pants.edge r).1 * (e.knotPantsWord w (Pants.edge r).2)⁻¹)) :
+    KnotBarPantsRealization e bar :=
+  let ht := D.exists_tails_of_isConj bar.groupEquiv _ h
+  { words := w
+    splitting := s
+    embeddedPants := D.prependTails (Classical.choose ht)
+    cuffClass_eq := Classical.choose_spec ht }
+
+/-- Reduce geometric realization to a marked initial stabilized handlebody
+and geometric realization of its free-group automorphisms on the oriented
+pants curves. The two-stage word prescription and the exact basing paths are
+proved here (X l.1493–1496, 1513–1522).
+
+The last hypothesis is still a geometric obligation: it must be established
+from the inclusion of the positive handlebody and its planar-graph pants.
+It is not an assertion about arbitrary homomorphisms to the bar group. -/
+theorem KnotBarPantsRealization.nonempty_of_basisRealizations
+    (e : BarGroups.MarkedEquiv (Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂) B)
+    {i : Fin 2} (bar : MarkedBarSpace B i.castSucc)
+    (w : BarGroups.MarkedEquiv.KnotPantsWords (B := B) i)
+    (s : BarHeegaardSplitting bar.space Pants.genus)
+    (φ : FreeGroup Pants.BasisLabel →* B.H i.castSucc)
+    (old_surjective : Function.Surjective
+      (FreeGroup.lift (fun a : Fin 20 => φ (FreeGroup.of (.inl a)))))
+    (reserved_trivial : ∀ b, φ (FreeGroup.of (.inr b)) = 1)
+    (realize : ∀ A : FreeGroup Pants.BasisLabel ≃* FreeGroup Pants.BasisLabel,
+      ∃ D : BarPantsDecomposition s.surface Pants.pants,
+        ∀ r, IsConj (bar.groupEquiv (D.cuffClass r)) (φ (A (Pants.cuffWord r)))) :
+    Nonempty (KnotBarPantsRealization e bar) := by
+  obtain ⟨A, hA⟩ := e.exists_knotPants_cuff_images w φ old_surjective reserved_trivial
+  obtain ⟨D, hD⟩ := realize A
+  exact ⟨ofConjugateCuffs e bar w s D (fun r => (hA r) ▸ hD r)⟩
 
 end ExoticS4.KnotBar
