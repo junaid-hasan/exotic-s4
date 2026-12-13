@@ -73,6 +73,19 @@ theorem toNilPreFoam_eulerChar (K : S.Component) :
   simp [TauCeti.NilPreFoam.eulerChar_def, toNilPreFoam, boundaryCount,
     TauCeti.SurfaceType.eulerChar_orientable]
 
+/-- An oriented connected surface has a unique nonnegative genus with
+the specified Euler characteristic and boundary count precisely under
+these two arithmetic conditions (BHPW l.458–487, 728–740). -/
+theorem existsUnique_genus_iff (χ : ℤ) (b : ℕ) :
+    (∃! g : ℕ, χ = 2 - 2 * (g : ℤ) - b) ↔ χ + b ≤ 2 ∧ Even (χ + b) := by
+  constructor
+  · rintro ⟨g, hg, _⟩
+    exact ⟨by omega, ⟨1 - (g : ℤ), by omega⟩⟩
+  · rintro ⟨hle, n, hn⟩
+    refine ⟨(1 - n).toNat, ?_, ?_⟩
+    · omega
+    · omega
+
 end FacetSurface
 
 variable (R : Type*) [CommRing R]

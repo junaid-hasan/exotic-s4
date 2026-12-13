@@ -347,16 +347,6 @@ theorem sum_doubleBoundaryCount (red : Bool) :
   simpa only [F.card_gluedBinding_self] using
     F.sum_gluedBoundaryCount F F.blueCornersCompatible_self red
 
-private theorem existsUnique_genus_iff (χ : ℤ) (b : ℕ) :
-    (∃! g : ℕ, χ = 2 - 2 * (g : ℤ) - b) ↔ χ + b ≤ 2 ∧ Even (χ + b) := by
-  constructor
-  · rintro ⟨g, hg, _⟩
-    exact ⟨by omega, ⟨1 - (g : ℤ), by omega⟩⟩
-  · rintro ⟨hle, n, hn⟩
-    refine ⟨(1 - n).toNat, ?_, ?_⟩
-    · omega
-    · omega
-
 /-- Exact remaining condition for a unique nonnegative genus on a
 constructed glued facet: its Euler characteristic plus its actual
 boundary-circle count must be even and at most two. The criterion does
@@ -369,7 +359,7 @@ theorem existsUnique_gluedGenus_iff (h : F.BlueCornersCompatible G) (red : Bool)
       2 - 2 * (g : ℤ) - F.gluedBoundaryCount G h red K) ↔
       F.gluedEulerChar G red K + F.gluedBoundaryCount G h red K ≤ 2 ∧
         Even (F.gluedEulerChar G red K + F.gluedBoundaryCount G h red K) :=
-  existsUnique_genus_iff _ _
+  FacetSurface.existsUnique_genus_iff _ _
 
 
 end WebPrefoam
