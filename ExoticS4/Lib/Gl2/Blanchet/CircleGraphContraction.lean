@@ -11,9 +11,8 @@ facets contribute their traces. All remaining boundary factors, dots and
 genera can be included in the vertex decorations
 (BHPW l.710–714, 728–747; F l.1213–1219).
 
-This decomposition does not compute the contraction of a connected graph
-with more than two vertices. In particular it does not yet identify the
-blue contraction with `FacetSurface.sew` for every sewing graph.
+The connected trace formula for arbitrary numbers of vertices is proved
+in `ConnectedCircleSewing`, using this independently defined contraction.
 -/
 
 @[expose] public noncomputable section
