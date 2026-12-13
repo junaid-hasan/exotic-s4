@@ -172,7 +172,7 @@ theorem exists_ringHom_twoPrimePinField_complex : Nonempty (TwoPrimePinField →
 
 end FieldTowerCardinality
 
-/-! ### 3. Unconditional rigid two-prime matched pins directly over `ℂ` -/
+/-! ### 3. Rigid two-prime matched pins directly over `ℂ` -/
 
 section ComplexTwoPrimePin
 

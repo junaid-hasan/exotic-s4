@@ -11,6 +11,8 @@ public import ExoticS4.Paper.Manifold.EulerCharacteristic
 public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 public import ExoticS4.Paper.Characters.ComplexPinData
+public import ExoticS4.Lib.Gluing.BaseChange
+public import ExoticS4.Lib.Lasagna.BaseChange
 
 /-!
 # Torus detection (paper X, Theorems 1.1 and 1.2)
@@ -358,34 +360,23 @@ noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
   pin_bar _ := rfl
   loops := { base := p.base, tail := p.tail }
 
-open scoped TensorProduct in
-/-- Reduced C8 vacuum inputs: replaces `RationalFillingComparison` (6 fields) with the 4
-ball-level inputs of `RationalFillingComparison.ofBallComparison`, discharging `fillings`
-and `filling_eq` via `Skein.lift` (X 273–280; F 199–210). -/
-structure ReducedDetectionVacuum (G : DerivedGluingTheory ℂ) (m : DetectionManifold)
+/-- Reduced C8 vacuum inputs on the scalar extension `G₀.baseChange ℂ` of a rational
+`DerivedGluingTheory ℚ`: `ordinary : RationalFillingComparison` is constructed by
+`RationalFillingComparison.ofBaseChange` (X 273–280; F 199–210), leaving only the vacuum
+sewing and three-page refinement. -/
+structure ReducedDetectionVacuum (G₀ : DerivedGluingTheory ℚ) (m : DetectionManifold)
     (p : DetectionPin (k := ℂ) m) where
-  /-- The ordinary lasagna theory over `ℚ`. -/
-  rational : LasagnaTheory ℚ
-  /-- Scalar extension on link homology labels. -/
-  label : ∀ ℓ, (ℂ ⊗[ℚ] rational.algebra.H ℓ) ≃ₗ[ℂ] G.lasagna.algebra.H ℓ
-  /-- Grading compatibility of label extension. -/
-  label_grade : ∀ ℓ h, Submodule.span ℂ
-    {x | ∃ v ∈ rational.algebra.grade ℓ h, label ℓ ((1 : ℂ) ⊗ₜ[ℚ] v) = x} =
-      G.lasagna.algebra.grade ℓ h
-  /-- Ball-evaluation compatibility of label extension. -/
-  ball_eq : ∀ {ℓ} (B : BallFilling rational.algebra.H ℓ),
-    label ℓ ((1 : ℂ) ⊗ₜ[ℚ] rational.algebra.ev B) =
-      G.lasagna.algebra.ev (B.mapLabels fun j v => label j ((1 : ℂ) ⊗ₜ[ℚ] v))
   /-- The chosen vacuum sewing on this sphere and pin (X 1984–2028). -/
-  sewing : VacuumSewing G m.sphere p.pin
+  sewing : VacuumSewing (G₀.baseChange ℂ) m.sphere p.pin
   /-- The three-page refinement with cap-supported lifts (X 8164–8169). -/
   pageSewing : DetectionPageSewing sewing p.loops (CapLift.ofPolygonPairs sewing.eval)
 
-/-- Assemble `DetectionVacuum` from `ReducedDetectionVacuum`. -/
-noncomputable def ReducedDetectionVacuum.toDetectionVacuum {G : DerivedGluingTheory ℂ}
+/-- Assemble `DetectionVacuum` from `ReducedDetectionVacuum`, constructing `ordinary`
+via `RationalFillingComparison.ofBaseChange`. -/
+noncomputable def ReducedDetectionVacuum.toDetectionVacuum {G₀ : DerivedGluingTheory ℚ}
     {m : DetectionManifold} {p : DetectionPin (k := ℂ) m}
-    (v : ReducedDetectionVacuum G m p) : DetectionVacuum G m p where
-  ordinary := RationalFillingComparison.ofBallComparison v.rational v.label v.label_grade v.ball_eq
+    (v : ReducedDetectionVacuum G₀ m p) : DetectionVacuum (G₀.baseChange ℂ) m p where
+  ordinary := RationalFillingComparison.ofBaseChange G₀.lasagna m.sphere
   sewing := v.sewing
   pageSewing := v.pageSewing
 
@@ -584,7 +575,7 @@ noncomputable def ReducedPageEstimateData.toPageEstimateData {G : DerivedGluingT
   exterior_two := p.exterior_two
   diagram := p.diagram
 
-/-- **Reduced, faithful C6–C11 construction inputs on the local C3 theory**
+/-- **Reduced, faithful C6–C11 construction inputs on the scalar-extended local C3 theory**
 (see `blueprint/spikes/S4-detection-inputs.md`).
 
 Composes only the genuine, satisfiable, zero-unconsumed-obligation reductions available
@@ -594,12 +585,13 @@ below `Detection.lean`:
   constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
   `BasedPageLoops` (`ReducedDetectionPin`);
-* C8: `RationalFillingComparison.ofBallComparison` discharges `fillings` and `filling_eq`;
+* C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
+  `ordinary : RationalFillingComparison` completely via `RationalFillingComparison.ofBaseChange`;
 * C9/C10: `CleavedPolygonPackage` discharges `afDomain`, `thm_10_6_N`, `word`, `skel`, and
   `v0_lowest`, and projects `c9`/`c9Comparison` directly without duplication;
   the sector decomposition determines the volume cycle and its projection equations;
 * C11: `PageTestModel.ofSupportInputs` discharges `pageTests` from `SupportInputs`. -/
-structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ)
+structure ReducedDetectionInputs (G₀ : DerivedGluingTheory ℚ)
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     (hp₁_p : p₁.Prime) (hp₂_p : p₂.Prime) (hne : p₁ ≠ p₂)
     (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂)
@@ -609,8 +601,8 @@ structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ)
   c6 : ReducedDetectionManifold p₁ p₂
   /-- Reduced C7 geometric narrow markings and page basepoints/tails for the transported pin. -/
   c7 : ReducedDetectionPin (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂) pin₀
-  /-- Reduced C8 rational ball comparison and vacuum sewing data. -/
-  c8 : ReducedDetectionVacuum G (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂)
+  /-- Reduced C8 vacuum sewing and page refinement (`ordinary` is discharged by base change). -/
+  c8 : ReducedDetectionVacuum G₀ (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂)
     (c7.toDetectionPin haff)
   /-- Bundled C9/C10 cleaved polygon Koszul package. -/
   c10Cleaved : CleavedPolygonPackage c8.sewing
@@ -622,15 +614,16 @@ structure ReducedDetectionInputs (G : DerivedGluingTheory ℂ)
   /-- Reduced C11 page-estimate inputs via `SupportInputs`. -/
   c11Estimates : ReducedPageEstimateData c10Markings.polygon
 
-/-- Assemble `DetectionInputs G` from `ReducedDetectionInputs G`, with every field consumed. -/
-noncomputable def ReducedDetectionInputs.toDetectionInputs {G : DerivedGluingTheory ℂ}
+/-- Assemble `DetectionInputs (G₀.baseChange ℂ)` from `ReducedDetectionInputs G₀`, with every
+field consumed. -/
+noncomputable def ReducedDetectionInputs.toDetectionInputs {G₀ : DerivedGluingTheory ℚ}
     {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂}
     {hp₁_p : p₁.Prime} {hp₂_p : p₂.Prime} {hne : p₁ ≠ p₂}
     {h5₁ : 5 ≤ p₁} {h5₂ : 5 ≤ p₂}
     {pin₀ : MatchedPinData ℂ (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂)}
     {haff : pin₀.AffineRigid}
-    (inputs : ReducedDetectionInputs G hp₁_p hp₂_p hne h5₁ h5₂ pin₀ haff) :
-    DetectionInputs G where
+    (inputs : ReducedDetectionInputs G₀ hp₁_p hp₂_p hne h5₁ h5₂ pin₀ haff) :
+    DetectionInputs (G₀.baseChange ℂ) where
   c6 := inputs.c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂
   c7 := inputs.c7.toDetectionPin haff
   c8 := inputs.c8.toDetectionVacuum
@@ -645,22 +638,25 @@ noncomputable def ReducedDetectionInputs.toDetectionInputs {G : DerivedGluingThe
 /-- **Construct nodes C3, C6–C11** (F Sections 1–2; X Sections 2–13):
 one local theory over `ℂ` has the named, compatible detection inputs.
 
-The conditional assembly and the existence of distinct odd primes `5 ≤ p₁ < p₂` with an
-affine-rigid complex matched pin `pin₀` on `satelliteBarGroups p₁ p₂` are proved above; the
-remaining admission is joint existence of `ReducedDetectionInputs` on the theory obtained from C3
-and the primes and complex pin constructed above. Local C3 data alone do not construct the
+The conditional assembly, the rational-to-complex base change discharging `c8.ordinary`, and the
+existence of distinct odd primes `5 ≤ p₁ < p₂` with an affine-rigid complex matched pin `pin₀` on
+`satelliteBarGroups p₁ p₂` are proved above; the remaining admission is joint existence of
+`ReducedDetectionInputs` on the scalar-extended rational theory `G₀.baseChange ℂ` obtained from C3
+and the primes and complex pin constructed by
+`Characters.exists_two_prime_rigid_matchedPin_complex_rat`. Local C3 data alone do not construct the
 chosen evaluation or the nonvanishing comparisons (review `blueprint/astra-skeleton-review.md`,
 item 4). This scaffolding does not establish their geometric existence or certify a numerical good
 prime. The field is `ℂ` because C7 needs eigenvalue ratios multiplicatively independent modulo
 algebraic constants (Proposition 3.4(2), X 1464–1468). -/
 theorem exists_detectionSetup :
     ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) := by
-  obtain ⟨G⟩ := exists_derivedGluingTheory ℂ
+  obtain ⟨G₀⟩ := exists_derivedGluingTheory ℚ
   obtain ⟨p₁, p₂, hp₁, hp₂, pin₀, hp₁_p, hp₂_p, _, hp₁5, hp12, -, haff, -, -⟩ :=
     Characters.exists_two_prime_rigid_matchedPin_complex_rat 5 1 one_ne_zero
-  obtain ⟨inputs⟩ : Nonempty (ReducedDetectionInputs G hp₁_p hp₂_p
+  obtain ⟨inputs⟩ : Nonempty (ReducedDetectionInputs G₀ hp₁_p hp₂_p
     (Nat.ne_of_lt hp12) hp₁5 (le_trans hp₁5 (le_of_lt hp12)) pin₀ haff) := by sorry
-  exact ⟨G, exists_detectionSetup_of_inputs G inputs.toDetectionInputs⟩
+  exact ⟨G₀.baseChange ℂ,
+    exists_detectionSetup_of_inputs (G₀.baseChange ℂ) inputs.toDetectionInputs⟩
 
 namespace DetectionSetup
 
