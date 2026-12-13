@@ -1,7 +1,7 @@
 /- Standard smooth movie completeness, F l.599–605, 1272–1302. -/
 module
 
-public import ExoticS4.Lib.Movie.SmoothDiagramMovies
+public import ExoticS4.Lib.Movie.SmoothMovieFramedSubdivision
 
 @[expose] public section
 
@@ -36,6 +36,10 @@ here. Status: standard, to be discharged. -/
 theorem carterSaito_smoothMovie_complete (M : Type) [TopologicalSpace M]
     [ChartedSpace FlagSourcePlane M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] :
     SmoothDiagramMovie.Complete (M := M) := by
+  -- Subdivision, intermediate movies and the supported perturbation construction
+  -- are proved. It remains to make the projection and height generic relative
+  -- to the parameter ends and the physical collars (F l.587–601).
+  apply RelativeMovieGeneralPosition.complete
   sorry
 
 end ExoticS4.External.DiffTop

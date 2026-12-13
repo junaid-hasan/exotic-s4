@@ -11,3 +11,37 @@ The framed consumer is stronger. `SphericalCobordism.Isotopic` retains an actual
 Paper F 582–586 uses slicing into isotopy intervals, Morse events and input balls. F 587–598 requires generic sheet heights, local straightening, continued label collars, pole avoidance and alignment of frames. F 599–605 uses one-parameter changes in a ball, exterior isotopy, distant exchanges and geometric substitution. F 1272–1283 requires the signed mirrored framed evaluator and the writhe/normal-push-off grading comparison. F 1287–1302 identifies rounded closed-link evaluation with the ordinary ball evaluation and claims independence of input presentations. These are distinct uses; Carter–Saito alone supplies neither signed maps nor the ball marking.
 
 In Lean, [`SphericalMovieData`, line 102](../ExoticS4/Lib/Movie/SphericalEvaluation.lean#L102) retains the previous presentation/film/realization/local-clip fields; [`SphericalMovieGeometry`, lines 136–145](../ExoticS4/Lib/Movie/SphericalEvaluation.lean#L136) adds presentation existence and completeness. `SphericalSmoothComparison` and `SphericalMovieData.ofSmooth` prove the following conditional assembly: presentation existence plus the framed G hypothesis plus T for each relative comparison give the original spherical completeness field. `SignedSphericalMovies.evaluate_eq_of_isotopic` then applies A, including the sweep comparison. The algebraic comparisons in #1887 remain separate. [`Gluing/Theory.lean`](../ExoticS4/Lib/Gluing/Theory.lean) uses this evaluator in `ClosedDiskMovies` (line 453), `DiskTurnBallReadings` (line 492) and `SignedBallMarking` (line 540); `DerivedGluingTheory` (line 586) stores the resulting marking, and `exists_derivedGluingTheory` (line 599) still requires the coherent disks, ordinary lasagna laws, split-ball realization, framing/degree comparisons and the signed ball marking. Its statement and `Main.lean` are unchanged.
+
+## From relative general position to movie moves
+
+For F 587–601 and CRS Theorem 3.3.3, the sufficient condition
+[`RelativeMovieGeneralPosition`](../ExoticS4/Lib/Movie/SmoothMovieFramedSubdivision.lean)
+asks for a small smooth space-time perturbation of a given relative isotopy.
+The isotopy is constant on the first and last quarters after reparametrization.
+The perturbation fixes both parameter ends and neighborhoods of the two physical
+end levels. The remaining problem is to obtain `FlagGeneric` for the displaced
+family. The ordinary slices at the ends need not have raw Whitney rank, as
+[the frozen branch example](spikes/GM3-existence.md) shows.
+
+[`FlagFamily.generic_subinterval`](../ExoticS4/Lib/Movie/FlagSubinterval.lean)
+transports all fifteen exceptional kinds and distant exchanges under an
+increasing affine change of outer time. Regular endpoints matter because
+exceptional points are counted only at interior times.
+[`FlagFamily.regular_freeze`](../ExoticS4/Lib/Movie/FlagStationaryRegular.lean)
+turns each ordinary cut into a stationary movie. At a branch, first invert
+time at fixed squared separation. The signed double chart then shows that the
+diagonal point is a limit of actual double points at this fixed time. At a
+double extremum use the extremum on the physical fiber to compare the two
+height derivatives. This also preserves the separation of ordinary heights.
+
+[`Motion.eqvGen`](../ExoticS4/Lib/Movie/SmoothMovieSubdivision.lean)
+subdivides a generic motion by induction on the finite number of exceptional
+points. For the framed relation,
+[`Motion.framedEqvGen`](../ExoticS4/Lib/Movie/SmoothMovieFramedSubdivision.lean)
+uses the same cuts and pulls the initial defining equation back along the
+inverse ambient motion at each cut. On a subinterval from a to b the motion
+is the original motion at the rescaled time composed with the inverse at a.
+Thus the full endpoint germ is retained. The relative perturbation preserves
+the final ambient diffeomorphism, so general position suffices for both
+analytic relations. Translation to finite decorated words, including the
+framing generators, remains separate (F 596–605, 1272–1302).
