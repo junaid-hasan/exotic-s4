@@ -7,7 +7,7 @@ public import ExoticS4.Paper.DetectionPageSewing
 public import ExoticS4.Paper.DetectionCapLift
 public import ExoticS4.Paper.DetectionRationalFillings
 public import ExoticS4.Paper.GeometricDetectionModules
-public import ExoticS4.Paper.Manifold.EulerCharacteristic
+public import ExoticS4.Paper.Manifold.PolygonCapSphereAssembly
 public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 public import ExoticS4.Paper.Characters.ComplexPinData
@@ -256,78 +256,74 @@ theorem exists_detectionSetup_of_inputs (G : DerivedGluingTheory ℂ)
     (inputs : DetectionInputs G) : Nonempty (DetectionSetup G) :=
   ⟨inputs.toSetup⟩
 
-/-- C6 sphere inputs with `eulerChar4 X = 2` discharged by an iterated Mayer–Vietoris open
-cover (`EulerCharacteristic.KnotBarEulerCover`, X 705–715, 889–907). -/
-structure ReducedKnotBarSphere (p₁ p₂ : ℕ) where
-  /-- The closed smooth four-manifold. -/
-  X : ClosedSmooth4
-  /-- Its orientation. -/
-  o : X.Orientation
-  /-- The cut along `Y = ∂O`. -/
-  cutY : Cut X
-  /-- The four framed polygon torus caps. -/
-  cap : Fin 4 → TorusCap X
-  cap_pos : ∀ j p, 0 < cutY.f ((cap j).ι p)
-  cap_disjoint : ∀ i j, i ≠ j → Disjoint (Set.range (cap i).ι) (Set.range (cap j).ι)
-  /-- The groups of the three handle bars. -/
-  bars : BarGroups
-  /-- The marked bar factors placed on the bar side of the cut. -/
-  placedBar : ∀ i, PlacedHandleBar cutY bars i
-  /-- Torus-knot companion identifications `T(2, p₁)` and `T(2, p₂)`. -/
-  companion₁ : Nonempty (bars.piece 0 2 ≃* PresentedGroup
-    ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p₁)⁻¹} : Set (FreeGroup (Fin 2))))
-  companion₂ : Nonempty (bars.piece 1 2 ≃* PresentedGroup
-    ({FreeGroup.of 0 ^ 2 * (FreeGroup.of 1 ^ p₂)⁻¹} : Set (FreeGroup (Fin 2))))
-  /-- The fundamental group of the cap exterior is free of rank four (Theorem 2.2). -/
-  exterior_free : ∀ w : ↥(⋃ j, (cap j).closedDisk)ᶜ,
-    Nonempty (FundamentalGroup ↥(⋃ j, (cap j).closedDisk)ᶜ w ≃* FreeGroup (Fin 4))
-  /-- Simple connectivity (Proposition 2.3). -/
-  simplyConnected : SimplyConnectedSpace X
-  /-- Iterated Mayer–Vietoris cover discharging `eulerChar4 X = 2`. -/
-  eulerCover : EulerCharacteristic.KnotBarEulerCover X
+open scoped Manifold ContDiff in
+/-- Reduced C6 manifold inputs on fixed odd knot primes `(p₁, p₂)`: supplies only the smooth
+four-manifold exterior `W` of rational Euler characteristic `2`, a single-basepoint rank-four
+free basis of `π₁(W, base)`, four disjoint smooth polygon cap collars reading their meridians
+onto that free basis (`PolygonCapClosureData`), an orientation and separating cut `cutY` on the
+resulting closed four-manifold `caps.closedManifold`, and the three placed handle bars marked by
+`satelliteBarGroups p₁ p₂` (X 692–715, 815–963).
 
-/-- Assemble a `KnotBarSphere` from `ReducedKnotBarSphere`, proving `eulerChar4 X = 2`
-via `KnotBarEulerCover.eulerChar4_eq_two`. -/
-def ReducedKnotBarSphere.toKnotBarSphere {p₁ p₂ : ℕ}
-    (s : ReducedKnotBarSphere p₁ p₂) : KnotBarSphere p₁ p₂ where
-  X := s.X
-  o := s.o
-  cutY := s.cutY
-  cap := s.cap
-  cap_pos := s.cap_pos
-  cap_disjoint := s.cap_disjoint
-  bars := s.bars
-  placedBar := s.placedBar
-  companion₁ := s.companion₁
-  companion₂ := s.companion₂
-  exterior_free := s.exterior_free
-  simplyConnected := s.simplyConnected
-  euler := s.eulerCover.eulerChar4_eq_two
+`X`, `cap`, `cap_disjoint`, `bars`, `companion₁`, `companion₂`, `exterior_free`, `simplyConnected`
+(Proposition 2.3), `euler` (`eulerChar4 = 2`), and all twelve fields of `SphereGroupMarking` are
+discharged automatically via `KnotBarSphere.ofPolygonCapClosure` and
+`SphereGroupMarking.ofPolygonCapClosure`. -/
+structure ReducedDetectionManifold (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂) where
+  /-- The open four-manifold exterior `W` prior to attaching the four polygon caps. -/
+  W : Type
+  /-- Topology on the exterior `W`. -/
+  [topW : TopologicalSpace W]
+  /-- Hausdorffness of the exterior `W`. -/
+  [t2W : T2Space W]
+  /-- Path connectedness of the exterior `W`. -/
+  [pcW : PathConnectedSpace W]
+  /-- Smooth chart atlas on the exterior `W`. -/
+  [chartedW : ChartedSpace E4 W]
+  /-- Smooth manifold structure on the exterior `W`. -/
+  [smoothW : IsManifold (𝓡 4) ∞ W]
+  /-- Basepoint in the exterior `W`. -/
+  base : W
+  /-- Rank-four free basis of `π₁(W, base)` (Theorem 2.2 at one basepoint, X 816–856). -/
+  freeBasis : FreeGroupBasis (Fin 4) (OAI.AlgebraicTopology.VanKampen.Loops W base)
+  /-- Rational singular Euler characteristic `χ(W) = 2` (X 705–715). -/
+  hasEuler : OAI.AlgebraicTopology.AugmentedSingular.HasEulerCharacteristic ℚ W 2
+  /-- Four smooth disjoint polygon cap collars and meridian readings onto `freeBasis`. -/
+  caps : KnotBar.PolygonCap.PolygonCapClosureData W base (fun i ↦ freeBasis i)
+  /-- Orientation of the closed four-manifold `caps.closedManifold`. -/
+  o : caps.closedManifold.Orientation
+  /-- Smooth separating cut along `Y = ∂O`. -/
+  cutY : Cut caps.closedManifold
+  /-- All four polygon caps lie strictly on the positive side of `cutY`. -/
+  capPos : ∀ j p, 0 < cutY.f ((caps.cap j).ι p)
+  /-- The three placed handle bars marked by `satelliteBarGroups p₁ p₂`. -/
+  placedBar : ∀ i,
+    PlacedHandleBar cutY (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂) i
 
-/-- Reduced C6 manifold inputs on fixed knot primes `(p₁, p₂)`, replacing `KnotBarSphere.euler`
-by `KnotBarEulerCover`. The prime pair itself is constructed by
-`Characters.exists_two_prime_rigid_matchedPin_complex_rat` (X 815–963, 1103–1116). -/
-structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
-  /-- The marked knot-bar sphere with its Mayer–Vietoris cover. -/
-  sphere : ReducedKnotBarSphere p₁ p₂
-  /-- Based exterior and bar-group comparisons (X 816–963). -/
-  groups : SphereGroupMarking sphere.toKnotBarSphere
-
-/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime
-witnesses constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`. -/
-def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
-    (m : ReducedDetectionManifold p₁ p₂) (hp₁ : p₁.Prime) (hp₂ : p₂.Prime)
+/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime witnesses
+constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`,
+discharging `X`, `cap`, `cap_disjoint`, `bars`, `companion₁`, `companion₂`,
+`exterior_free`, `simplyConnected`, `euler`, and all of `SphereGroupMarking`. -/
+noncomputable def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
+    {hp₁ : Odd p₁} {hp₂ : Odd p₂}
+    (m : ReducedDetectionManifold p₁ p₂ hp₁ hp₂) (hp₁_p : p₁.Prime) (hp₂_p : p₂.Prime)
     (hne : p₁ ≠ p₂) (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂) :
-    DetectionManifold where
-  p₁ := p₁
-  p₂ := p₂
-  prime₁ := hp₁
-  prime₂ := hp₂
-  distinct := hne
-  five_le₁ := h5₁
-  five_le₂ := h5₂
-  sphere := m.sphere.toKnotBarSphere
-  groups := m.groups
+    DetectionManifold :=
+  letI := m.topW
+  letI := m.t2W
+  letI := m.pcW
+  letI := m.chartedW
+  letI := m.smoothW
+  { p₁ := p₁
+    p₂ := p₂
+    prime₁ := hp₁_p
+    prime₂ := hp₂_p
+    distinct := hne
+    five_le₁ := h5₁
+    five_le₂ := h5₂
+    sphere := KnotBarSphere.ofPolygonCapClosure hp₁ hp₂ m.freeBasis m.hasEuler m.caps m.o m.cutY
+      m.capPos m.placedBar
+    groups := SphereGroupMarking.ofPolygonCapClosure hp₁ hp₂ m.freeBasis m.hasEuler m.caps m.o
+      m.cutY m.capPos m.placedBar }
 
 /-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` on `satelliteBarGroups`
 constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`, assembling
@@ -580,7 +576,12 @@ noncomputable def ReducedPageEstimateData.toPageEstimateData {G : DerivedGluingT
 
 Composes only the genuine, satisfiable, zero-unconsumed-obligation reductions available
 below `Detection.lean`:
-* C6: `KnotBarEulerCover` discharges `eulerChar4 X = 2` via Mayer–Vietoris;
+* C6: `KnotBarSphere.ofPolygonCapClosure` and `SphereGroupMarking.ofPolygonCapClosure`
+  (`PolygonCapSphereAssembly.lean`) discharge `X`, `cap`, `cap_disjoint`, `bars`, `companion₁`,
+  `companion₂`, `exterior_free`, `simplyConnected` (Proposition 2.3), `euler` (`eulerChar4 = 2`),
+  and all twelve fields of `SphereGroupMarking` from the open exterior `W` of Euler characteristic
+  `2`, a single-basepoint rank-four `FreeGroupBasis`, four polygon cap collars reading their
+  meridians onto that basis, an orientation and separating cut, and three placed handle bars;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
   constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
@@ -597,8 +598,8 @@ structure ReducedDetectionInputs (G₀ : DerivedGluingTheory ℚ)
     (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂)
     (pin₀ : MatchedPinData ℂ (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂))
     (haff : pin₀.AffineRigid) where
-  /-- Reduced C6 manifold and Mayer–Vietoris Euler-cover data on the chosen primes `(p₁, p₂)`. -/
-  c6 : ReducedDetectionManifold p₁ p₂
+  /-- Reduced C6 exterior, four-cap closure, cut, and placed-bar data on `(p₁, p₂)`. -/
+  c6 : ReducedDetectionManifold p₁ p₂ hp₁ hp₂
   /-- Reduced C7 geometric narrow markings and page basepoints/tails for the transported pin. -/
   c7 : ReducedDetectionPin (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂) pin₀
   /-- Reduced C8 vacuum sewing and page refinement (`ordinary` is discharged by base change). -/
