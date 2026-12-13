@@ -330,12 +330,28 @@ noncomputable def CollaredGenusTwoEnd.boundaryParallelSplitting (H : CollaredGen
             (congrArg (Prod.snd : H.boundary.carrier × ℝ → ℝ) hEq).symm,
           ⟨(p, height), ⟨mem_univ _, le_rfl, hh.le⟩, he⟩⟩)
 
-/-- Actual cuffs and complementary smooth pants, with the indicated leg on the specified side of
-the corresponding cuff collar (X l.1456–1464 and 1490–1496). -/
-structure BarPantsDecomposition {H : CollaredGenusTwoEnd} {g : ℕ}
-    (S : BarHeegaardSurface H g) (legs : Fin (2 * g - 2) → Fin 3 → Fin (3 * g - 3)) where
-  /-- The parametrized central circles of the cuff collars. -/
+/-- Parametrized cuffs on one interior surface, with their actual basing paths
+(X l.1456–1464, 1621–1624). Complementary pants are separate geometric data. -/
+structure BarCuffPlacement {H : CollaredGenusTwoEnd} {g : ℕ}
+    (S : BarHeegaardSurface H g) where
+  /-- The parametrized circles. -/
   cuff : Fin (3 * g - 3) → C(Circle, S.carrier)
+  /-- A basing path from the bar basepoint to each circle. -/
+  tail : ∀ e, Path H.basepoint (S.incl (cuff e 1))
+
+/-- The class of the actual parametrized cuff with its specified base path
+(X l.1621–1624). -/
+noncomputable def BarCuffPlacement.cuffClass {H : CollaredGenusTwoEnd} {g : ℕ}
+    {S : BarHeegaardSurface H g} (C : BarCuffPlacement S)
+    (e : Fin (3 * g - 3)) : PathGroup H.carrier H.basepoint :=
+  let loop := (Circle.expLoop.map (C.cuff e).continuous).map S.incl.continuous
+  pathClass (((C.tail e).trans loop).trans (C.tail e).symm)
+
+/-- Annular collars and complementary smooth pants for already placed circles
+(X l.1456–1464 and 1490–1496). Every field is used by `complete`. -/
+structure BarPantsComplement {H : CollaredGenusTwoEnd} {g : ℕ}
+    (S : BarHeegaardSurface H g) (legs : Fin (2 * g - 2) → Fin 3 → Fin (3 * g - 3))
+    (cuff : Fin (3 * g - 3) → C(Circle, S.carrier)) where
   /-- Disjoint smooth annular neighborhoods of the cuffs. -/
   cuffCollar : Fin (3 * g - 3) → OpenPartialHomeomorph (Circle × ℝ) S.carrier
   collar_source : ∀ e, (cuffCollar e).source = univ
@@ -361,14 +377,31 @@ structure BarPantsDecomposition {H : CollaredGenusTwoEnd} {g : ℕ}
       ((if reversed P r then Circle.expLoop.symm t else Circle.expLoop t),
         (if side P r then 1 else -1 : ℝ))
   both_sides : ∀ e b, ∃! p : Fin (2 * g - 2) × Fin 3, legs p.1 p.2 = e ∧ side p.1 p.2 = b
-  /-- A basing path from the bar basepoint to each embedded cuff. -/
-  tail : ∀ e, Path H.basepoint (S.incl (cuff e 1))
+/-- Actual based cuffs, disjoint annuli and complementary smooth pants on the
+same interior surface (X l.1456–1464 and 1490–1496). -/
+structure BarPantsDecomposition {H : CollaredGenusTwoEnd} {g : ℕ}
+    (S : BarHeegaardSurface H g) (legs : Fin (2 * g - 2) → Fin 3 → Fin (3 * g - 3))
+    extends BarCuffPlacement S, BarPantsComplement S legs toBarCuffPlacement.cuff
+
+/-- Complete the already based circles by their annular and pants charts
+(X l.1490–1496). No new cuff or base path is chosen. -/
+def BarPantsComplement.complete {H : CollaredGenusTwoEnd} {g : ℕ}
+    {S : BarHeegaardSurface H g} {legs : Fin (2 * g - 2) → Fin 3 → Fin (3 * g - 3)}
+    (C : BarCuffPlacement S) (D : BarPantsComplement S legs C.cuff) :
+    BarPantsDecomposition S legs where
+  toBarCuffPlacement := C
+  toBarPantsComplement := D
 
 /-- Read the actual loop with its tail in the bar's path-order fundamental group. -/
 noncomputable def BarPantsDecomposition.cuffClass {H : CollaredGenusTwoEnd} {g : ℕ}
     {S : BarHeegaardSurface H g} {legs : Fin (2 * g - 2) → Fin 3 → Fin (3 * g - 3)}
     (D : BarPantsDecomposition S legs) (e : Fin (3 * g - 3)) : PathGroup H.carrier H.basepoint :=
-  let loop := (Circle.expLoop.map (D.cuff e).continuous).map S.incl.continuous
-  pathClass (((D.tail e).trans loop).trans (D.tail e).symm)
+  D.toBarCuffPlacement.cuffClass e
+
+/-- Completion preserves the actual based cuff class (X l.1621–1624). -/
+@[simp] theorem BarPantsComplement.complete_cuffClass {H : CollaredGenusTwoEnd} {g : ℕ}
+    {S : BarHeegaardSurface H g} {legs : Fin (2 * g - 2) → Fin 3 → Fin (3 * g - 3)}
+    (C : BarCuffPlacement S) (D : BarPantsComplement S legs C.cuff) (e : Fin (3 * g - 3)) :
+    (D.complete C).cuffClass e = C.cuffClass e := rfl
 
 end ExoticS4.KnotBar

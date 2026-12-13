@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Manifold.ProductBarThetaBand
-import ExoticS4.Paper.Manifold.ProductBarProjection
-import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
-import ExoticS4.Paper.Manifold.BarHeegaard
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarThetaBand
+public import ExoticS4.Paper.Manifold.ProductBarProjection
+public import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
+public import ExoticS4.Paper.Manifold.BarHeegaard
+import all ExoticS4.Paper.Manifold.ProductBarProjection
+import all ExoticS4.Paper.Manifold.ProductBarTorus
 
 /-!
 # The band-sum word on the parallel bar-45 surface
@@ -11,6 +15,11 @@ upper self circle, crosses the joining arc, runs backwards around the lower
 circle and returns across the arc. Its projection reads the third theta word
 with the original marking of the punctured torus (X l.1619–1624).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped unitInterval
@@ -51,7 +60,8 @@ theorem torusGroupEquiv_thetaBandLoop :
     Path.ext (funext fun t => Subtype.ext (selfCuff_vertical_torus (Circle.expLoop t)))
   have he : ((thetaBandLoop.map roundedBoundaryTorusProjection.continuous).cast
       (proj_base true).symm (proj_base true).symm) =
-      ((horizontalLoop.trans projectedBridge).trans verticalLoop.symm).trans projectedBridge.symm := by
+      ((horizontalLoop.trans projectedBridge).trans verticalLoop.symm).trans
+        projectedBridge.symm := by
     rw [← hA, ← hB, thetaBandLoop, Path.map_trans, Path.map_trans, Path.map_trans,
       ← Path.map_symm, ← Path.map_symm]
     rfl

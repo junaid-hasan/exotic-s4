@@ -1,5 +1,12 @@
-import ExoticS4.Paper.Manifold.ProductBarThetaSweep
-import ExoticS4.Paper.Manifold.ProductBarThetaWord
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarThetaSweep
+public import ExoticS4.Paper.Manifold.ProductBarThetaWord
+import all TauCeti.Topology.Circle.Loop
+import all TauCeti.Topology.Circle.Degree
+import all ExoticS4.Paper.Manifold.ProductBarThetaOuter
+import all ExoticS4.Paper.Manifold.ProductBarProjection
+import all ExoticS4.Paper.Manifold.ProductBarTorus
 
 /-!
 # Placed word of the outer theta cuff
@@ -7,6 +14,11 @@ import ExoticS4.Paper.Manifold.ProductBarThetaWord
 The oriented circle tracing the attached band gives the same based class as
 its spine on the surface and at every inward height of #912 (X l.1619–1624).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Topology
 open scoped unitInterval

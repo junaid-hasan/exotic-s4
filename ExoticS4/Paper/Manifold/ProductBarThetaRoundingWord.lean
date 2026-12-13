@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Manifold.ProductBarThetaRounding
-import ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import TauCeti.Topology.Homotopy.Path
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarThetaRounding
+public import ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import TauCeti.Topology.Homotopy.Path
+import all ExoticS4.Paper.Manifold.ProductBarThetaOuter
+import all TauCeti.Topology.Circle.Loop
 
 /-!
 # Marked words of a rounded theta cuff
@@ -10,15 +14,22 @@ Following the basepoint during the isotopy gives a compatible tail at the
 smooth endpoint, on the boundary and at every inward height (X l.1619–1629).
 -/
 
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
+
 open scoped unitInterval Manifold ContDiff
 namespace ExoticS4.KnotBar.ProductBar.ThetaBand
 
-open private reading reading_upper reading_lower from ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
+open private reading reading_upper reading_lower from
+  ExoticS4.Paper.Manifold.ProductBarThetaCuffWord
 
 /-- Transport the basing tail along a parametrized rounding of the outer cuff.
-The physical circle at the smooth endpoint has the same difference word with
+The smooth endpoint has the same difference word with
 the two original based self circles (X l.1621–1629). -/
-theorem homotopic_outerCuff_class {d : C(Circle, RoundedBoundary)} (H : outerCuff.Homotopy d) :
+theorem homotopic_outerCuff_class {d : C(Circle, RoundedBoundary)}
+    (H : outerCuff.Homotopy d) :
     ∃ a : Path (selfCuff true 1) (d 1),
       PathGroup.conjPath a (pathClass (Circle.expLoop.map d.continuous)) =
         pathClass (basedSelf true) * (pathClass (basedSelf false))⁻¹ := by
@@ -53,7 +64,8 @@ theorem roundedCuffs_winding {d : C(Circle, RoundedBoundary)} (H : outerCuff.Hom
 
 /-- The three actual surface classes are essential and pairwise nonconjugate
 even after reversing a cuff (X l.1619–1624). -/
-theorem roundedCuffs_essential_distinct {d : C(Circle, RoundedBoundary)} (H : outerCuff.Homotopy d) :
+theorem roundedCuffs_essential_distinct {d : C(Circle, RoundedBoundary)}
+    (H : outerCuff.Homotopy d) :
     ∃ a : Path (selfCuff true 1) (d 1),
       let g := ![pathClass (basedSelf true), pathClass (basedSelf false),
         PathGroup.conjPath a (pathClass (Circle.expLoop.map d.continuous))]
