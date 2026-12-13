@@ -525,7 +525,6 @@ def ofLengthFiltration.{u, v, w, w', w''}
     (c10Annular : c10Sector.annular = c9.toAnnularTheory)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     AssembledDetectionInputs.{u, v, w, w', w''} where
   c3 := c3
@@ -539,7 +538,6 @@ def ofLengthFiltration.{u, v, w, w', w''}
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 /-- Construct `AssembledDetectionInputs` by supplying `c8PageEnd` directly from face tensor
@@ -564,7 +562,6 @@ def ofFaceLengthFiltration.{u, v, w, w', w''}
     (c10Annular : c10Sector.annular = c9.toAnnularTheory)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     AssembledDetectionInputs.{u, v, w, w', w''} where
   c3 := c3
@@ -579,7 +576,6 @@ def ofFaceLengthFiltration.{u, v, w, w', w''}
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 /-- Construct `AssembledDetectionInputs` by supplying `c8PageEnd` directly from face tensor
@@ -607,7 +603,6 @@ def ofFaceFilteredBarEnd.{u, v, w, w', w''}
     (c10Annular : c10Sector.annular = c9.toAnnularTheory)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     AssembledDetectionInputs.{u, v, w, w', w''} where
   c3 := c3
@@ -622,7 +617,6 @@ def ofFaceFilteredBarEnd.{u, v, w, w', w''}
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 end AssembledDetectionInputs

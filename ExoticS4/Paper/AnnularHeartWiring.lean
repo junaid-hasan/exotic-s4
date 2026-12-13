@@ -567,7 +567,6 @@ def toDetectionInputs (pkg : AnnularHeartPackage.{u, v} ℂ)
     (c10Comparison :
       (c10Annular ▸ c10Sector.annularTie) = pkg.toAnnularComparisonOfBoundedHeart B)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11Estimates : PageEstimateData c10Markings.polygon) :
     DetectionInputs pkg.disk where
   c6 := c6
@@ -579,7 +578,6 @@ def toDetectionInputs (pkg : AnnularHeartPackage.{u, v} ℂ)
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11Estimates := c11Estimates
 
 /-- Wire `pkg : AnnularHeartPackage ℂ` + `B : BoundedHeartRealizationCompat pkg.defect H` directly
@@ -598,7 +596,6 @@ def toCubeDetectionInputs (pkg : AnnularHeartPackage.{u, v} ℂ)
     (c10Comparison :
       (c10Annular ▸ c10Sector.annularTie) = pkg.toAnnularComparisonOfBoundedHeart B)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     CubeDetectionInputs pkg.disk where
   c6 := c6
@@ -610,7 +607,6 @@ def toCubeDetectionInputs (pkg : AnnularHeartPackage.{u, v} ℂ)
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 end AssemblyBridge

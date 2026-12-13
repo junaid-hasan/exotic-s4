@@ -1352,8 +1352,6 @@ structure CollarDetectionInputs (G : DerivedGluingTheory ℂ) where
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
   /-- C10: horizontal cuts and geometric module markings (X 8096–8127). -/
   c10Markings : SeamVolume.GeometricModules c10Sector
-  /-- C10: ordinary and first-jet trace localization (X 6090–6177). -/
-  c10Trace : PolygonTraceLocalization c10Markings.polygon
   /-- C11: marked-collar, cap-coend, and surgery-cube page estimate data (X 6741–7632). -/
   c11CollarData : CollarCubePageData c10Markings.polygon
 
@@ -1372,7 +1370,6 @@ def toCubeDetectionInputs : CubeDetectionInputs G where
   c10Annular := inputs.c10Annular
   c10Comparison := inputs.c10Comparison
   c10Markings := inputs.c10Markings
-  c10Trace := inputs.c10Trace
   c11CubeEstimates := inputs.c11CollarData.toCubePageEstimateData
 
 /-- Assemble `DetectionInputs G` from `CollarDetectionInputs G`. -/

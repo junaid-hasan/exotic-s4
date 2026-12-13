@@ -144,8 +144,6 @@ structure FixedConstructors {p q : ℕ} (G : DerivedGluingTheory ℂ) (K : KnotB
   groups : SphereGroupMarking K
   /-- The ordinary rational theory and its maps after extending to the pin field. -/
   ordinary : RationalFillingComparison G.lasagna K
-  /-- The marked chart and its four-polygon first-jet localization. -/
-  traceLocalization : PolygonTraceLocalization polygon
   /-- The pointed module comparisons used by the final page estimate. -/
   finalComparison : FinalSewingComparison page
 
@@ -177,7 +175,6 @@ def FixedConstructors.setupAt (C : FixedConstructors G K pin E A tie)
   annularComparison := tie
   annular_eq := C.annular_eq
   annularComparison_eq := C.tie_eq
-  traceLocalization := C.traceLocalization
   finalComparison := C.finalComparison
   pin_bar := C.pin_bar
   sewing := C.sewing

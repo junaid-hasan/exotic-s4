@@ -798,8 +798,6 @@ structure FramedCapDetectionInputs (G : DerivedGluingTheory ℂ) where
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
   /-- C10: geometric cap-lift, framed-slide, and horizontal cylinder-cut realization inputs. -/
   c10CapRealization : FramedCapRealizationData c10Sector
-  /-- C10: ordinary and first-jet trace localization (X l.6090–6177). -/
-  c10Trace : PolygonTraceLocalization c10CapRealization.polygon
   /-- C11: page estimates prior to the vacuum-sign boundary (X l.6741–7632). -/
   c11Estimates : PageEstimateData c10CapRealization.polygon
 
@@ -818,7 +816,6 @@ def toDetectionInputs : DetectionInputs G where
   c10Annular := inp.c10Annular
   c10Comparison := inp.c10Comparison
   c10Markings := inp.c10CapRealization.toGeometricModules
-  c10Trace := inp.c10Trace
   c11Estimates := inp.c11Estimates
 
 /-- Assemble `DetectionSetup G` directly from `FramedCapDetectionInputs G`. -/
@@ -916,7 +913,6 @@ def FullDetectionPackage.ofFramedCapRealization
       (congrArg DerivedGluingTheory.gl2 c9Disk ▸ c9.toAnnularComparison c9Vanish))
     (c10SectorData : CleavedSectorData c10)
     (c10CapRealization : FramedCapRealizationData c10SectorData.toPolygonSectorData)
-    (c10TraceData : MatchedArcTraceData c10CapRealization.polygon)
     (c11CubeEstimates : CubePageEstimateData c10CapRealization.polygon) :
     FullDetectionPackage.{u, v} where
   c3 := c3
@@ -932,7 +928,6 @@ def FullDetectionPackage.ofFramedCapRealization
   c10Comparison := c10Comparison
   c10SectorData := c10SectorData
   c10Markings := c10CapRealization.toGeometricModules
-  c10TraceData := c10TraceData
   c11CubeEstimates := c11CubeEstimates
 
 /-- Combined conditional detection input structure replacing `FullDetectionPackage.c10Markings`
@@ -969,8 +964,6 @@ structure FramedCapFullDetectionPackage.{u, v} where
   c10CapRealization : FramedCapRealizationData c10SectorData.toPolygonSectorData
   /-- C10: integral cylinder good-reduction witness over `ℤ` (X l.8121–8125). -/
   c10IntegralReduction : c10CapRealization.IntegralReduction
-  /-- C10: matched-arc trace comparison data discharging `PolygonTraceLocalization`. -/
-  c10TraceData : MatchedArcTraceData c10CapRealization.polygon
   /-- C11: surgery-cube page estimates, cell resolutions, and marked localization. -/
   c11CubeEstimates : CubePageEstimateData c10CapRealization.polygon
 
@@ -982,7 +975,7 @@ variable (P : FramedCapFullDetectionPackage.{u, v})
 def toFullDetectionPackage : FullDetectionPackage.{u, v} :=
   FullDetectionPackage.ofFramedCapRealization P.c3 P.c6 P.c7 P.c8 P.c8WidthReg P.c9 P.c9Disk
     P.c9Vanish P.c10 P.c10Annular P.c10Comparison P.c10SectorData P.c10CapRealization
-    P.c10TraceData P.c11CubeEstimates
+    P.c11CubeEstimates
 
 /-- Assemble `FramedCapDetectionInputs` from `P`. -/
 def toFramedCapDetectionInputs :
@@ -996,7 +989,6 @@ def toFramedCapDetectionInputs :
   c10Annular := P.c10Annular
   c10Comparison := P.c10Comparison
   c10CapRealization := P.c10CapRealization
-  c10Trace := P.c10TraceData.toPolygonTraceLocalization
   c11Estimates := P.c11CubeEstimates.toPageEstimateData
 
 /-- Assemble `DetectionInputs` directly from `P`. -/

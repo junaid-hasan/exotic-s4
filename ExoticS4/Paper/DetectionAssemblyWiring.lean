@@ -320,8 +320,6 @@ structure CubeDetectionConstruction (G : DerivedGluingTheory k) extends Detectio
   sector : PolygonSectorData sewing
   /-- Horizontal cuts, page and polygon markings, and pointed cap comparisons. -/
   modules : SeamVolume.GeometricModules sector
-  /-- The independent ordinary and first-jet trace comparison. -/
-  traceLocalization : PolygonTraceLocalization modules.polygon
   /-- Surgery-cube C11 page estimates prior to the vacuum-sign boundary. -/
   cubeEstimates : CubePageEstimateData modules.polygon
 
@@ -334,7 +332,6 @@ def toDetectionConstruction : DetectionConstruction G where
   toDetectionGeometry := d.toDetectionGeometry
   sector := d.sector
   modules := d.modules
-  traceLocalization := d.traceLocalization
   estimates := d.cubeEstimates.toPageEstimateData
 
 /-- Assemble `DetectionSetup G` directly from `CubeDetectionConstruction G`. -/
@@ -408,8 +405,6 @@ structure CubeDetectionInputs (G : DerivedGluingTheory ℂ) where
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9Comparison
   /-- C10: horizontal cuts and geometric module markings (X 8096–8127). -/
   c10Markings : SeamVolume.GeometricModules c10Sector
-  /-- C10: ordinary and first-jet trace localization (X 6090–6177). -/
-  c10Trace : PolygonTraceLocalization c10Markings.polygon
   /-- C11: surgery-cube page estimates before the vacuum-sign boundary (X 6741–7632). -/
   c11CubeEstimates : CubePageEstimateData c10Markings.polygon
 
@@ -428,7 +423,6 @@ def toDetectionInputs : DetectionInputs G where
   c10Annular := inputs.c10Annular
   c10Comparison := inputs.c10Comparison
   c10Markings := inputs.c10Markings
-  c10Trace := inputs.c10Trace
   c11Estimates := inputs.c11CubeEstimates.toPageEstimateData
 
 /-- Assemble `DetectionSetup G` directly from `CubeDetectionInputs G`. -/
@@ -748,7 +742,6 @@ def DetectionInputs.ofBoundedHeartComparison (p : AnnularComparisonPlacement.{u,
     (c10Annular : c10Sector.annular = p.annularTheoryOfBoundedHeart B)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = p.annularComparisonOfBoundedHeart B)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11Estimates : PageEstimateData c10Markings.polygon) :
     DetectionInputs p.disk where
   c6 := c6
@@ -760,7 +753,6 @@ def DetectionInputs.ofBoundedHeartComparison (p : AnnularComparisonPlacement.{u,
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11Estimates := c11Estimates
 
 /-- Construct `CubeDetectionInputs p.disk` by supplying `(c9, c9Comparison)` directly from an
@@ -778,7 +770,6 @@ def CubeDetectionInputs.ofBoundedHeartComparison (p : AnnularComparisonPlacement
     (c10Annular : c10Sector.annular = p.annularTheoryOfBoundedHeart B)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = p.annularComparisonOfBoundedHeart B)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     CubeDetectionInputs p.disk where
   c6 := c6
@@ -790,7 +781,6 @@ def CubeDetectionInputs.ofBoundedHeartComparison (p : AnnularComparisonPlacement
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 /-- Complete C9 assembly package on a fixed `DerivedGluingTheory k`, combining
@@ -1129,8 +1119,6 @@ structure AssembledDetectionInputs.{u, v, w, w', w''} where
   c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison
   /-- C10: horizontal cylinder cuts and geometric module markings. -/
   c10Markings : SeamVolume.GeometricModules c10Sector
-  /-- C10: ordinary and first-jet trace localization. -/
-  c10Trace : PolygonTraceLocalization c10Markings.polygon
   /-- C11: surgery-cube page estimates, cell resolutions, and marked localization. -/
   c11CubeEstimates : CubePageEstimateData c10Markings.polygon
 
@@ -1152,7 +1140,6 @@ def ofNonIdentityVariables.{u, v, w, w', w''}
     (c10Annular : c10Sector.annular = c9.toAnnularTheory)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     AssembledDetectionInputs.{u, v, w, w', w''} where
   c3 := c3
@@ -1166,7 +1153,6 @@ def ofNonIdentityVariables.{u, v, w, w', w''}
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 /-- Construct `AssembledDetectionInputs` from tensor presentations of ordinary tuple Homs and
@@ -1199,7 +1185,6 @@ def ofFace.{u, v, w, w', w''}
     (c10Annular : c10Sector.annular = c9.toAnnularTheory)
     (c10Comparison : (c10Annular ▸ c10Sector.annularTie) = c9.toAnnularComparison)
     (c10Markings : SeamVolume.GeometricModules c10Sector)
-    (c10Trace : PolygonTraceLocalization c10Markings.polygon)
     (c11CubeEstimates : CubePageEstimateData c10Markings.polygon) :
     AssembledDetectionInputs.{u, v, w, w', w''} where
   c3 := c3
@@ -1213,7 +1198,6 @@ def ofFace.{u, v, w, w', w''}
   c10Annular := c10Annular
   c10Comparison := c10Comparison
   c10Markings := c10Markings
-  c10Trace := c10Trace
   c11CubeEstimates := c11CubeEstimates
 
 variable (A : AssembledDetectionInputs.{u, v, w, w', w''})
@@ -1242,7 +1226,6 @@ def toCubeDetectionInputs : CubeDetectionInputs A.toDerivedGluingTheory where
   c10Annular := A.c10Annular
   c10Comparison := A.c10Comparison
   c10Markings := A.c10Markings
-  c10Trace := A.c10Trace
   c11CubeEstimates := A.c11CubeEstimates
 
 /-- Assemble `DetectionInputs` from `A`. -/

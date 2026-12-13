@@ -1045,6 +1045,8 @@ import ExoticS4.Lib.Homological.DGCat.RightBarCone
 import ExoticS4.Lib.Homological.DGCat.ScalarFunctor
 import ExoticS4.Lib.Homological.DGCat.ScalarLift
 import ExoticS4.Lib.Homological.DGCat.SectorInduction
+import ExoticS4.Lib.Homological.DGCat.SectorVolume
+import ExoticS4.Lib.Homological.DGCat.SectorVolumeIdentities
 import ExoticS4.Lib.Homological.DGCat.SheetProjector
 import ExoticS4.Lib.Homological.DGCat.StrictRelativeBound
 import ExoticS4.Lib.Homological.DGCat.TensorLeftCone
@@ -1986,6 +1988,7 @@ import ExoticS4.Paper.Handles.CableUnitLift
 import ExoticS4.Paper.Handles.CableVacuumTrace
 import ExoticS4.Paper.Handles.CleavedCable
 import ExoticS4.Paper.Handles.CleavedPolygonAssembly
+import ExoticS4.Paper.Handles.CleavedSectorVolume
 import ExoticS4.Paper.Handles.CleavedSkeleta
 import ExoticS4.Paper.Handles.ConstantCuffDensity
 import ExoticS4.Paper.Handles.CuffAdjointChart
