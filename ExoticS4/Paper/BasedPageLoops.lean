@@ -23,6 +23,17 @@ structure BasedPageLoops (pin : MatchedPin k B) where
   tail : ∀ i, Path (pin.marking i).bar.space.basepoint
     ((pin.marking i).splitting.surface.incl (base i))
 
+/-- Choose page basepoints and basing paths using connectedness of the Heegaard surfaces
+and path connectedness of the marked bars (X l.1991–2004). -/
+def BasedPageLoops.ofMatchedPin (pin : MatchedPin k B) : BasedPageLoops pin where
+  base := fun _i => Classical.arbitrary _
+  tail := fun i =>
+    letI : LocallyPathConnectedSpace (pin.marking i).bar.space.carrier :=
+      ChartedSpace.locallyPathConnectedSpace (ℂ × ℝ) _
+    letI : PathConnectedSpace (pin.marking i).bar.space.carrier :=
+      pathConnectedSpace_iff_connectedSpace.mpr inferInstance
+    PathConnectedSpace.somePath _ _
+
 /-- Include a page loop and transport it by the specified basing path. -/
 def BasedPageLoops.read (D : BasedPageLoops pin) (i : Fin 3) (p : Path (D.base i) (D.base i)) :
     B.H i :=

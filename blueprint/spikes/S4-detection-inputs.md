@@ -93,8 +93,11 @@ Two concrete obstructions rule out using `AnnularAssemblyInputs` (`DetectionAsse
 `FullDetectionBridge.SatellitePinData` (`FullDetectionBridge.lean:255–349`) still asks the caller to supply `pinData : MatchedPinData ℂ (satelliteBarGroups ...)` and `affineRigid : pinData.AffineRigid`. However, `ExoticS4/Paper/Characters/ComplexRigidPin.lean` (already on `main`) proves unconditionally (`exists_two_prime_rigid_matchedPin_complex_rat`, lines 260–277, using the Steinitz transcendence-basis embedding `#TwoPrimePinField ≤ 𝔠`) that there exist distinct odd primes `5 ≤ p₁ < p₂` and a rigid, affine-rigid, realizable `pin₀ : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)` directly over `ℂ`.
 
 Combined with `DetectionPin.ofComplexTwoPrimePin` (`ComplexRigidPin.lean:342–352`), this **completely eliminates** `MatchedPinData` and `AffineRigid` from `DetectionInputs` for those primes: once `p₁, p₂` and `pin₀` are chosen unconditionally, C7 reduces strictly to:
-- `marking : ∀ i, PlacedBarNarrowMarking (k := ℂ) m i ((pin₀.transport m.groups.bars.symm).ρ i)` (the Heegaard splitting, pants decomposition, and multiplicative independence of cuff eigenvalue ratios; Proposition 3.4, X 1330–1468), and
-- `base`, `tail` (based representatives of the page loops, `BasedPageLoops`, X 1998–2004).
+- `marking : ∀ i, PlacedBarNarrowMarking (k := ℂ) m i ((pin₀.transport m.groups.bars.symm).ρ i)` (the Heegaard splitting, pants decomposition, and multiplicative independence of cuff eigenvalue ratios; Proposition 3.4, X 1456–1629).
+
+`BasedPageLoops.ofMatchedPin` chooses `base` and `tail` automatically from connectedness of the
+surface and connectedness and local path connectedness of the marked bar (X 1998–2004).
+`ReducedDetectionPin.toDetectionPin` consumes this construction, so basing adds no remaining input.
 
 Note on the quantifier order: fixing `(p₁, p₂, pin₀)` *before* constructing `m : DetectionManifold` is faithful to the paper (X 1103–1116, 1330–1468), provided `p₁, p₂` can be chosen arbitrarily large if any later prime exclusion is needed (`exists_two_prime_rigid_matchedPin_complex_rat N P hP` already allows arbitrary `N` and arbitrary nonzero peripheral polynomial `P`, and `exists_detectionSetup` works in characteristic zero over `ℂ` where no finite-characteristic prime exclusion is required).
 
@@ -128,7 +131,7 @@ Combining **only** the genuine, satisfiable, zero-unconsumed-obligation reductio
 2. **C7 pin algebra (unconditionally proved on `main`):** obtain `(p₁, p₂, hp₁, hp₂, pin₀)` with `5 ≤ p₁ < p₂`, `p₁.Prime`, `p₂.Prime`, `pin₀ : MatchedPinData ℂ (satelliteBarGroups p₁ p₂ hp₁ hp₂)`, and `pin₀.Rigid` from `Characters.exists_two_prime_rigid_matchedPin_complex_rat 5 1 one_ne_zero` (`ComplexRigidPin.lean`).
 3. **Smallest faithful remaining input record `ReducedDetectionInputs G p₁ p₂ hp₁ hp₂ pin₀`:**
    - **C6 (`KnotBarSphere` minus `euler` + `SphereGroupMarking`):** smooth knot-bar 4-manifold on the fixed primes `(p₁, p₂)` with `KnotBarEulerCover` (discharging `eulerChar4 X = 2` via Mayer–Vietoris) and `SphereGroupMarking`.
-   - **C7 (geometry only):** `PlacedBarNarrowMarking` for the transported complex pin `pin₀.transport groups.bars.symm`, plus `base`/`tail` (`BasedPageLoops`). `MatchedPinData`, `AffineRigid`, and `pin_bar` are completely discharged.
+   - **C7 (geometry only):** `PlacedBarNarrowMarking` for the transported complex pin `pin₀.transport groups.bars.symm`, with page basing supplied by `BasedPageLoops.ofMatchedPin`. `MatchedPinData`, `AffineRigid`, and `pin_bar` are completely discharged.
    - **C8 (`BallComparison` + `VacuumSewing` + `DetectionPageSewing`):** replaces `RationalFillingComparison` (6 fields) with `RationalFillingComparison.ofBallComparison`'s 4 ball-level fields (`rational`, `label`, `label_grade`, `ball_eq`).
    - **C9 + C10 (`CleavedPolygonPackage` + sector fields + `GeometricModules` + `ofMatchedArcs` trace fields):** replaces `PolygonData` with `CleavedPolygonPackage` (discharging `afDomain`, `thm_10_6_N`, `word`, `skel`, `v0_lowest`), keeps the 5 sector fields of `PolygonSectorData` (noting `c9`/`c9Comparison` are already projected from `c10Sector.annular`/`annularTie`), keeps `SeamVolume.GeometricModules` directly (without `FramedCapRealizationData` or `BankReadingModulesData`), and replaces `PolygonTraceLocalization` (15 fields) with the 6 non-algebraic inputs of `PolygonTraceLocalization.ofMatchedArcs`.
    - **C11 (`CubePageEstimateData`):** replaces `PageEstimateData.pageTests` with `nonpositiveR3o` + `CubeSupportInputs` (discharging `BottomLayer`, `StackFactors`, `TubeReduction.proj_ne`, and negative-fiber filtrations via `SurgeryCubeFiltration` and `SwitchedSurgeryCube`), while keeping `resK`, `resCone`, `markedLocalization`, and diagram (13.1).
@@ -169,11 +172,12 @@ Given the unconditionally obtained rational local gluing theory `G₀ : DerivedG
    - A rank-4 free basis `freeBasis` of `π₁(W, base)` (Theorem 2.2 at a single basepoint).
    - Four pairwise disjoint smooth annular polygon-cap collars `caps : PolygonCapClosureData W base freeBasis` with closed attaching graphs, a compact exterior core covering `W` together with the truncated caps, and based readings of the four positive cap meridians onto `freeBasis` up to conjugacy.
    - An orientation `o` and smooth separating cut `cutY` along `Y = ∂O` on the glued closed manifold `caps.closedManifold` placing all four caps strictly on the positive side of `cutY`.
-   - Three smoothly embedded open handle bars `S¹ × H_i ↪ caps.closedManifold` on the bar side of `cutY` whose 3-manifold factors carry marked fundamental-group identifications with `satelliteBarGroups p₁ p₂`. (Note: `KnotBarSphereAssembly.lean` already builds the 4-bar exterior `W`, proves `χ(W) = 2`, proves `π₁(W)` is free on the polygon words, and constructs the product bar `45` marking; what remains in C6 is constructing the two satellite knot-bar pieces `H₁₂, H₀₃`, their meridian-subdivision collars on `W`, and the separating cut `cutY`, and making that four-bar stack `module`-compatible.)
+   - Three smoothly embedded open handle bars `S¹ × H_i ↪ caps.closedManifold` on the bar side of `cutY` whose 3-manifold factors carry marked fundamental-group identifications with `satelliteBarGroups p₁ p₂`. (Note: `FourBarSphereAssembly.lean` builds the 4-bar exterior `W` from supplied bar pieces, proves `χ(W) = 2`, proves `π₁(W)` is free, identifies the polygon meridians with that basis when their subdivision and placement are supplied, and constructs the product bar `45` marking. This stack is now module-compatible below Detection. The satellite boundary/peripheral markings for `H₁₂, H₀₃`, their meridian-subdivision collars on `W`, and the separating cut `cutY` remain; see §6.3.)
 
-2. **C7 — Narrow Heegaard/pants geometry and page-loop basing on the placed bars (`ReducedDetectionPin`, X 1330–1468, 1998–2004):**
-   - For each of the three placed bars `i : Fin 3`, a `PlacedBarNarrowMarking` for the transported complex representation `pin₀.ρ i`: an embedded genus-2 Heegaard surface, a pants decomposition of its cuffs, and verification that the cuff holonomy eigenvalue ratios are multiplicatively independent modulo algebraic constants (Proposition 3.4).
-   - A basepoint on each Heegaard surface and a basing path from the placed bar's basepoint to that surface (`base`, `tail`, yielding `BasedPageLoops`).
+2. **C7 — Narrow Heegaard/pants geometry on the placed bars (`ReducedDetectionPin`, X 1456–1629):**
+   - For each of the three placed bars `i : Fin 3`, a `PlacedBarNarrowMarking` for the transported complex representation `pin₀.ρ i`: an embedded Heegaard surface of genus at least two, complete disk systems, a pants decomposition with the prescribed cuff words, and verification that the cuff holonomy eigenvalue ratios are multiplicatively independent modulo algebraic constants (Proposition 3.4).
+   - Satellite bars may require stabilization (X 1459–1461). The boundary-parallel genus-two surface without stabilization is asserted for the product bar (X 1474–1475, 1619–1629).
+   - Page basepoints and tails are now constructed by `BasedPageLoops.ofMatchedPin` and consumed by `ReducedDetectionPin.toDetectionPin`; they are no longer fields of `ReducedDetectionPin`.
 
 3. **C8 — Vacuum sewing and three-page refinement (`ReducedDetectionVacuum`, X 1984–2028, 8164–8169):**
    - `sewing : VacuumSewing (G₀.baseChange ℂ) sphere pin`: the chosen closed evaluation on `(X, o, cutY)`, the width-zero localization `R` and modules `N, K` with vacuum cycle `kO`, slot algebras and functors, signed width tests, and the map `toClv` intertwining parallel torus-pair insertions.
@@ -218,3 +222,25 @@ This does not construct a witness of `ReducedDetectionManifold`. In particular:
 These are remaining formalization requirements, not newly identified errors in the
 paper. In particular the conditional constructors must not be cited as proofs of
 their own input data.
+
+### 6.4. Page basing and the remaining C7 marking construction
+
+`BasedPageLoops.ofMatchedPin` constructs the choices used at X 1998–2004 for every
+`MatchedPin`: the surface is nonempty because it is connected, and the marked bar is
+path connected because it is a connected manifold modeled on `ℂ × ℝ`.
+`ReducedDetectionPin` now asks only for placed narrow markings. The choices of paths
+are noncanonical, as permitted by the definition of the based loop tests; any later
+sewing comparison still uses the resulting chosen pin and loops.
+
+This does not construct `PlacedBarNarrowMarking`. The product-bar splitting
+`ProductBar.roundedBarHeegaardSplitting` and the theta-trace independence results
+are available separately, but must be compared on the same embedded pants and based
+cuffs before they supply the marking. For the satellite bars, the stabilized
+Heegaard splittings, complete disk systems, embedded pants, and realization of the
+selected word matrices on those cuffs remain to be constructed. The cycle-face
+independence theorems are conditional on matching these actual cuffs with the
+certified words; whole-bar density and affine rigidity alone do not give that match.
+These are the existing placement and full-component requirements recorded in
+PI-040 (X 1445–1455, 1489–1522, 1567–1575, 1604–1629) and PI-042 (X 1595–1618).
+No new paper error is asserted here. The correction from genus two to possibly
+stabilized genus corrects the earlier continuation note, not Proposition 3.4.
