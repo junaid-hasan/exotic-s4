@@ -2,6 +2,9 @@ name = "exotic-s4"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["ExoticS4"]
+# Store every built artifact of this package in the machine-wide Lake cache, so
+# worktrees and CI runs reuse oleans by content hash instead of rebuilding them.
+enableArtifactCache = true
 # Silence the per-import "designed for use with the module system" warning; Lake replays it
 # for every dependent job, which floods CI logs (over a million lines) and kills the runner.
 allowNonModules = true
