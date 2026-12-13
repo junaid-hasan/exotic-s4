@@ -106,6 +106,10 @@ import ExoticS4.Lib.Algebra.SectorIdempotents
 import ExoticS4.Lib.Algebra.SeparabilityTranslation
 import ExoticS4.Lib.Algebra.ShearModule
 import ExoticS4.Lib.Algebra.SignIdempotents
+import ExoticS4.Lib.Algebra.Sl2CasimirSplitting
+import ExoticS4.Lib.Algebra.Sl2Module
+import ExoticS4.Lib.Algebra.Sl2WhiteheadLevi
+import ExoticS4.Lib.Algebra.Sl2WhiteheadWeyl
 import ExoticS4.Lib.Algebra.SmoothJetBundleHensel
 import ExoticS4.Lib.Algebra.SmoothJetBundleIso
 import ExoticS4.Lib.Algebra.SmoothJetBundles
