@@ -472,8 +472,9 @@ theorem exists_residue_transfer_cutoff (pkg : GoodPrimeSequencePackage k sign po
 
 end GoodPrimeSequencePackage
 
-/-- Unconditional assembly of `GoodPrimeSequencePackage` from
-`DoubleTwist.exists_periodic_prime_twist_sequence` (paper X, Proposition 3.3, lines 1327–1417). -/
+/-- Existence of `GoodPrimeSequencePackage` from `DoubleTwist.exists_periodic_prime_twist_sequence`
+given `Field k`, `CharZero k`, `IsAlgClosed k`, signs `±1`, nonzero powers, and nonzero test
+polynomials `T` (paper X, Proposition 3.3, lines 1327–1417). -/
 theorem exists_goodPrimeSequencePackage (k : Type) [Field k] [CharZero k] [IsAlgClosed k]
     (N B L : ℕ) (sign power : ℕ → ℤ) (hsign : ∀ p, sign p = 1 ∨ sign p = -1)
     (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0)
@@ -855,7 +856,7 @@ structure DetectionPrimesCertificate where
         (multiplicity 41 ((family.right i - 1) / 2)))
       Filter.atTop Filter.atTop
 
-/-- Unconditional concrete certificate for `DetectionPrimes` (`279047`, `20173`, `ℓ = 41`). -/
+/-- Concrete certificate for `DetectionPrimes` (`279047`, `20173`, `ℓ = 41`). -/
 noncomputable def detectionPrimesCertificate : DetectionPrimesCertificate :=
   have hadm := DetectionPrimes.admissible
   have hper := DetectionPrimes.periodic

@@ -491,7 +491,7 @@ theorem DetectionManifold.handle_fg (m : DetectionManifold) :
   have := Characters.satelliteBarGroups_handle_fg m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂
   exact m.groups.bars.group_fg 2
 
-/-- Every `MatchedPinData` on the bars of a `DetectionManifold` is unconditionally realizable
+/-- Every `MatchedPinData` on the bars of a `DetectionManifold m` is realizable
 (paper X, lines 2130–2138), by transporting `satellitePin_realizable` across `m.groups.bars`. -/
 theorem DetectionManifold.pin_realizable (m : DetectionManifold)
     (pin : MatchedPinData k m.sphere.bars) : pin.Realizable := by
@@ -499,7 +499,7 @@ theorem DetectionManifold.pin_realizable (m : DetectionManifold)
     Characters.satellitePin_realizable (pin.transport m.groups.bars)
   simpa only [MatchedPinData.transport_symm_transport] using hsat.transport m.groups.bars.symm
 
-/-- Every `DetectionPin` on a `DetectionManifold` has the realization property unconditionally. -/
+/-- Given `D : DetectionPin (k := k) m`, its underlying `MatchedPinData` is realizable. -/
 theorem DetectionPin.realizable {m : DetectionManifold} (D : DetectionPin (k := k) m) :
     D.pin.toMatchedPinData.Realizable :=
   m.pin_realizable D.pin.toMatchedPinData
@@ -507,7 +507,7 @@ theorem DetectionPin.realizable {m : DetectionManifold} (D : DetectionPin (k := 
 open Characters.SL2 Characters.MatchedPoint Characters.MatchedCoordinateRing
 open scoped PowerSeries LaurentSeries
 
-/-- Unconditional finite-word pole exclusion on any `DetectionPin m` over any Noetherian ring `R`
+/-- Finite-word pole exclusion given `D : DetectionPin (k := k) m` over any Noetherian ring `R`
 (paper X, lines 2166–2219). -/
 theorem DetectionPin.exists_finite_pole_test {m : DetectionManifold} (D : DetectionPin (k := k) m)
     (R : Type) [CommRing R] [IsNoetherianRing R] :
@@ -529,8 +529,8 @@ theorem DetectionPin.exists_finite_pole_test {m : DetectionManifold} (D : Detect
   Characters.exists_finite_pole_test_of_realizable D.pin.toMatchedPinData D.pin.affineRigid
     D.realizable R m.piece_fg m.handle_fg
 
-/-- **Unconditional pole exclusion for any finite collection of `BasedPageLoops.Words` on a
-`DetectionPin`** (paper X, lines 1998–2024, 2166–2219).
+/-- **Pole exclusion for any finite collection of `BasedPageLoops.Words`, given
+`D : DetectionPin (k := k) m`** (paper X, lines 1998–2024, 2166–2219).
 
 Given any finite set `W : Finset D.loops.Words` and any Noetherian ring `R`, there is a finite
 generating set `s` of external words of `m.sphere.bars` containing the external-word representative

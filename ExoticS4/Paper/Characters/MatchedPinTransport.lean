@@ -669,8 +669,9 @@ namespace Characters
 open SL2 KnotBar.Satellite SweepAlgebra MatchedPoint MatchedCoordinateRing
 open scoped PowerSeries LaurentSeries
 
-/-- Unconditional finite-word pole exclusion for any affine-rigid, realizable `MatchedPinData` on
-finitely generated constituent and handlebody groups (paper X, lines 2130–2219). -/
+/-- Finite-word pole exclusion given an affine-rigid, realizable `MatchedPinData` on finitely
+generated constituent and handlebody groups (`rigid`, `hreal`, `hfg`, `handle`) over a Noetherian
+ring `R` (paper X, lines 2130–2219). -/
 theorem exists_finite_pole_test_of_realizable {B : BarGroups} {k : Type} [Field k] [CharZero k]
     (pin : MatchedPinData k B) (rigid : pin.AffineRigid) (hreal : pin.Realizable)
     (R : Type) [CommRing R] [IsNoetherianRing R]
@@ -755,8 +756,7 @@ avoiding `P` such that for EVERY `B : BarGroups`, EVERY marked equivalence
 - the generic-point realization property (`pin.Realizable`);
 - whole-bar Zariski density on all three bars of `B` over `L`;
 - nonzero tangent differentials for all four polygon traces `(x, y, X, Y)` over `L`;
-- unconditional finite-word pole exclusion and `ExternalAlgebra` integrality over every Noetherian
-  ring `R`. -/
+- finite-word pole exclusion and `ExternalAlgebra` integrality over every Noetherian ring `R`. -/
 theorem exists_two_prime_rigid_matchedPin_transport (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)

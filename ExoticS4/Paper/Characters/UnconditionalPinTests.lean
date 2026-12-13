@@ -6,20 +6,20 @@ import ExoticS4.Paper.Characters.ProjectiveOrbitTraceTest
 import Mathlib.RingTheory.NoetherNormalization
 
 /-!
-# Unconditional pin-slice test points and projective prescriptions
+# Pin-slice test points and projective prescriptions via Bombieri's lower bound
 
 Combine Bombieri's uniform Hasse–Weil lower bound (`BombieriLowerBound`), the
 normalized curve model of a pin slice (`PinSliceModel`), the trace-chart test
 estimates (`PinSliceTests`, `PinProjectiveTests`), and the squared-word orbit
-exclusion (`ProjectiveOrbitTraceTest`) to discharge the `PinSliceHasseWeilLowerBound`
-hypothesis unconditionally across all finite extensions of the constant field
+exclusion (`ProjectiveOrbitTraceTest`) to prove `PinSliceHasseWeilLowerBound`
+for normal finite-type models of algebraic function fields over finite fields
 (I.24, X l.1523–1558, l.1567–1603).
 
-The final theorems wire `exists_normalized_pin_slice` end-to-end from a
-finite-type integral domain over `ZMod 41` (and specifically `pinResidueAlgebra`)
-to simultaneous primitive trace generation, large meridian orders, and
-simultaneous projective surjectivity in all six zones over distinct odd-degree
-extensions of a common finite field of constants.
+The final theorems apply `exists_normalized_pin_slice` to a finite-type integral domain over
+`ZMod 41` (and specifically `pinResidueAlgebra`), given transcendental zone/meridian traces and
+unit squared-word defects, producing simultaneous primitive trace generation, large meridian
+orders, and projective surjectivity in all six zones over distinct odd-degree extensions of a
+common finite field of constants.
 -/
 
 namespace ExoticS4.Characters.Marking
@@ -62,9 +62,9 @@ theorem isDedekindDomain_of_isFunctionField {B C F : Type*} [Field B]
   exact (isDedekindDomain_iff C F).mpr
     ⟨inferInstance, inferInstance, hdimC, fun {_} ↦ (isIntegrallyClosed_iff F).mp inferInstance⟩
 
-/-- Unconditional form of `exists_pinSliceHasseWeilLowerBound_away` for any normal
-finite-type affine model `C` of an algebraic function field `F` over its exact
-finite field of constants `B` (X l.1537–1545). -/
+/-- Version of `exists_pinSliceHasseWeilLowerBound_away` for a normal finite-type affine model
+`C` of an algebraic function field `F` over its exact finite field of constants `B` (`hF`, `hex`,
+`hs`; X l.1537–1545). -/
 theorem exists_pinSliceHasseWeilLowerBound_of_functionField {B C F : Type}
     [Field B] [Finite B] [CommRing C] [Algebra B C] [Algebra.FiniteType B C]
     [IsIntegrallyClosed C] [Field F] [Algebra B F] [Algebra C F]
@@ -74,9 +74,9 @@ theorem exists_pinSliceHasseWeilLowerBound_of_functionField {B C F : Type}
   have : IsDedekindDomain C := isDedekindDomain_of_isFunctionField hF
   exact exists_pinSliceHasseWeilLowerBound_away hF hex hs
 
-/-- I.24, X l.1537–1545. Unconditional form of `card_pin_tests_of_trace_charts` on
-a principal open `Localization.Away s` of a normalized curve model `C` over its
-exact finite field of constants `B` of characteristic 41. -/
+/-- I.24, X l.1537–1545. Version of `card_pin_tests_of_trace_charts` on a principal open
+`Localization.Away s` of a normalized curve model `C` over its exact finite field of constants
+`B` of characteristic 41 (discharging `PinSliceHasseWeilLowerBound` via Bombieri's bound). -/
 theorem card_pin_tests_of_functionField {B C F : Type} [Field B] [Finite B] [CharP B 41]
     [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
     [Field F] [Algebra B F] [Algebra C F] [IsScalarTower B C F] [IsFractionRing C F]
@@ -90,9 +90,10 @@ theorem card_pin_tests_of_functionField {B C F : Type} [Field B] [Finite B] [Cha
   obtain ⟨g, R, hcount⟩ := exists_pinSliceHasseWeilLowerBound_of_functionField hF hex hs
   exact card_pin_tests_of_trace_charts s trace chart g R hcount
 
-/-- I.24, X l.1537–1551. Unconditional form of `card_pin_large_order_tests_of_trace_charts`
-on a principal open `Localization.Away s` of a normalized curve model `C` over its
-exact finite field of constants `B` of characteristic 41. -/
+/-- I.24, X l.1537–1551. Version of `card_pin_large_order_tests_of_trace_charts` on a principal
+open `Localization.Away s` of a normalized curve model `C` over its exact finite field of
+constants `B` of characteristic 41 (discharging `PinSliceHasseWeilLowerBound` via Bombieri's
+bound). -/
 theorem card_pin_large_order_tests_of_functionField {B C F : Type}
     [Field B] [Finite B] [CharP B 41]
     [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
@@ -113,9 +114,10 @@ theorem card_pin_large_order_tests_of_functionField {B C F : Type}
   obtain ⟨g, R, hcount⟩ := exists_pinSliceHasseWeilLowerBound_of_functionField hF hex hs
   exact card_pin_large_order_tests_of_trace_charts s trace eigenvalue chart meridianChart g R hcount
 
-/-- I.24, X l.1537–1552. Unconditional form of `card_pin_projective_tests_of_trace_charts`
-on a principal open `Localization.Away s` of a normalized curve model `C` over its
-exact finite field of constants `B` of characteristic 41. -/
+/-- I.24, X l.1537–1552. Version of `card_pin_projective_tests_of_trace_charts` on a principal
+open `Localization.Away s` of a normalized curve model `C` over its exact finite field of
+constants `B` of characteristic 41 (discharging `PinSliceHasseWeilLowerBound` via Bombieri's
+bound). -/
 theorem card_pin_projective_tests_of_functionField {B C F : Type}
     [Field B] [Finite B] [CharP B 41]
     [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
@@ -152,9 +154,10 @@ theorem card_pin_projective_tests_of_functionField {B C F : Type}
   exact card_pin_projective_tests_of_trace_charts s trace eigenvalue chart meridian meridianChart
     ρ word shared hEigen hWord hOpen g R hcount
 
-/-- I.24, X l.1537–1552. Unconditional form of `card_pin_projective_tests_of_unit_word_defects`
-on a principal open `Localization.Away s` of a normalized curve model `C` over its
-exact finite field of constants `B` of characteristic 41. -/
+/-- I.24, X l.1537–1552. Version of `card_pin_projective_tests_of_unit_word_defects` on a
+principal open `Localization.Away s` of a normalized curve model `C` over its exact finite field
+of constants `B` of characteristic 41 (discharging `PinSliceHasseWeilLowerBound` via Bombieri's
+bound). -/
 theorem card_pin_projective_tests_of_unit_word_defects_of_functionField {B C F : Type}
     [Field B] [Finite B] [CharP B 41]
     [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
@@ -187,9 +190,10 @@ theorem card_pin_projective_tests_of_unit_word_defects_of_functionField {B C F :
   exact card_pin_projective_tests_of_unit_word_defects s trace eigenvalue chart meridian
     meridianChart ρ word shared hEigen hWord u v htest g R hcount
 
-/-- I.24, X l.1537–1558 and l.1591–1603. Unconditional form of
-`exists_pin_projective_prescriptions_with_meridian_orders` on a normalized curve
-model `C` over its exact finite field of constants `B` of characteristic 41. -/
+/-- I.24, X l.1537–1558 and l.1591–1603. Version of
+`exists_pin_projective_prescriptions_with_meridian_orders` on a normalized curve model `C` over
+its exact finite field of constants `B` of characteristic 41 (discharging
+`PinSliceHasseWeilLowerBound` via Bombieri's bound). -/
 theorem exists_pin_projective_prescriptions_with_meridian_orders_of_functionField {B C F : Type}
     [Field B] [Finite B] [CharP B 41]
     [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
@@ -225,9 +229,9 @@ theorem exists_pin_projective_prescriptions_with_meridian_orders_of_functionFiel
   exact exists_pin_projective_prescriptions_with_meridian_orders s trace eigenvalue chart meridian
     meridianChart ρ word shared hEigen hWord hOpen g R hcount m minDegree
 
-/-- I.24, X l.1537–1558 and l.1591–1603. Unconditional form of
-`exists_pin_projective_prescriptions` on a normalized curve model `C` over its
-exact finite field of constants `B` of characteristic 41. -/
+/-- I.24, X l.1537–1558 and l.1591–1603. Version of `exists_pin_projective_prescriptions` on a
+normalized curve model `C` over its exact finite field of constants `B` of characteristic 41
+(discharging `PinSliceHasseWeilLowerBound` via Bombieri's bound). -/
 theorem exists_pin_projective_prescriptions_of_functionField {B C F : Type}
     [Field B] [Finite B] [CharP B 41]
     [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
@@ -393,11 +397,10 @@ private theorem exists_pin_projective_prescriptions_of_slice_model'
     instC instBC instCF hCtype hCnormal hCfrac htower hF hex σ s hs Γ _
     trace meridian eigenvalue hEigen chart meridianChart ρ word shared hWord u v htest m minDegree
 
-/-- I.24, X l.1523–1558 and l.1591–1603. End-to-end unconditional specialization on
-any finite-type integral domain `A` over `ZMod 41` carrying six transcendental zone
-traces, four meridian matrices with unit eigenvalues and transcendental squared
-traces, and six zone representations with shared meridian words and unit
-squared-word defects.
+/-- I.24, X l.1523–1558 and l.1591–1603. Specialization given a finite-type integral domain `A`
+over `ZMod 41` carrying six transcendental zone traces, four meridian matrices with unit
+eigenvalues and transcendental squared traces, and six zone representations with shared meridian
+words and unit squared-word defects.
 
 There is a finite field `B` of characteristic 41 such that for every `m` and
 `minDegree`, there exist `d ≥ minDegree` and evaluations into the distinct

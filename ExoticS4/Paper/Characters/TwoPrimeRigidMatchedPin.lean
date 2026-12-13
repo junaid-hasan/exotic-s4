@@ -21,7 +21,7 @@ and the external-rigidity and finite-word pole-exclusion consequences of
    and a `MatchedPinData K (satelliteBarGroups p₁ p₂ hp₁ hp₂)` satisfying `pin.Rigid`,
    `pin.AffineRigid`, `pin.Realizable`, `P(pin.c, pin.C, pin.h, pin.H') ≠ 0`, whole-bar Zariski
    density on all three bars, nonzero tangent differentials on all four polygon traces, and
-   unconditional finite-word pole exclusion over every Noetherian ring `R`.
+   finite-word pole exclusion over every Noetherian ring `R`.
 3. `exists_two_prime_rigid_matchedPin_finite_tests`,
    `exists_infinitely_many_rigid_matchedPin_prime_pairs`, and
    `infinite_rigid_matchedPin_prime_pairs` record the finite-test and infinite-family corollaries.

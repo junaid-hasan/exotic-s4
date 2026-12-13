@@ -399,7 +399,8 @@ theorem n_ne_zero (pkg : DoubleTwistCurveDiscriminantPackage k n) : n ≠ 0 := b
   have := pkg.size_ge_five
   simp [h] at this
 
-/-- Every `DoubleTwistCurveDiscriminantPackage` exists unconditionally whenever `5 ≤ |n|`. -/
+/-- Existence of `DoubleTwistCurveDiscriminantPackage k n` given `hn : 5 ≤ |n|` over an
+algebraically closed field `k` of characteristic zero. -/
 theorem exists_package (hn : 5 ≤ n.natAbs) :
     Nonempty (DoubleTwistCurveDiscriminantPackage k n) := by
   have hn0 : n ≠ 0 := by
@@ -729,8 +730,8 @@ namespace DoubleTwistGenericSpecializationPackage
 
 variable {k : Type u} [Field k] [IsAlgClosed k] [CharZero k] {n m : ℤ}
 
-/-- Unconditional existence of `DoubleTwistGenericSpecializationPackage` whenever `5 ≤ |n|` and
-`m ≠ 0`. -/
+/-- Existence of `DoubleTwistGenericSpecializationPackage k n m` given `hn : 5 ≤ |n|` and
+`hm : m ≠ 0` over an algebraically closed field `k` of characteristic zero. -/
 theorem exists_package (hn : 5 ≤ n.natAbs) (hm : m ≠ 0) :
     Nonempty (DoubleTwistGenericSpecializationPackage k n m) := by
   have hn0 : n ≠ 0 := by rintro rfl; simp at hn
@@ -1608,8 +1609,8 @@ theorem exists_master (hn₁ : 5 ≤ n₁.natAbs) (hn₂ : 5 ≤ n₂.natAbs)
   exact ⟨⟨c1, c2, s1, s2, MatchingEllipticQuarticLaurentPackage.ofDegree36 D,
     MatchingSurfaceRigidityPackage.ofDegree36 D, rfl⟩, rfl, rfl⟩
 
-/-- Certified constructor: for any twist exponents `|n₁|, |n₂| ≥ 5` and nonzero longitude powers
-`m₁, m₂ ≠ 0`, unconditionally builds `DoubleTwistMatchingRigidityMaster` at the certified
+/-- Certified constructor: given twist exponents `5 ≤ |n₁|`, `5 ≤ |n₂|` and nonzero longitude
+powers `m₁ ≠ 0`, `m₂ ≠ 0`, constructs `DoubleTwistMatchingRigidityMaster` at the certified
 specialization `(q, Q, h, H') = (2, 3, 1, 2)`. -/
 theorem exists_certified_master (hn₁ : 5 ≤ n₁.natAbs) (hn₂ : 5 ≤ n₂.natAbs)
     (hm₁ : m₁ ≠ 0) (hm₂ : m₂ ≠ 0) :
@@ -1618,8 +1619,8 @@ theorem exists_certified_master (hn₁ : 5 ≤ n₁.natAbs) (hn₂ : 5 ≤ n₂.
       M.surfaceRigidity.degreeData = Degree36MatchingData.certifiedCharZero k :=
   exists_master hn₁ hn₂ hm₁ hm₂ (Degree36MatchingData.certifiedCharZero k)
 
-/-- **Master Theorem A (Packages 1 + 2 — Double-Twist Rigidity & Generic Specialization):**
-for every twist exponent `|n| ≥ 5` and nonzero longitude power `m ≠ 0`, simultaneously:
+/-- **Double-Twist Rigidity & Generic Specialization (Packages 1 + 2):**
+given `hn : 5 ≤ |n|` and `hm : m ≠ 0` over an algebraically closed characteristic-zero field `k`:
 1. the discriminant has a squarefree hyperelliptic factor `f` with `3 ≤ deg f` and
    `deg C_n = |n|`;
 2. every `k(τ)`-point on the irreducible locus of (3.2)–(3.3) is constant;
@@ -1660,8 +1661,8 @@ theorem master_doubleTwist_constancy_and_generic_realization {n m : ℤ}
   have hpar := W.longitude_parameter_ne_zero hn hm
   exact ⟨htr.1, htr.2 m hm, hpar.2⟩
 
-/-- **Master Theorem B (Packages 3 + 4 — Matching Elliptic-Laurent & Surface Rigidity):**
-for any `Degree36MatchingData k`, simultaneously:
+/-- **Matching Elliptic-Laurent & Surface Rigidity (Packages 3 + 4):**
+given `Degree36MatchingData k`:
 1. the generic binary quartic has nonzero discriminant and its Weil Jacobian is an elliptic curve
    whose `j`-invariant equals `jInvariant` and the Möbius formula `6912 / (4 - J₄² / I³)` of
    degree `36`;
@@ -1765,9 +1766,9 @@ theorem capstone_doubleTwist_matching_rigidity
     exact ⟨F.constant_of_degree36 D.j_degree_eq_36,
       fun hnc => M.surfaceRigidity.no_nonconstant_independent_rational_curve F hnc⟩
 
-/-- **Unconditional Prime-Pair Certified Rigidity Theorem:** for ANY two parameters `p₁, p₂ ≥ 5`
-(with either sign convention `nᵢ = ±2pᵢ`) and ANY nonzero longitude powers `m₁, m₂ ≠ 0`, over
-any algebraically closed field `k` of characteristic zero:
+/-- **Prime-Pair Certified Rigidity Theorem:** given `5 ≤ p₁`, `5 ≤ p₂` (with either sign
+convention `nᵢ = ±2pᵢ`) and nonzero longitude powers `m₁, m₂ ≠ 0`, over any algebraically closed
+field `k` of characteristic zero:
 - both double-twist curves have squarefree discriminants of degree at least `8`, constant
   irreducible `k(τ)`-curves, and formal abelian specialization branches realizing generic
   irreducible `SL₂` representations;

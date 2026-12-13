@@ -413,8 +413,8 @@ structure PSL2AutomorphismData (F : Type*) [Field F] [Finite F] (p : ℕ)
     aut (QuotientGroup.mk g) = QuotientGroup.mk g' →
       g'.val.trace ^ 2 = (g.val.trace ^ 2) ^ p ^ frobExp
 
-/-- Unconditional construction of `PSL2AutomorphismData` for every automorphism
-`φ : PSL(2, F) ≃* PSL(2, F)` over a finite field `F` of characteristic `p`. -/
+/-- Construction of `PSL2AutomorphismData F p` given any automorphism `φ : PSL(2, F) ≃* PSL(2, F)`
+over a finite field `F` of prime characteristic `p`. -/
 theorem exists_psl2AutomorphismData {F : Type*} [Field F] [Finite F] (p : ℕ)
     [Fact p.Prime] [CharP F p] (φ : PSL(2, F) ≃* PSL(2, F)) :
     ∃ D : PSL2AutomorphismData F p, D.aut = φ := by

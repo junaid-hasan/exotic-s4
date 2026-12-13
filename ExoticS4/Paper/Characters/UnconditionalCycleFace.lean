@@ -9,24 +9,25 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 import TauCeti.LinearAlgebra.Matrix.MvPolynomial.Subst
 
 /-!
-# Unconditional cycle-face prescriptions, non-square discriminants, and open avoidance
+# Cycle-face prescriptions, non-square discriminants, and open avoidance
 
-Wire the unconditional mod-41 pin-slice specialization theorems (`UnconditionalPinTests`),
-the concrete rigid matched pin (`ConcreteMatchedPin`, `ConcretePinExternalRigidity`), and
-the basis-free meridian diagonalization (`CycleFaceEigenbasis`) directly into the
-cycle-face pipeline (blueprint I.24; paper X, lines 1471–1473, 1523–1603):
+Connect the mod-41 pin-slice specialization theorems (`UnconditionalPinTests`), the concrete rigid
+matched pin (`ConcreteMatchedPin`, `ConcretePinExternalRigidity`), and basis-free meridian
+diagonalization (`CycleFaceEigenbasis`) for cycle faces (blueprint I.24; paper X, lines
+1471–1473, 1523–1603):
 
-1. **Order-to-regularity bridge:** a unit whose square has order exceeding `1` (in particular
+1. **Order-to-regularity implication:** a unit whose square has order exceeding `1` (in particular
    exceeding `√|E| + 1`) satisfies `(u : E) ^ 2 ≠ 1`.
-2. **Unconditional distinct-field cycle-face trace prescriptions** (X l.1552–1577, 1591–1594):
-   for any `N : ℕ`, a single zone word realizes arbitrary trace pairs `±(s j, t j)` on the two
-   free edges `(w⁻¹, μ * w⁻¹)` simultaneously at `N` distinct odd-degree test fields, without
-   requiring manual pre-diagonalization of `μ`.
-3. **Unconditional two-test non-square cycle-face discriminant products** (X l.1552–1603):
-   over two distinct odd-degree test fields, a zone word produces a discriminant product
-   `d * d'` that is a unit at both test primes, splits at test 0, fails to split at test 1,
-   and is a non-square in the geometric function field `G`, simultaneously across all four
-   shared meridians.
+2. **Distinct-field cycle-face trace prescriptions** (X l.1552–1577, 1591–1594):
+   given the function-field / finite-type trace and unit-defect hypotheses, for any `N : ℕ`, a
+   single zone word realizes arbitrary trace pairs `±(s j, t j)` on the two free edges
+   `(w⁻¹, μ * w⁻¹)` simultaneously at `N` distinct odd-degree test fields, without requiring
+   manual pre-diagonalization of `μ`.
+3. **Two-test non-square cycle-face discriminant products** (X l.1552–1603):
+   given the geometric function-field and unit-defect hypotheses, over two distinct odd-degree
+   test fields, a zone word produces a discriminant product `d * d'` that is a unit at both test
+   primes, splits at test 0, fails to split at test 1, and is a non-square in the geometric
+   function field `G`, simultaneously across all four shared meridians.
 4. **Concrete rigid matched pin cycle-face Zariski-open avoidance** (X l.1471–1473, 1579–1594):
    base-change and conjugation invariance of `SL₂` Zariski density wire
    `MatchedPinData.dense_constituent` directly into `CycleFaceOpen.exists_word_on_cycleFace_open`
@@ -198,9 +199,10 @@ theorem exists_word_on_cycleFace_distinct_tests_of_unit_root {Γ ι : Type*} [Gr
   have htr (i : ι) (g : Γ) : SL2.tr (σ i g) = SL2.tr (ρ i g) := SL2.tr_conj _ _
   exact ⟨w, fun i ↦ by simpa only [htr] using hw i⟩
 
-/-- I.24, X l.1552–1577 and 1591–1594. Unconditional distinct-field cycle-face trace
-prescriptions on a normal finite-type affine model `A` of a function field `F` over its exact
-finite field of constants `B` of characteristic 41.
+/-- I.24, X l.1552–1577 and 1591–1594. Distinct-field cycle-face trace prescriptions, given a
+normal finite-type affine model `A` of a function field `F` over its exact finite field of
+constants `B` of characteristic 41 (`hF`, `hex`), trace charts, unit eigenvalues, and unit
+squared-word defects (`htest`).
 
 For any `N` and `minDegree`, there exist `d ≥ minDegree` and evaluations `ev` into the `N`
 distinct odd-degree extensions `E j = FiniteField.Extension B 41 (2 * (d + j) + 1)` with
@@ -258,10 +260,10 @@ theorem exists_unconditional_cycleFace_trace_prescriptions_of_functionField {B A
   exact exists_word_on_cycleFace_distinct_tests_of_unit_root E
     (four_le_natCard_oddExtension d) (natCard_oddExtension_injective d) ρj hρj μ zj hz hreg s₀ t₀
 
-/-- I.24, X l.1523–1577 and 1591–1594. End-to-end unconditional distinct-field cycle-face trace
-prescriptions from any finite-type integral domain `A` over `ZMod 41` carrying six transcendental
-zone traces, four meridian matrices with unit eigenvalues and transcendental squared traces, and
-six zone representations with shared meridian words and unit squared-word defects. -/
+/-- I.24, X l.1523–1577 and 1591–1594. Distinct-field cycle-face trace prescriptions, given a
+finite-type integral domain `A` over `ZMod 41` carrying six transcendental zone traces, four
+meridian matrices with unit eigenvalues and transcendental squared traces, and six zone
+representations with shared meridian words and unit squared-word defects. -/
 theorem exists_unconditional_cycleFace_trace_prescriptions_of_finiteType
     {A : Type} [CommRing A] [IsDomain A] [Algebra (ZMod 41) A] [Algebra.FiniteType (ZMod 41) A]
     {Γ : Fin 6 → Type} [∀ i, Group (Γ i)]
@@ -315,9 +317,9 @@ end CycleFacePrescriptions
 
 section CycleFaceNonSquare
 
-/-- I.24, X l.1552–1603. Unconditional two-test non-square cycle-face discriminant theorem.
-Wires `exists_pin_projective_prescriptions_with_meridian_orders_of_functionField`
-(`UnconditionalPinTests`) directly into `exists_word_on_cycleFace_of_meridian_root`:
+/-- I.24, X l.1552–1603. Two-test non-square cycle-face discriminant theorem.
+Combines `exists_pin_projective_prescriptions_with_meridian_orders_of_functionField`
+(`UnconditionalPinTests`) with `exists_word_on_cycleFace_of_meridian_root`:
 given a normal finite-type affine model `A` of a function field `C` over its exact finite field
 of constants `B` of characteristic 41 with geometric compositum `G`, six zone groups with unit
 `squareWordDefect`, and four shared meridians with unit eigenvalues `eigenvalue : Fin 4 → Aˣ`,
@@ -574,7 +576,7 @@ theorem exists_word_on_cycleFace_open_of_matchedPin_self {K : Type} [Field K] [C
     · exact hmap (μ * w⁻¹)
   rw [heval, h0, map_zero]
 
-/-- **Unconditional concrete rigid matched pin with cycle-face Zariski-open avoidance**
+/-- **Concrete rigid matched pin with cycle-face Zariski-open avoidance**
 (paper X, Proposition 3.2(1)–(2) and lines 1471–1473, 1579–1594; blueprint I.24).
 
 Combines `ConcreteMatchedPin.exists_concrete_rigid_matchedPin`, `ConcretePinExternalRigidity`,
