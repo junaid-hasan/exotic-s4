@@ -163,6 +163,26 @@ theorem isolated_height_critical {F : FlagFamily M} {s : ℝ}
     with q h hq
   exact by_contra fun ne => h ne (mem_criticalPoints_iff_mfderiv_eq_zero.mpr hq)
 
+/-- On a surface every Morse point has one of the two signatures
+used by the flag classification (F l.587–601). -/
+theorem signature {f : V → ℝ} {x : V} (nd : IsNondegenerateCriticalPoint f x) :
+    FlagDefinite f x ∨ FlagIndefinite f x := by
+  let Q := hessianQuadraticForm f x
+  have rad : Q.radical = ⊥ := nd.hessianQuadraticForm_nondegenerate.radical_eq_bot
+  have diag (v : V) : flagHessian f x v = Q v := by
+    simp [flagHessian, iteratedFDeriv_two_apply, Q, hessianQuadraticForm_apply]
+  by_cases neg : ∃ v, Q v < 0
+  · by_cases pos : ∃ v, 0 < Q v
+    · exact Or.inr (by simpa only [FlagIndefinite, diag] using And.intro neg pos)
+    · have weak : ∀ v, 0 ≤ (-Q) v := fun v => by simpa using le_of_not_gt (fun h => pos ⟨v,h⟩)
+      have strong := (QuadraticForm.posDef_iff_sigNeg_eq_zero_and_radical_eq_bot (-Q)).mpr
+        ⟨(QuadraticForm.forall_nonneg_iff_sigNeg_eq_zero _).mp weak, by simpa using rad⟩
+      exact Or.inl (Or.inr fun v hv => by simpa [diag] using strong v hv)
+  · have weak : ∀ v, 0 ≤ Q v := fun v => le_of_not_gt (fun h => neg ⟨v,h⟩)
+    have strong := (QuadraticForm.posDef_iff_sigNeg_eq_zero_and_radical_eq_bot Q).mpr
+      ⟨(QuadraticForm.forall_nonneg_iff_sigNeg_eq_zero _).mp weak, rad⟩
+    exact Or.inl (Or.inl fun v hv => (diag v).symm ▸ strong v hv)
+
 omit [IsManifold 𝓘(ℝ, V) ∞ M] in
 /-- Away from the branch locus a Morse critical point is an ordinary
 singleton, with definite or indefinite Hessian in the physical source chart
@@ -175,25 +195,6 @@ theorem regularSingle_of_morse {F : FlagFamily M} {s : ℝ}
     (mem_criticalPoints_iff_mfderiv_eq_zero.mpr crit)
   rw [isManifoldNondegenerateCriticalPoint_iff, extChartAt_model_symm_eq_chartAt_symm,
     extChartAt_model_apply_eq_chartAt_apply] at key
-  let f := F.heightInChart p s
-  let x := chartAt V p p
-  let Q := hessianQuadraticForm f x
-  have nd : IsNondegenerateCriticalPoint f x := key
-  have rad : Q.radical = ⊥ := nd.hessianQuadraticForm_nondegenerate.radical_eq_bot
-  have diag (v : V) : flagHessian f x v = Q v := by
-    simp [flagHessian, iteratedFDeriv_two_apply, Q, hessianQuadraticForm_apply]
-  refine Or.inl ⟨crit, imm, ?_⟩
-  change FlagDefinite f x ∨ FlagIndefinite f x
-  by_cases neg : ∃ v, Q v < 0
-  · by_cases pos : ∃ v, 0 < Q v
-    · exact Or.inr (by simpa only [FlagIndefinite, diag] using And.intro neg pos)
-    · have weak : ∀ v, 0 ≤ (-Q) v := fun v => by simpa using le_of_not_gt (fun h => pos ⟨v,h⟩)
-      have strong := (QuadraticForm.posDef_iff_sigNeg_eq_zero_and_radical_eq_bot (-Q)).mpr
-        ⟨(QuadraticForm.forall_nonneg_iff_sigNeg_eq_zero _).mp weak, by simpa using rad⟩
-      exact Or.inl (Or.inr fun v hv => by simpa [diag] using strong v hv)
-  · have weak : ∀ v, 0 ≤ Q v := fun v => le_of_not_gt (fun h => neg ⟨v,h⟩)
-    have strong := (QuadraticForm.posDef_iff_sigNeg_eq_zero_and_radical_eq_bot Q).mpr
-      ⟨(QuadraticForm.forall_nonneg_iff_sigNeg_eq_zero _).mp weak, rad⟩
-    exact Or.inl (Or.inl fun v hv => (diag v).symm ▸ strong v hv)
+  exact Or.inl ⟨crit, imm, signature key⟩
 
 end ExoticS4.Movie.EndpointMorseHeight

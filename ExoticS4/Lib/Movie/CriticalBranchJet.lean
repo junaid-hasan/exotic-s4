@@ -256,7 +256,7 @@ private theorem spatial_pullback {f g : Fin 3 → V → ℝ} {φ : V → V} {x :
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M]
 
-private theorem transition_bijective {j k p : M} (hj : p ∈ (chartAt V j).source)
+theorem transition_bijective {j k p : M} (hj : p ∈ (chartAt V j).source)
     (hk : p ∈ (chartAt V k).source) :
     Bijective (fderiv ℝ (chartAt V k ∘ (chartAt V j).symm) (chartAt V j p)) := by
   let c := chartAt V (M := M)
