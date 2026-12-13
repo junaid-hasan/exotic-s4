@@ -38,6 +38,7 @@ import ExoticS4.Lib.Algebra.ClebschGordanSL2
 import ExoticS4.Lib.Algebra.Commutator
 import ExoticS4.Lib.Algebra.ConilpotentAdams
 import ExoticS4.Lib.Algebra.ConilpotentAdamsTor
+import ExoticS4.Lib.Algebra.ConilpotentAntipode
 import ExoticS4.Lib.Algebra.ConilpotentCoalgebra
 import ExoticS4.Lib.Algebra.ConilpotentPowerSeries
 import ExoticS4.Lib.Algebra.CurrentDerivation
@@ -116,6 +117,7 @@ import ExoticS4.Lib.Algebra.SquareZeroPullback
 import ExoticS4.Lib.Algebra.Support
 import ExoticS4.Lib.Algebra.SurfaceTraceIdentities
 import ExoticS4.Lib.Algebra.SymmetricFrobenius
+import ExoticS4.Lib.Algebra.TakeuchiConvolution
 import ExoticS4.Lib.Algebra.TemperleyLiebAction
 import ExoticS4.Lib.Algebra.TemperleyLiebThree
 import ExoticS4.Lib.Algebra.Toolkit
