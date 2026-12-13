@@ -39,10 +39,22 @@ gives another lift equal to zero at both unit levels. The difference of the
 two lifts is constant on each component and changes by a full turn between
 the levels. Together with `thetaCut_component_cover` this proves the claim.
 
+Each component meets every cuff. For either self cuff the corresponding
+torus coordinate, inverted for the second cuff, has degree one on the band
+sum and is constant on the other self cuff. A homotopy makes this map
+equal to the angular coordinate near the band sum. If both sides of the
+chosen self cuff lay on one component, the signed normal coordinate would
+extend across that self cuff. Multiplication by the absolute transverse
+coordinate near the other self cuff would extend it by zero there.
+Together these maps would give a map from the compact surface to the open
+cylinder with a one-point fibre at which it is a local homeomorphism.
+Its degree would be ±1, contradicting failure of surjectivity.
+Thus `thetaSide` determines every signed half-annulus before the
+parametrizations are chosen (X 1619–1624).
+
 The remaining bar-45 input `HasThetaPantsCharts` asks for a diffeomorphism
 from each of these components to the twice-punctured plane carrying the
-three unit levels to the marked leg circles, with either angular direction.
-Disjointness forces each signed level to occur exactly once.
+three assigned unit levels to the marked legs, with either angular direction.
 `thetaPantsComplement` recovers all fields of `BarPantsComplement` and
 `productThetaComplement` transports it to the placed factor. The global
 parametrizations remain open. The original external cuff represents the

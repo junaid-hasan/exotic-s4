@@ -466,7 +466,7 @@ structure ReducedDetectionPin (m : DetectionManifold)
   knotMarking : ∀ i : Fin 2, PlacedKnotBarGeometricMarking m i
     (Characters.knotBarMarkingWord pin₀ hmer i)
   /-- Planar parametrizations of the two constructed components, with the prescribed
-  leg circles in the fixed annuli (X l.1619–1624). -/
+  leg circles on their assigned sides of the fixed annuli (X l.1619–1624). -/
   productPants : KnotBar.ProductBar.ThetaBand.HasThetaPantsCharts
 
 /-- A reduced C7 constructor for the explicit genus-27 knot-bar pants model. The knot arguments
