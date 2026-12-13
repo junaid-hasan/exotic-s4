@@ -76,6 +76,8 @@ import ExoticS4.Lib.Algebra.ModularGroupPresentation
 import ExoticS4.Lib.Algebra.MultiSquareRootExtension
 import ExoticS4.Lib.Algebra.MultivariateHensel
 import ExoticS4.Lib.Algebra.MultivariateTaylor
+import ExoticS4.Lib.Algebra.NilpotentSquareRoot
+import ExoticS4.Lib.Algebra.NilpotentSquareRoot.SquareRoot
 import ExoticS4.Lib.Algebra.NineWordGram
 import ExoticS4.Lib.Algebra.OffsetFunctional
 import ExoticS4.Lib.Algebra.PantsCharacterAlgebra
