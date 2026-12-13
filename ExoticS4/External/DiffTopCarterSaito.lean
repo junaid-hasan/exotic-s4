@@ -1,7 +1,9 @@
-/- Standard smooth movie completeness, F l.599–605, 1272–1302. -/
 module
 
-public import ExoticS4.Lib.Movie.SmoothMovieFramedSubdivision
+public import ExoticS4.Lib.Movie.Completeness.Endpoints.Deformation
+public import ExoticS4.Lib.Movie.Completeness.Replacement.Resolution
+
+/-! # Smooth movie completeness (F l.599–605, 1272–1302). -/
 
 @[expose] public section
 
@@ -30,16 +32,13 @@ arbitrary supplied syntactic relation.
 
 Paper F 599–605 uses these one-parameter ball changes, exterior isotopies
 and distant exchanges; F 1272–1302 uses their independence after the
-signed evaluator has been supplied. The consumer for full normal germs
-still requires `FramedSmoothCompleteness`; no framed extension is admitted
-here. Status: standard, to be discharged. -/
+signed evaluator has been supplied. The proof first resolves the interior
+branches, then puts the relative family in general position and subdivides
+at regular parameters. The same motions give `BranchEnd.framedComplete`
+for full normal germs in the framed comparison. -/
 theorem carterSaito_smoothMovie_complete (M : Type) [TopologicalSpace M]
     [ChartedSpace FlagSourcePlane M] [IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M] :
-    SmoothDiagramMovie.Complete (M := M) := by
-  -- Subdivision, intermediate movies and the supported perturbation construction
-  -- are proved. It remains to make the projection and height generic relative
-  -- to the parameter ends and the physical collars (F l.587–601).
-  apply RelativeMovieGeneralPosition.complete
-  sorry
+    SmoothDiagramMovie.Complete (M := M) :=
+  BranchEnd.PlanarResolution.complete BranchEnd.Smoothing.planarResolution
 
 end ExoticS4.External.DiffTop

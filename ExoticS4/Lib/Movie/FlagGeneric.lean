@@ -618,9 +618,9 @@ theorem RegularFlagSlice.projection_immersive_of_no_regularSingle
   not_not.mp fun hb => he (h.single p hp (.inl hb))
 
 /-- The analytic interface for model classification (F l.599–601).
-Each chart is on an actual incidence stratum of the family. Mixed-incidence
-and distinct-stratum height conditions still require their local nondegeneracy
-theorems. Relative density and construction of this certificate remain open. -/
+Each chart is on an actual incidence stratum of the family. After resolving
+the interior branches of the two movies, `BranchEnd.Transverse.perturbation`
+constructs a relative family satisfying these conditions (F l.587–601). -/
 structure FlagGeneric (A : FlagFamily M) : Prop where
   ordinary_slice : ∀ s ∈ Icc (0 : ℝ) 1, A.IsNonexceptional s → RegularFlagSlice A s
   branch_charts : ∀ s ∈ Icc (0 : ℝ) 1, ∀ p ∈ A.core, A.IsBranch s p →
