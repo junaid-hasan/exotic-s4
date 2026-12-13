@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Blanchet.PartialComposition
+public import ExoticS4.Lib.Gl2.Blanchet.BindingGluing
 
 /-!
 # External endpoints of partially composed bindings
@@ -17,7 +18,7 @@ F l.1213–1219).
 namespace ExoticS4.Gl2.Blanchet.PartialComposition
 
 variable {W V U : BicoloredWeb.{0}} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- Continued binding components form a finite type (BHPW l.458–487). -/
 local instance partialContinuedBindingFintype
@@ -35,7 +36,7 @@ def bindingClass : F.intervals.Interval ⊕ G.intervals.Interval → ContinuedBi
 theorem bindingClass_common (v : W.Vertex) :
     bindingClass F G ι κ (.inl (F.intervals.intervalAt (ι.vertex v))) =
       bindingClass F G ι κ (.inr (G.intervals.intervalAt (κ.vertex v))) :=
-  Quot.sound ⟨v, rfl, rfl⟩
+  BindingGluing.bindingClass_common F.intervals G.intervals ι.vertex κ.vertex v
 
 /-- Every original boundary vertex belongs to its actual continued
 binding (BHPW l.458–487, 597–627). -/
@@ -51,12 +52,8 @@ def bindingEndpoints : (F.intervals.Interval ⊕ G.intervals.Interval) × Bool �
 /-- Endpoint reconstruction retains the attached binding component
 (BHPW l.458–487, 597–627). -/
 theorem vertexBinding_endpoint (x : (F.intervals.Interval ⊕ G.intervals.Interval) × Bool) :
-    vertexBinding F G ι κ (bindingEndpoints F G x) = bindingClass F G ι κ x.1 := by
-  rcases x with ⟨i | j, b⟩ <;>
-    simp only [bindingEndpoints, Equiv.trans_apply, Equiv.sumProdDistrib_apply_left,
-      Equiv.sumProdDistrib_apply_right,
-      Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, vertexBinding, Sum.elim_inl,
-      Sum.elim_inr, BindingIntervals.intervalAt_endpoint]
+    vertexBinding F G ι κ (bindingEndpoints F G x) = bindingClass F G ι κ x.1 :=
+  BindingGluing.vertexBinding_endpoint F.intervals G.intervals ι.vertex κ.vertex x
 
 /-- Original interval components in one continued binding (BHPW l.458–487). -/
 def intervalComponentCount (c : ContinuedBinding F G ι κ) : ℕ :=
@@ -70,61 +67,26 @@ def commonVertexCount (c : ContinuedBinding F G ι κ) : ℕ :=
 def externalEndpointCount (c : ContinuedBinding F G ι κ) : ℕ :=
   Nat.card {v // externalBinding F G ι κ v = c}
 
-private def endpointFiberEquiv (c : ContinuedBinding F G ι κ) :
-    {x : (F.intervals.Interval ⊕ G.intervals.Interval) × Bool // bindingClass F G ι κ x.1 = c} ≃
-      {v // vertexBinding F G ι κ v = c} :=
-  Equiv.subtypeEquiv (bindingEndpoints F G) (fun x => by rw [vertexBinding_endpoint])
-
 /-- Each original interval contributes both of its endpoints to the
 same continued binding (BHPW l.458–487, 597–627). -/
 theorem originalEndpointCount (c : ContinuedBinding F G ι κ) :
-    Nat.card {v // vertexBinding F G ι κ v = c} = 2 * intervalComponentCount F G ι κ c := by
-  rw [intervalComponentCount, ← Nat.card_congr (endpointFiberEquiv F G ι κ c),
-    Nat.card_congr (Equiv.prodSubtypeFstEquivSubtypeProd (β := Bool)
-      (p := fun i => bindingClass F G ι κ i = c)), Nat.card_prod,
-    (show Nat.card Bool = 2 by simp), Nat.mul_comm]
-
-open Classical in
-private def selectedPartition {A B : Type} (e : A ↪ B) :
-    A ⊕ {b : B // b ∉ Set.range e} ≃ B :=
-  (Equiv.sumCongr (Equiv.ofInjective e e.injective) (Equiv.refl _)).trans
-    (Equiv.sumCompl (fun b => b ∈ Set.range e))
-
-private theorem selectedPartition_left {A B : Type} (e : A ↪ B) (a : A) :
-    selectedPartition e (.inl a) = e a := rfl
-
-private theorem selectedPartition_right {A B : Type} (e : A ↪ B)
-    (b : {b : B // b ∉ Set.range e}) : selectedPartition e (.inr b) = b.val := rfl
-
-private theorem card_subtype_sum {A B : Type} [Finite A] [Finite B] (p : A ⊕ B → Prop) :
-    Nat.card {x // p x} = Nat.card {a // p (.inl a)} + Nat.card {b // p (.inr b)} :=
-  (Nat.card_congr Equiv.subtypeSum).trans Nat.card_sum
+    Nat.card {v // vertexBinding F G ι κ v = c} = 2 * intervalComponentCount F G ι κ c :=
+  BindingGluing.originalEndpointCount F.intervals G.intervals ι.vertex κ.vertex c
 
 /-- Each selected vertex uses two original endpoints; all other
 original endpoints stay on the external boundary
 (BHPW l.458–487, 597–627). -/
 theorem endpointCount_split (c : ContinuedBinding F G ι κ) :
     Nat.card {v // vertexBinding F G ι κ v = c} =
-      externalEndpointCount F G ι κ c + 2 * commonVertexCount F G ι κ c := by
-  have h := Nat.card_congr (Equiv.subtypeEquiv
-    (Equiv.sumCongr (selectedPartition ι.vertex) (selectedPartition κ.vertex))
-    (p := fun x => vertexBinding F G ι κ
-      ((Equiv.sumCongr (selectedPartition ι.vertex) (selectedPartition κ.vertex)) x) = c)
-    (q := fun v => vertexBinding F G ι κ v = c) (fun _ => Iff.rfl))
-  simp only [card_subtype_sum, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr,
-    selectedPartition_left, selectedPartition_right, vertexBinding, Sum.elim_inl, Sum.elim_inr,
-    ← bindingClass_common, externalEndpointCount, externalBinding, commonVertexCount] at h ⊢
-  simp only [bindingClass] at h ⊢
-  omega
+      externalEndpointCount F G ι κ c + 2 * commonVertexCount F G ι κ c :=
+  BindingGluing.endpointCount_split F.intervals G.intervals ι.vertex κ.vertex c
 
 /-- Connectedness bounds the number of original intervals by the
 number of common vertices plus one. Parallel common vertices are
 counted separately (BHPW l.458–487, 597–627). -/
 theorem intervalComponentCount_le (c : ContinuedBinding F G ι κ) :
     intervalComponentCount F G ι κ c ≤ commonVertexCount F G ι κ c + 1 :=
-  FacetGraph.card_vertex_le_card_circle_add_one
-    (fun v : W.Vertex => F.intervals.intervalAt (ι.vertex v))
-    (fun v : W.Vertex => G.intervals.intervalAt (κ.vertex v)) c
+  BindingGluing.intervalComponentCount_le F.intervals G.intervals ι.vertex κ.vertex c
 
 /-- External endpoints are the endpoints of original intervals not
 used by common vertices, component by component
@@ -132,7 +94,7 @@ used by common vertices, component by component
 theorem externalEndpointCount_add_common (c : ContinuedBinding F G ι κ) :
     externalEndpointCount F G ι κ c + 2 * commonVertexCount F G ι κ c =
       2 * intervalComponentCount F G ι κ c :=
-  (endpointCount_split F G ι κ c).symm.trans (originalEndpointCount F G ι κ c)
+  BindingGluing.externalEndpointCount_add_common F.intervals G.intervals ι.vertex κ.vertex c
 
 /-- In the general partial-boundary case each binding component is
 closed or has exactly two external endpoints. This is proved without
@@ -140,10 +102,8 @@ a genus condition, without restricting bindings to the common web,
 and without assuming the two prefoams coincide
 (BHPW l.458–487, 597–627; F l.1213–1219). -/
 theorem externalEndpointCount_eq_zero_or_two (c : ContinuedBinding F G ι κ) :
-    externalEndpointCount F G ι κ c = 0 ∨ externalEndpointCount F G ι κ c = 2 := by
-  have h := externalEndpointCount_add_common F G ι κ c
-  have hle := intervalComponentCount_le F G ι κ c
-  omega
+    externalEndpointCount F G ι κ c = 0 ∨ externalEndpointCount F G ι κ c = 2 :=
+  BindingGluing.externalEndpointCount_eq_zero_or_two F.intervals G.intervals ι.vertex κ.vertex c
 
 /-- Continued bindings that close to circles under partial composition
 (BHPW l.458–487, 597–627). -/

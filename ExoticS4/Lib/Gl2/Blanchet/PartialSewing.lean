@@ -8,7 +8,8 @@ public import Mathlib.Logic.Equiv.Fintype
 # Cut surfaces under partial-boundary sewing
 
 Sew specified regular intervals and circles of two distinct cut surfaces.
-The second surface is reflected, hence its boundary permutation is inverted.
+The selected intervals are identified with opposite induced orientations
+(BHPW l.601–603). Both original boundary permutations are retained.
 At a sewn interval the boundary continues on the opposite surface. All
 unsewn segments, including binding sides ending on the external boundary,
 remain in the boundary permutation. Original facets not meeting the common
@@ -36,12 +37,12 @@ Every other boundary segment stays on its original surface
 def exchange : Equiv.Perm (X ⊕ Y) :=
   Equiv.Perm.viaFintypeEmbedding (Equiv.sumComm E E) (i.sumMap j)
 
-/-- Traverse the old cut boundary, crossing to the reflected second
+/-- Traverse the old cut boundary, crossing to the second
 surface whenever a sewn regular interval is reached. The sewn interval
 symbols are retained as subdivisions of the resulting boundary circles
 (BHPW l.458–487, 597–627; F l.1213–1219). -/
 def next : Equiv.Perm (X ⊕ Y) :=
-  (exchange i j).trans (Equiv.sumCongr p q.symm)
+  (exchange i j).trans (Equiv.sumCongr p q)
 
 omit [Fintype X] [Fintype Y] in
 open Classical in
@@ -52,7 +53,7 @@ open Classical in
 
 omit [Fintype X] [Fintype Y] in
 open Classical in
-/-- The reflected sewn interval returns to the first surface (BHPW l.597–613). -/
+/-- The second sewn interval returns to the first surface (BHPW l.597–613). -/
 @[simp] theorem exchange_right (e : E) : exchange i j (.inr (j e)) = .inl (i e) := by
   exact Equiv.Perm.viaFintypeEmbedding_apply_image
     (Equiv.sumComm E E) (i.sumMap j) (.inr e)
@@ -119,12 +120,12 @@ omit [Fintype E] in
 /-- A segment and its successor on the original surface have the
 same attached facet (BHPW l.458–487). -/
 theorem segmentFacet_oldNext (a : X ⊕ Y) :
-    segmentFacet i j S T ((Equiv.sumCongr p q.symm) a) = segmentFacet i j S T a :=
+    segmentFacet i j S T ((Equiv.sumCongr p q) a) = segmentFacet i j S T a :=
   match a with
   | .inl x => congrArg (fun c => component i j S T (.inl (S.boundary (.inr (.inr c)))))
       (Quotient.sound (Equiv.Perm.SameCycle.rfl.apply_left (f := p) (x := x)))
   | .inr y => congrArg (fun c => component i j S T (.inr (T.boundary (.inr (.inr c)))))
-      (Quotient.sound (Equiv.Perm.SameCycle.rfl.symm_apply_left (f := q) (x := y)))
+      (Quotient.sound (Equiv.Perm.SameCycle.rfl.apply_left (f := q) (x := y)))
 
 /-- Crossing a sewn interval identifies its two original incident
 facets and changes no other attachment (BHPW l.458–487, 597–613). -/

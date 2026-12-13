@@ -17,7 +17,7 @@ F l.1213–1219).
 namespace ExoticS4.Gl2.Blanchet.PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- Original segments are finite (BHPW l.458–487). -/
 local instance segmentFintype {A : BicoloredWeb} (P : WebPrefoam A) (red : Bool) :

@@ -3,6 +3,7 @@ module
 public import ExoticS4.Lib.Gl2.Blanchet.PartialSewing
 public import ExoticS4.Lib.Gl2.Blanchet.WebEmbedding
 public import ExoticS4.Lib.Gl2.Blanchet.CircleGluing
+public import ExoticS4.Lib.Gl2.Blanchet.WebPrefoamReverse
 
 /-!
 # General partial-boundary composition of abstract prefoams
@@ -13,8 +14,9 @@ web and the external boundary. We construct the cut-facet identifications,
 boundary circles, their attachments and dot counts. The exact genus
 conditions and their conditional constructors are
 explicit here. `PartialCompositionGenus` proves those conditions and
-provides unconditional cut surfaces. Conversion to a web prefoam,
-associative composition and closing-evaluation compatibility remain
+provides unconditional cut surfaces. The output web prefoams are constructed in
+`PartialWebPrefoam` and
+`MarkedWebPrefoam`. Associativity and general closing-evaluation descent remain
 to be proved (BHPW l.458–487, 597–627, 728–740, 759–774;
 F l.1213–1219, 1272–1283).
 -/
@@ -90,7 +92,7 @@ end WebPrefoam
 namespace PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- The first prefoam has finitely many boundary segments (BHPW l.458–487). -/
 local instance leftPartialSegmentFintype (F : WebPrefoam V) (red : Bool)
@@ -127,13 +129,6 @@ Their subdivisions remain present under partial gluing
 def isBinding (red : Bool) : F.intervals.Segment red ⊕ G.intervals.Segment red → Bool :=
   Sum.elim Sum.isLeft Sum.isLeft
 
-/-- Reversing a cut boundary still alternates binding sides and regular
-edges (BHPW Figure 1, l.478–487). -/
-private theorem symm_next_alternates (red : Bool) (a : G.intervals.Segment red) :
-    ((G.corners red).next.symm a).isLeft = !a.isLeft := by
-  simpa only [Equiv.apply_symm_apply, Bool.not_not] using
-    (congrArg Bool.not ((G.corners red).next_alternates ((G.corners red).next.symm a))).symm
-
 /-- Crossing a regular sewing interval preserves the distinction
 between binding sides and regular edges (BHPW l.458–487, 597–627). -/
 private theorem exchange_isBinding (red : Bool)
@@ -146,11 +141,11 @@ private theorem exchange_isBinding (red : Bool)
 
 private theorem oldNext_alternates (red : Bool)
     (a : F.intervals.Segment red ⊕ G.intervals.Segment red) :
-    isBinding F G red ((Equiv.sumCongr (F.corners red).next (G.corners red).next.symm) a) =
+    isBinding F G red ((Equiv.sumCongr (F.corners red).next (G.corners red).next) a) =
       !isBinding F G red a :=
   match a with
   | .inl a => (F.corners red).next_alternates a
-  | .inr a => symm_next_alternates G red a
+  | .inr a => (G.corners red).next_alternates a
 
 /-- With the sewn intervals retained as subdivisions, every new cut
 boundary still alternates binding sides and regular segment symbols
@@ -308,7 +303,7 @@ theorem boundary_interval_left (h : Compatible F G ι κ) (red : Bool)
       bindingAttachment F G ι κ h red
         (.inr (.inr (Quot.mk _ (.inl i))), s) := rfl
 
-/-- The same attachment assertion holds for every reflected second-side
+/-- The same attachment assertion holds for every second-side
 binding interval (BHPW Figure 1, l.478–487, 597–627). -/
 theorem boundary_interval_right (h : Compatible F G ι κ) (red : Bool)
     (j : G.intervals.Interval) (s : FacetSide red) :
@@ -442,21 +437,22 @@ construction when the selected web is the whole boundary. This is an
 identification of the definitions, not an additional gluing special case
 (BHPW l.458–487, 597–627). -/
 def wholeFacetEquiv {A : BicoloredWeb} (P Q : WebPrefoam A) (red : Bool) :
-    Facet P Q (.refl A) (.refl A) red ≃ P.GluedFacet Q red := Equiv.refl _
+    Facet P Q.reverse (.refl A) (.refl A.reverse) red ≃ P.GluedFacet Q red := Equiv.refl _
 
 /-- Both facet constructions send every original facet to the same
 quotient class (BHPW l.458–487, 597–627). -/
 @[simp] theorem wholeFacetEquiv_class {A : BicoloredWeb} (P Q : WebPrefoam A) (red : Bool)
     (v : (P.surface red).Component ⊕ (Q.surface red).Component) :
-    wholeFacetEquiv P Q red (facetClass P Q (.refl A) (.refl A) red v) =
+    wholeFacetEquiv P Q red (facetClass P Q.reverse (.refl A) (.refl A.reverse) red v) =
       P.facetClass Q red v := rfl
 
 /-- Whole-boundary compatibility is exactly the existing local corner
 condition; partial composition does not introduce a replacement for it
 (BHPW Figure 1, l.478–487). -/
 theorem compatible_whole_iff {A : BicoloredWeb} (P Q : WebPrefoam A) :
-    Compatible P Q (.refl A) (.refl A) ↔ P.BlueCornersCompatible Q :=
-  ⟨fun h v s => (h v s).choose_spec.1.trans (h v s).choose_spec.2.symm,
+    Compatible P Q.reverse (.refl A) (.refl A.reverse) ↔ P.BlueCornersCompatible Q := by
+  simp only [Compatible, WebPrefoam.reverse_blueEdgeAt]
+  exact ⟨fun h v s => (h v s).choose_spec.1.trans (h v s).choose_spec.2.symm,
     fun h v s => ⟨P.blueEdgeAt v s, rfl, (h v s).symm⟩⟩
 
 end PartialComposition

@@ -9,9 +9,11 @@ on:
     types: [labeled]
   workflow_dispatch:
 
+# On main, a new push waits for the running build instead of cancelling it, so main's runs complete;
+# GitHub keeps at most one pending run per group, so merge waves do not pile up.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -22,8 +24,13 @@ jobs:
     env:
       # Tau Ceti uses Lake's artifact store; retain it with the pinned packages.
       LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/packages/.lake-cache
+      # `lake lint` reads .olean files from .lake/build, so restore cached artifacts there.
+      LAKE_RESTORE_ARTIFACTS: "true"
     steps:
+      # History lets `lake cache get` fall back to the nearest published ancestor (main commits are published).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
 
       - name: Install elan
         run: |
@@ -77,6 +84,13 @@ jobs:
           path: .lake/packages
           key: ${{ steps.packages.outputs.cache-primary-key }}
 
+      # Project outputs published for main commits (read-only, anonymous). A miss only means a longer build.
+      - name: Project remote cache
+        env:
+          LAKE_CACHE_ARTIFACT_ENDPOINT: https://exotic-s4-cache.taucetiproject.org/artifacts
+          LAKE_CACHE_REVISION_ENDPOINT: https://exotic-s4-cache.taucetiproject.org/revisions
+        run: lake cache get --repo kim-em/exotic-s4 || echo "No remote cache entry for this revision."
+
       - name: Build
         shell: bash
         run: |
@@ -90,4 +104,5 @@ jobs:
       - name: Summarise sorries
         if: always()
         run: |
-          echo "declarations using sorry: $(grep -c "declaration uses 'sorry'" build.log || true)" >> "$GITHUB_STEP_SUMMARY"
+          # Count source occurrences: Lake does not replay `declaration uses sorry` warnings for cached modules.
+          echo "sorry occurrences in ExoticS4: $(python3 scripts/count-sorries.py . HEAD)" >> "$GITHUB_STEP_SUMMARY"

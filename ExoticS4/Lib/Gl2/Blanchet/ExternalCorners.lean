@@ -69,16 +69,16 @@ end BicoloredWeb.Embedding
 namespace PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- Original ordered sides whose specified endpoint is external. The
-second prefoam has the opposite boundary orientation
+two occurrences of a common vertex have opposite induced orientations
 (BHPW Figure 1, l.478–487, 597–627). -/
 abbrev ExternalOriginalSide (red terminal : Bool) :=
   {s : F.intervals.Interval × FacetSide red //
     F.intervals.endpoint (s.1, terminal ^^ red) ∉ Set.range ι.vertex} ⊕
   {s : G.intervals.Interval × FacetSide red //
-    G.intervals.endpoint (s.1, (!terminal) ^^ red) ∉ Set.range κ.vertex}
+    G.intervals.endpoint (s.1, terminal ^^ red) ∉ Set.range κ.vertex}
 
 /-- The original external vertex belonging to an ordered side
 (BHPW Figure 1, l.478–487). -/
@@ -86,7 +86,7 @@ def originalSideEndpoint (red terminal : Bool)
     (x : ExternalOriginalSide F G ι κ red terminal) : ExternalVertex ι κ :=
   match x with
   | .inl s => .inl ⟨F.intervals.endpoint (s.val.1, terminal ^^ red), s.property⟩
-  | .inr s => .inr ⟨G.intervals.endpoint (s.val.1, (!terminal) ^^ red), s.property⟩
+  | .inr s => .inr ⟨G.intervals.endpoint (s.val.1, terminal ^^ red), s.property⟩
 
 /-- Its external orientation is the specified binding-side endpoint
 (BHPW Figure 1, l.478–487). -/
@@ -96,7 +96,6 @@ theorem orientation_originalSideEndpoint (red terminal : Bool)
       (terminal ^^ red) := by
   cases x <;> simp only [originalSideEndpoint, externalOrientation, Sum.elim_inl,
     Sum.elim_inr, BindingIntervals.terminalAt_endpoint]
-  cases terminal <;> cases red <;> rfl
 
 /-- Retain the positive or negative side at the original endpoint
 (BHPW Figure 1, l.478–487). -/
@@ -165,12 +164,10 @@ theorem externalSideAt_bijective (red terminal : Bool) :
       · apply Subtype.ext
         simpa only [ha, externalSideAt, openBindingAt, originalSideEndpoint, he] using hb
       · rfl
-    · have ht : G.intervals.terminalAt v.val = ((!terminal) ^^ red) := by
-        have hh : Bool.not (G.intervals.terminalAt v.val) = (terminal ^^ red) := by
-          simpa only [ha, externalOrientation, Sum.elim_inr] using ho
-        cases terminal <;> cases red <;> cases h : G.intervals.terminalAt v.val <;> simp_all
+    · have ht : G.intervals.terminalAt v.val = (terminal ^^ red) := by
+        simpa only [ha, externalOrientation, Sum.elim_inr] using ho
       have he : G.intervals.endpoint
-          (G.intervals.intervalAt v.val, (!terminal) ^^ red) = v.val := by
+          (G.intervals.intervalAt v.val, terminal ^^ red) = v.val := by
         rw [← ht, G.intervals.endpoint_at]
       refine ⟨.inr ⟨(G.intervals.intervalAt v.val, s), he.symm ▸ v.property⟩, ?_⟩
       apply Prod.ext
@@ -201,7 +198,7 @@ def externalEdgeEquiv (red terminal : Bool) :
   (Equiv.ofBijective (externalSideAt F G ι κ red terminal)
     (externalSideAt_bijective F G ι κ red terminal)).symm.trans
       ((Equiv.sumCongr ((F.corners red).externalEdgeAtEquiv ι terminal)
-        ((G.corners red).externalEdgeAtEquiv κ (!terminal))).trans
+        ((G.corners red).externalEdgeAtEquiv κ terminal)).trans
           (externalColoredEdgeEquiv ι κ red))
 
 /-- The external edge bijection retains the adjacent original edge at
@@ -211,10 +208,10 @@ theorem externalEdgeEquiv_sideAt (red terminal : Bool)
     externalEdgeEquiv F G ι κ red terminal (externalSideAt F G ι κ red terminal x) =
       externalColoredEdgeEquiv ι κ red
         ((Equiv.sumCongr ((F.corners red).externalEdgeAtEquiv ι terminal)
-          ((G.corners red).externalEdgeAtEquiv κ (!terminal))) x) := by
+          ((G.corners red).externalEdgeAtEquiv κ terminal)) x) := by
   change externalColoredEdgeEquiv ι κ red
     ((Equiv.sumCongr ((F.corners red).externalEdgeAtEquiv ι terminal)
-      ((G.corners red).externalEdgeAtEquiv κ (!terminal)))
+      ((G.corners red).externalEdgeAtEquiv κ terminal))
         ((Equiv.ofBijective (externalSideAt F G ι κ red terminal)
           (externalSideAt_bijective F G ι κ red terminal)).symm
             ((Equiv.ofBijective (externalSideAt F G ι κ red terminal)
@@ -222,19 +219,19 @@ theorem externalEdgeEquiv_sideAt (red terminal : Bool)
   rw [Equiv.symm_apply_apply]
 
 /-- At an original external side the adjacent retained edge meets its
-original vertex, including reflection of the second boundary
+original vertex on either boundary
 (BHPW Figure 1, l.478–487, 597–627). -/
 theorem externalOriginalEdge_vertex (red terminal : Bool)
     (x : ExternalOriginalSide F G ι κ red terminal) :
     (externalWeb ι κ).toClosedWeb.incident
       ((externalColoredEdgeEquiv ι κ red
         ((Equiv.sumCongr ((F.corners red).externalEdgeAtEquiv ι terminal)
-          ((G.corners red).externalEdgeAtEquiv κ (!terminal))) x)).val, !terminal) =
+          ((G.corners red).externalEdgeAtEquiv κ terminal)) x)).val, !terminal) =
       originalSideEndpoint F G ι κ red terminal x := by
   rcases x with x | x
   · simp only [Equiv.sumCongr_apply, Sum.map_inl, externalColoredEdgeEquiv,
       Equiv.coe_fn_mk, Sum.elim_inl]
-    change (ι.complementWeb.toClosedWeb.sum κ.complementWeb.toClosedWeb.reverse).incident
+    change (ι.complementWeb.toClosedWeb.sum κ.complementWeb.toClosedWeb).incident
       (.inl ⟨((F.corners red).edgeAtEquiv terminal x.val).val, _⟩, !terminal) = _
     erw [TauCeti.ClosedWeb.incident_sum_inl]
     change Sum.inl (ι.complementWeb.toClosedWeb.incident
@@ -245,16 +242,15 @@ theorem externalOriginalEdge_vertex (red terminal : Bool)
       ((F.corners red).edgeAtEquiv_vertex terminal x.val))
   · simp only [Equiv.sumCongr_apply, Sum.map_inr, externalColoredEdgeEquiv,
       Equiv.coe_fn_mk, Sum.elim_inr]
-    change (ι.complementWeb.toClosedWeb.sum κ.complementWeb.toClosedWeb.reverse).incident
-      (.inr ⟨((G.corners red).edgeAtEquiv (!terminal) x.val).val, _⟩, !terminal) = _
+    change (ι.complementWeb.toClosedWeb.sum κ.complementWeb.toClosedWeb).incident
+      (.inr ⟨((G.corners red).edgeAtEquiv terminal x.val).val, _⟩, !terminal) = _
     erw [TauCeti.ClosedWeb.incident_sum_inr]
-    change Sum.inr (κ.complementWeb.toClosedWeb.reverse.incident
-      (⟨((G.corners red).edgeAtEquiv (!terminal) x.val).val, _⟩, !terminal)) = _
-    rw [TauCeti.ClosedWeb.incident_reverse]
+    change Sum.inr (κ.complementWeb.toClosedWeb.incident
+      (⟨((G.corners red).edgeAtEquiv terminal x.val).val, _⟩, !terminal)) = _
     apply congrArg Sum.inr
     apply Subtype.ext
-    exact ((κ.complementInclusion.incident _ (!(!terminal))).symm.trans
-      ((G.corners red).edgeAtEquiv_vertex (!terminal) x.val))
+    exact ((κ.complementInclusion.incident _ (!terminal)).symm.trans
+      ((G.corners red).edgeAtEquiv_vertex terminal x.val))
 
 /-- The two local bijections meet precisely the actual external
 endpoints of the continued interval (BHPW Figure 1, l.478–487, 597–627). -/
@@ -268,7 +264,7 @@ theorem externalEdgeEquiv_vertex (red terminal : Bool)
   change (externalWeb ι κ).toClosedWeb.incident
     ((externalColoredEdgeEquiv ι κ red
       ((Equiv.sumCongr ((F.corners red).externalEdgeAtEquiv ι terminal)
-        ((G.corners red).externalEdgeAtEquiv κ (!terminal)))
+        ((G.corners red).externalEdgeAtEquiv κ terminal))
           ((Equiv.ofBijective (externalSideAt F G ι κ red terminal)
             (externalSideAt_bijective F G ι κ red terminal)).symm
               ((Equiv.ofBijective (externalSideAt F G ι κ red terminal)

@@ -59,7 +59,7 @@ end FacetCorners
 namespace PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- The reduced cut-boundary set is finite (BHPW l.458–487). -/
 local instance externalBindingBoundaryFintype (red : Bool) :
@@ -83,17 +83,14 @@ theorem segmentCycle_edgeAfter_left (h : Compatible F G ι κ) (red : Bool)
   simpa only [next_binding_left, FacetCorners.next_edgeAfter] using
     (segmentCycle_next F G ι κ red (.inl (.inl (i, s))))
 
-/-- After reflection, the preceding regular edge lies on the binding-side
+/-- The second-side following regular edge lies on the binding-side
 cycle (BHPW Figure 1, l.478–487, 597–627). -/
-theorem segmentCycle_edgeBefore_right (h : Compatible F G ι κ) (red : Bool)
+theorem segmentCycle_edgeAfter_right (h : Compatible F G ι κ) (red : Bool)
     (i : G.intervals.Interval) (s : FacetSide red) :
-    segmentCycle F G ι κ red (.inr (.inr ((G.corners red).edgeBefore (i, s)))) =
+    segmentCycle F G ι κ red (.inr (.inr ((G.corners red).edgeAfter (i, s)))) =
       continuedCycle F G ι κ h red s (bindingClass F G ι κ (.inr i)) := by
-  have hn : (G.corners red).next.symm (.inl (i, s)) =
-      .inr ((G.corners red).edgeBefore (i, s)) := by
-    rw [← (G.corners red).next_edgeBefore (i, s), Equiv.symm_apply_apply]
   change segmentCycle F G ι κ red _ = segmentCycle F G ι κ red (.inr (.inl (i, s)))
-  simpa only [next_binding_right, hn] using
+  simpa only [next_binding_right, FacetCorners.next_edgeAfter] using
     (segmentCycle_next F G ι κ red (.inr (.inl (i, s))))
 
 /-- Every cycle meeting an open continued binding contains an actual
@@ -113,12 +110,10 @@ theorem openBindingCycle_has_external (h : Compatible F G ι κ) (red : Bool)
         (by simpa only [← ho, BindingIntervals.endpoint_at] using hv)
     · exact (segmentCycle_edgeAfter_left F G ι κ h red _ s).trans
         (congrArg (continuedCycle F G ι κ h red s) hb)
-  · have ho' : G.intervals.terminalAt v = red := by
-      simpa only [Bool.not_not] using congrArg Bool.not ho
-    refine ⟨.inr (.inr ((G.corners red).edgeBefore (G.intervals.intervalAt v, s))), ?_, ?_⟩
-    · exact (G.corners red).edgeBefore_not_selected κ _ s
-        (by simpa only [← ho', BindingIntervals.endpoint_at] using hv)
-    · exact (segmentCycle_edgeBefore_right F G ι κ h red _ s).trans
+  · refine ⟨.inr (.inr ((G.corners red).edgeAfter (G.intervals.intervalAt v, s))), ?_, ?_⟩
+    · exact (G.corners red).edgeAfter_not_selected κ _ s
+        (by simpa only [← ho, BindingIntervals.endpoint_at] using hv)
+    · exact (segmentCycle_edgeAfter_right F G ι κ h red _ s).trans
         (congrArg (continuedCycle F G ι κ h red s) hb)
 
 /-- An unsewn first-side regular edge lies on a cycle meeting an open
@@ -141,25 +136,25 @@ theorem external_left_has_openBinding (h : Compatible F G ι κ) (red : Bool)
     (segmentCycle_edgeAfter_left F G ι κ h red
       ((F.corners red).sideBefore e).1 ((F.corners red).sideBefore e).2).symm
 
-/-- An unsewn reflected regular edge lies on a cycle meeting an open
-binding, as witnessed by its terminal vertex (BHPW l.458–487, 597–627). -/
+/-- An unsewn second-side regular edge lies on a cycle meeting an open
+binding, as witnessed by its initial vertex (BHPW l.458–487, 597–627). -/
 theorem external_right_has_openBinding (h : Compatible F G ι κ) (red : Bool)
     (e : {e : U.Edge // U.redEdge e = red}) (he : e.val ∉ Set.range κ.edge) :
     ∃ x : OpenContinuedBinding F G ι κ × FacetSide red,
       continuedCycle F G ι κ h red x.2 x.1.val = segmentCycle F G ι κ red (.inr (.inr e)) := by
-  have hs : (G.corners red).edgeBefore ((G.corners red).sideAfter e) = e :=
-    (G.corners red).edgeBeforeEquiv.apply_symm_apply e
-  have hj : U.toClosedWeb.incident (e.val, true) =
-      G.intervals.endpoint (((G.corners red).sideAfter e).1, red) := by
-    simpa only [BindingIntervals.vertex, hs, Bool.false_xor] using
-      (G.corners red).edgeBefore_vertex ((G.corners red).sideAfter e)
-  have hv : G.intervals.endpoint (((G.corners red).sideAfter e).1, red) ∉
-      Set.range κ.vertex := fun hh => he ((κ.incident_mem_range_iff e.val true).mp (hj.symm ▸ hh))
-  refine ⟨(openBindingAt F G ι κ (.inr ⟨_, hv⟩), ((G.corners red).sideAfter e).2), ?_⟩
+  have hs : (G.corners red).edgeAfter ((G.corners red).sideBefore e) = e :=
+    (G.corners red).edgeAfterEquiv.apply_symm_apply e
+  have hj : U.toClosedWeb.incident (e.val, false) =
+      G.intervals.endpoint (((G.corners red).sideBefore e).1, !red) := by
+    simpa only [BindingIntervals.vertex, hs, Bool.true_xor] using
+      (G.corners red).edgeAfter_vertex ((G.corners red).sideBefore e)
+  have hv : G.intervals.endpoint (((G.corners red).sideBefore e).1, !red) ∉
+      Set.range κ.vertex := fun hh => he ((κ.incident_mem_range_iff e.val false).mp (hj.symm ▸ hh))
+  refine ⟨(openBindingAt F G ι κ (.inr ⟨_, hv⟩), ((G.corners red).sideBefore e).2), ?_⟩
   simpa only [hs, openBindingAt, externalBinding, Sum.elim_inr,
     BindingIntervals.intervalAt_endpoint, bindingClass] using
-    (segmentCycle_edgeBefore_right F G ι κ h red
-      ((G.corners red).sideAfter e).1 ((G.corners red).sideAfter e).2).symm
+    (segmentCycle_edgeAfter_right F G ι κ h red
+      ((G.corners red).sideBefore e).1 ((G.corners red).sideBefore e).2).symm
 
 /-- A boundary cycle meets an open binding if and only if it contains
 an unsewn regular edge of the external web (BHPW l.458–487, 597–627). -/

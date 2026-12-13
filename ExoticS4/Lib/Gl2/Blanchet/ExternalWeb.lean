@@ -8,8 +8,8 @@ public import ExoticS4.Lib.Gl2.Blanchet.PartialBindingOrientation
 An included closed web is a union of graph components: every edge at one
 of its vertices belongs to the selected web. Its complement therefore
 retains an oriented bicolored web. The external boundary of partial foam
-composition is the first complement together with the orientation reversal
-of the second. Its actual interval bindings are the oriented continued
+composition is the disjoint union of the two original oriented complements. Its actual interval
+bindings are the oriented continued
 bindings (BHPW l.393–403, 458–487, 597–627; F l.1213–1219).
 
 Webs with nonempty boundary point sets require subdivisions and a further
@@ -22,14 +22,6 @@ surface data of an output prefoam.
 namespace ExoticS4.Gl2.Blanchet
 
 namespace BicoloredWeb
-
-/-- Reverse edge orientations, retaining colors and cyclic orders
-(BHPW l.597–627). -/
-def reverse (W : BicoloredWeb) : BicoloredWeb where
-  toClosedWeb := W.toClosedWeb.reverse
-  redEdge := W.redEdge
-  redCircle := W.redCircle
-  red_ends := W.red_ends
 
 namespace Embedding
 
@@ -81,19 +73,19 @@ end BicoloredWeb
 namespace PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- The actual external boundary web of partial composition: retain the
-first complement and reflect the second (BHPW l.458–487, 597–627). -/
-def externalWeb : BicoloredWeb := ι.complementWeb.sum κ.complementWeb.reverse
+both complements with their original orientations (BHPW l.458–487, 597–627). -/
+def externalWeb : BicoloredWeb := ι.complementWeb.sum κ.complementWeb
 
-/-- The external web has exactly the reflected endpoint orientations
+/-- The external web has exactly the original endpoint orientations
 used by interval continuation (BHPW Figure 1, l.478–487, 597–627). -/
 theorem externalWeb_orientation (a : ExternalVertex ι κ) :
     ((externalWeb ι κ).ends (a, 0)).2 = externalOrientation F G ι κ a :=
   match a with
   | .inl v => (F.intervals.terminalAt_eq_orientation v.val).symm
-  | .inr v => congrArg Bool.not (G.intervals.terminalAt_eq_orientation v.val).symm
+  | .inr v => (G.intervals.terminalAt_eq_orientation v.val).symm
 
 /-- The actual oriented interval bindings of the external web. Every
 external vertex occurs once, with no chosen pairing or orientation

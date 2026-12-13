@@ -22,9 +22,9 @@ variable {X Y E C B D : Type} [Fintype X] [Fintype Y] [Fintype E]
   (S : FacetSurface (B ⊕ (C ⊕ BoundaryCycles p)))
   (T : FacetSurface (D ⊕ (C ⊕ BoundaryCycles q)))
 
-/-- Before sewing, traverse the first boundary and the reflected
-second boundary without crossing intervals (BHPW l.458–487, 597–627). -/
-abbrev oldNext : Equiv.Perm (X ⊕ Y) := Equiv.Perm.sumCongr p q⁻¹
+/-- Before sewing, traverse both original oriented
+boundaries without crossing intervals (BHPW l.458–487, 597–627). -/
+abbrev oldNext : Equiv.Perm (X ⊕ Y) := Equiv.Perm.sumCongr p q
 
 /-- Attachment of the original boundary cycles to their actual
 partially sewn facets (BHPW l.458–487, 597–627). -/
@@ -66,12 +66,11 @@ def inverseCycleEquiv (q : Equiv.Perm Y) : BoundaryCycles q⁻¹ ≃ BoundaryCyc
   left_inv := Quotient.ind (fun _ => rfl)
   right_inv := Quotient.ind (fun _ => rfl)
 
-/-- The original corner cycles of both surfaces, including reflection
-of the second surface (BHPW l.458–487, 597–627). -/
+/-- The original corner cycles of both surfaces, with their
+induced orientations retained (BHPW l.458–487, 597–627). -/
 def oldCycleEquiv : BoundaryCycles (oldNext (p := p) (q := q)) ≃
     BoundaryCycles p ⊕ BoundaryCycles q :=
-  (Equiv.Perm.sameCycleQuotientSumCongrEquiv p q⁻¹).trans
-    (Equiv.sumCongr (Equiv.refl _) (inverseCycleEquiv q))
+  Equiv.Perm.sameCycleQuotientSumCongrEquiv p q
 
 omit [Fintype E] in
 /-- The original cycle equivalence preserves every facet attachment
@@ -82,9 +81,8 @@ theorem oldCycleEquiv_attachment (c : BoundaryCycles (oldNext (p := p) (q := q))
       (oldCycleEquiv (p := p) (q := q) c) = oldCycleFacet i j S T c := by
   induction c using Quotient.inductionOn with
   | h a =>
-    rw [oldCycleEquiv, Equiv.trans_apply]
-    cases a <;> simp [oldCycleFacet, BoundaryCycles.lift, segmentFacet,
-      inverseCycleEquiv, Equiv.sumCongr_apply]
+    rw [oldCycleEquiv]
+    cases a <;> simp [oldCycleFacet, BoundaryCycles.lift, segmentFacet]
 
 omit [Fintype E] in
 /-- Count original boundary cycles from their two input surfaces,
@@ -189,7 +187,7 @@ theorem next_eq_mul : next p q i j =
   simp only [next, Equiv.trans_apply, Equiv.Perm.mul_apply, oldNext,
     IntervalExchange.exchange, exchange]
   exact congrArg (fun d : DecidableEq (X ⊕ Y) =>
-    (Equiv.sumCongr p q.symm)
+    (Equiv.sumCongr p q)
       ((@Equiv.Perm.viaFintypeEmbedding _ _ _ d (Equiv.sumComm E E) (i.sumMap j)) a))
     (Subsingleton.elim _ _)
 
