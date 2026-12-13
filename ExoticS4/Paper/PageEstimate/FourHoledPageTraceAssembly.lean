@@ -13,7 +13,7 @@ cohomology residue-edge `Tor₁` obstruction.
 
 1. **All-`n` Farey-pass positivity & slot-class recursion (`Section 1`)**:
    identifies `pass D n = γ_{(n,1)}` with `triple D false (List.replicate n false)` for every `n`,
-   proves unconditionally by induction that `pass D n`, `cheb (pass D n) m`,
+   proves by induction on `n` that `pass D n`, `cheb (pass D n) m`,
    `x₁ D * pass D n`, `pass D n * x₁ D`, `x₁ D ^ 2 * pass D n`, `pass D n * x₁ D ^ 2`,
    `pass D n * pass D (n + 1)`, `pass D n * pass D (n + 2)`, and `cheb (x₁ D) 2 * pass D (n + 2)`
    all lie in `Skein.cone D`, and derives the explicit slot-class shift formulas for
@@ -388,7 +388,7 @@ structure FareyPassPackage {R : Type} [CommRing R] (D : SkeinData R) : Prop wher
   /-- Positivity of distance-two pass products `pass D n * pass D (n + 2)`. -/
   distTwoPassMemCone : ∀ n : ℕ, Skein.pass D n * Skein.pass D (n + 2) ∈ Skein.cone D
 
-/-- Unconditional construction of `FareyPassPackage D` for any `SkeinData R`. -/
+/-- Canonical construction of `FareyPassPackage D` given any `D : SkeinData R`. -/
 theorem fareyPassPackage : FareyPassPackage D where
   passIsCurve := isCurve_pass D
   passMemCone := pass_mem_cone D
@@ -592,12 +592,12 @@ structure MappingTorusMonodromyPackage {P : Type} (H : TraceHeart P) : Prop wher
   monodromyNodeDvd : ∀ (m : MappingTorusMonodromy) {μ Tμ g : Label P},
     Tμ.weight = μ.weight → Tμ.slope = m.slopeMap μ.slope → H.HomInto μ Tμ g →
     0 < g.weight → g.slope = m.oppositeNode → μ.slope ≠ 0 → m.nodeDivisor ∣ g.weight
-  /-- Unconditional vanishing at weights `w ∈ {1, 2, 3}` on `c_C` under the half-twist `σ`. -/
+  /-- Vanishing at weights `w ∈ {1, 2, 3}` on `c_C` under the half-twist `σ`. -/
   noNodeClassWeightOneTwoThree : ∀ {μ σμ g : Label P},
     σμ.weight = μ.weight → σμ.slope = halfTwist μ.slope →
     g.weight ∈ ({1, 2, 3} : Finset ℕ) → g.slope = (0, 1) → μ.slope ≠ 0 →
     ¬ H.HomInto μ σμ g
-  /-- Unconditional vanishing at weight `1` on `c_B` under the full-twist `τ`. -/
+  /-- Vanishing at weight `1` on `c_B` under the full-twist `τ`. -/
   noCBWeightOneFullTwist : ∀ {μ τμ g : Label P},
     τμ.weight = μ.weight → τμ.slope = fullTwist μ.slope →
     g.weight = 1 → g.slope = (1, 0) → μ.slope ≠ 0 → ¬ H.HomInto μ τμ g
@@ -608,7 +608,7 @@ structure MappingTorusMonodromyPackage {P : Type} (H : TraceHeart P) : Prop wher
     m.propEq v u → m.propEq v u' →
     m.detBalance v u w n → m.detBalance v u' w n' → u = u' ∧ n = n'
 
-/-- Unconditional construction of `MappingTorusMonodromyPackage H`. -/
+/-- Canonical construction of `MappingTorusMonodromyPackage H` given `H : TraceHeart P`. -/
 theorem mappingTorusMonodromyPackage : MappingTorusMonodromyPackage H where
   monodromySupport m := monodromy_support H m
   monodromyNodeDvd m := monodromy_node_dvd H m
@@ -686,9 +686,9 @@ theorem localizedModule_atPrime_subsingleton_of_traceClasses (T : TraceClasses A
   exact ⟨hkill, localizedModule_atPrime_subsingleton 𝔭 ht hkill⟩
 
 open scoped Classical in
-/-- Unconditional bar-length-0 localization vanishing: even without knowing whether
-positive-length cocycles vanish, `P.complex.lengthZero 0` is killed by `t = cB ^ 2` and
-vanishes after localization at every prime `𝔭` with `cB ^ 2 ∉ 𝔭`. -/
+/-- Bar-length-0 localization vanishing: given `FirstPage D`, `act`, and `hsupp`, without
+assuming that positive-length cocycles vanish, `P.complex.lengthZero 0` is killed by `t = cB ^ 2`
+and vanishes after localization at every prime `𝔭` with `cB ^ 2 ∉ 𝔭`. -/
 theorem localizedModule_lengthZero_atPrime_subsingleton (D : FirstPageData A ι) (P : FirstPage D)
     (act : (⨁ μ, D.B μ μ 0) →ₗ[A] (⨁ μ, D.B μ μ 0)) (states : ι → Set ι)
     (actMem : ∀ μ, ∀ f ∈ LinearMap.range (DirectSum.lof A ι (fun μ => D.B μ μ 0) μ),
@@ -954,7 +954,7 @@ structure PantsFrobPackage (K : Type) [CommRing K] : Prop where
   /-- Every simple harmonic label of highest weight `n` has rank `n + 1`. -/
   finrankHarm : ∀ n : ℕ, Module.finrank K (Frob.Harm K n) = n + 1
 
-/-- Unconditional construction of `PantsFrobPackage K` whenever `(2 : K) ≠ 0`. -/
+/-- Construction of `PantsFrobPackage K` given `h2 : (2 : K) ≠ 0`. -/
 theorem pantsFrobPackage (K : Type) [CommRing K] (h2 : (2 : K) ≠ 0) :
     PantsFrobPackage K := by
   have : Nontrivial K := nontrivial_of_two_ne_zero h2
@@ -1010,8 +1010,7 @@ structure JetPersistencePackage (K : Type) [CommRing K] : Prop where
   /-- And `H⁰_δ` of `jetPage K` is nontrivial. -/
   hZeroNontrivial : Nontrivial ((jetPage K).complex.H 0)
 
-/-- Unconditional construction of `JetPersistencePackage K` for any nontrivial commutative
-ring `K`. -/
+/-- Construction of `JetPersistencePackage K` given `[Nontrivial K]`. -/
 theorem jetPersistencePackage (K : Type) [CommRing K] [Nontrivial K] :
     JetPersistencePackage K where
   cocyclesSplit := (jetPage K).cocycles_zero_eq_sup
@@ -1070,8 +1069,7 @@ structure UnitClassCubePackage (K : Type) [CommRing K] : Prop where
   /-- Its cohomology class in `UnitCubeCohomology K` is nonzero. -/
   unitClassSurvives : unitClassCohomologyClass K ≠ 0
 
-/-- Unconditional construction of `UnitClassCubePackage K` for any integral domain `K`
-with `(2 : K) ≠ 0`. -/
+/-- Construction of `UnitClassCubePackage K` given `[IsDomain K]` and `h2 : (2 : K) ≠ 0`. -/
 theorem unitClassCubePackage (K : Type) [CommRing K] [IsDomain K] (h2 : (2 : K) ≠ 0) :
     UnitClassCubePackage K where
   cBcCSqZero := Cube.cBcC.d_comp_d Cube.cBcC_isComplex
@@ -1107,8 +1105,7 @@ structure FourHoledStructuralContrast (K : Type) [CommRing K] : Prop where
   /-- (iv) Exact cohomology survival of the 16-state unlink unit class & `c_B ⊗ c_C` pants. -/
   unitClassCube : UnitClassCubePackage K
 
-/-- Unconditional construction of `FourHoledStructuralContrast K` over any integral domain `K`
-with `(2 : K) ≠ 0`. -/
+/-- Construction of `FourHoledStructuralContrast K` given `[IsDomain K]` and `h2 : (2 : K) ≠ 0`. -/
 theorem fourHoledStructuralContrast (K : Type) [CommRing K] [IsDomain K] (h2 : (2 : K) ≠ 0) :
     FourHoledStructuralContrast K where
   slopeSeparation := not_pantsArrow_of_slope_ne
@@ -1131,7 +1128,8 @@ structure FourHoledPageTraceMasterPackage {R : Type} [CommRing R] (D : SkeinData
   /-- Deliverable 3: four-way structural contrast across PantsQuiver, Frob, FirstPage, Cube. -/
   structuralContrast : FourHoledStructuralContrast K
 
-/-- Unconditional construction of the master four-holed sphere page-trace assembly. -/
+/-- Construction of `FourHoledPageTraceMasterPackage D H K` given `D : SkeinData R`,
+`H : TraceHeart P`, `[IsDomain K]`, and `h2 : (2 : K) ≠ 0`. -/
 theorem fourHoledPageTraceMasterPackage {R : Type} [CommRing R] (D : SkeinData R)
     {P : Type} (H : TraceHeart P) (K : Type) [CommRing K] [IsDomain K] (h2 : (2 : K) ≠ 0) :
     FourHoledPageTraceMasterPackage D H K where

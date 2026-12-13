@@ -18,10 +18,10 @@ public import ExoticS4.Paper.PageEstimate.Results
 /-!
 # Page-Estimate Support, Truncation, and Theorem 11.1 Assembly (Paper X, Thm 11.1 & §§11.2–11.6)
 
-This flagship assembly unifies all 14 core support, truncation, framing, shift, and test-module
-leaves of `ExoticS4/Paper/PageEstimate/` (`Interfaces`, `Braid`, `Framing`, `ElementaryBound`,
+This assembly combines 14 core support, truncation, framing, shift, and test-module files of
+`ExoticS4/Paper/PageEstimate/` (`Interfaces`, `Braid`, `Framing`, `ElementaryBound`,
 `UpperSeries`, `UpperTruncation`, `Support`, `SupportDerivation`, `TestModel`, `TestSupport`,
-`TestedShift`, `RegularModule`, `ResidueModule`, `Results`) into five cohesive packages:
+`TestedShift`, `RegularModule`, `ResidueModule`, `Results`) into five packages:
 
 1. **Section 1 — Page-Estimate Interfaces, Braid & Framing Certificates & Elementary Bounds:**
    Bridges the combinatorial pillowcase braid and marking certificates (`Braid`) with signed
@@ -52,11 +52,11 @@ leaves of `ExoticS4/Paper/PageEstimate/` (`Interfaces`, `Braid`, `Framing`, `Ele
    regular freeness, unit-action nonvanishing, and cell-resolution bounds (`RegularModule`),
    and establishes both ordinary and final-localization residue-fiber nonvanishing for the
    empty filling `k_O` in `RegularResidueResultsPackage`.
-5. **Section 5 — Master Page-Estimate Support & Truncation Unifying Assembly:**
-   Unifies all 14 `Paper.PageEstimate` leaves into `PageEstimateMasterCertificate`, an end-to-end
-   `PageEstimateFromSupportInputs` pipeline starting directly from `SupportInputs` and
-   `CellResolution`, and top-level master theorems covering Theorem X:11.1, Theorem X:11.1_f,
-   §§11.2–11.6, and Theorem X:13.1.
+5. **Section 5 — Combined Page-Estimate Support & Truncation Assembly:**
+   Combines the 14 `Paper.PageEstimate` modules into `PageEstimateMasterCertificate`, a
+   conditional `PageEstimateFromSupportInputs` construction taking `SupportInputs` and
+   `CellResolution`, and combined theorems for Theorem X:11.1, Theorem X:11.1_f, §§11.2–11.6,
+   and Theorem X:13.1 given those inputs.
 -/
 
 @[expose] public noncomputable section
@@ -572,10 +572,10 @@ structure BraidFramingElementaryPackage {R J : DGCat k} {N : R.RightModule}
   /-- Joint lower + upper width-zero elementary certificate (`ElementaryBound`). -/
   elementary : ElementaryWidthZeroCert pt n i M
 
-/-- Master theorem of Section 1: a `BraidFramingElementaryPackage` delivers the pillowcase
-four-meridian identity, zero marking winding, distinct branch midpoints, odd chosen-core
-filling-slope parity, the exact `SwitchCase ↔ Closures` framing bound agreement, the polygon
-module bound `N.CohGE 0`, and the relative/upper strip bounds on `M`. -/
+/-- Combined consequences of Section 1: given `P : BraidFramingElementaryPackage C pt n i M`,
+yields the pillowcase four-meridian identity, zero marking winding, distinct branch midpoints,
+odd chosen-core filling-slope parity, the `SwitchCase ↔ Closures` framing bound agreement, the
+polygon module bound `N.CohGE 0`, and the relative/upper strip bounds on `M`. -/
 theorem BraidFramingElementaryPackage.consequences {R J : DGCat k} {N : R.RightModule}
     {cable : J.LeftModule} {legVac : J.Obj} {C : CleavedPolygonModel N cable legVac}
     {pt : R.Obj} {n i : ℤ} {M : R.LeftModule}
@@ -1222,7 +1222,8 @@ theorem SupportInputs.exists_uniform_upper {T : R.RightModule}
     ∃ B : ℤ, ∀ a : l.Relift, (barTensor T (G.test a.val)).CohHLE B :=
   I.upper.exists_upper hup l
 
-/-- **End-to-end `SupportInputs → HasRelativeBound 0`** over a nonpositive dg category `R`:
+/-- **`SupportInputs → HasRelativeBound 0`**: given a homologically nonpositive dg category `R`
+(`hR`) and `SupportInputs` on every upper truncation of every `CohGE 0` right module (`inputs`),
 combines `PageTestModel.ofSupportInputs` (`SupportDerivation`) with
 `PageTestModel.relative_bound` (`TestModel`). -/
 theorem relative_bound_of_supportInputs (hR : R.NonpositiveHomological)
@@ -1649,18 +1650,18 @@ end RegularResidueResults
 
 section MasterAssembly
 
-/-! ### 5.1 End-to-End Pipeline from Raw `SupportInputs` & `CellResolution` (All 14 Leaves) -/
+/-! ### 5.1 Conditional Assembly from `SupportInputs` & `CellResolution` -/
 
 section EndToEndSupportPipeline
 
 variable {k : Type} [Field k]
 
-/-- **End-to-End Page-Estimate Support & Truncation Pipeline (`PageEstimateFromSupportInputs`)**:
-starts directly from a `PageTestGeometry R pt` over a homologically nonpositive dg category `R`,
-its `SupportDerivationTestPackage` (`SupportInputs` on good upper truncations), counit
-`CellResolution`s for a cap module `Kmod` and its vacuum cofiber, and first-jet base-change
-comparisons along a localization functor `loc : R → R'` — without assuming a pre-assembled
-`PageEstimate M`! -/
+/-- **Conditional Page-Estimate Support & Truncation Input Structure
+(`PageEstimateFromSupportInputs`)**: bundles a `PageTestGeometry R pt` over a homologically
+nonpositive dg category `R`, its `SupportDerivationTestPackage` (`SupportInputs` on upper
+truncations), counit `CellResolution`s for a cap module `Kmod` and its vacuum cofiber, and
+first-jet base-change comparisons along a localization functor `loc : R → R'` (without assuming a
+pre-assembled `PageEstimate M`). -/
 structure PageEstimateFromSupportInputs (R R' : DGCat k) (pt : R.Obj) (pt' : R'.Obj) where
   /-- The placed four-holed page geometry over `R`. -/
   geom : PageTestGeometry R pt
@@ -1694,8 +1695,8 @@ structure PageEstimateFromSupportInputs (R R' : DGCat k) (pt : R.Obj) (pt' : R'.
         (LeftModule.cone (Kmod.ofElement pt kO kO_closed kO_deg)))
       (barTensor T (LeftModule.cone (Kf.ofElement pt' kOf kOf_closed kOf_deg)))
 
-/-- **Master End-to-End Theorem from `SupportInputs`**:
-derives from raw `PageEstimateFromSupportInputs` data:
+/-- **Conditional Support & Truncation Summary Theorem from `PageEstimateFromSupportInputs`**:
+given `PageEstimateFromSupportInputs`, derives:
 1. `PageTestModel` and `∀ l, (geom.test l).HasRelativeBound 0` (`UpperTruncation`, `UpperSeries`,
    `ElementaryBound`, `TestedShift`, `TestSupport`, `Support`, `SupportDerivation`, `TestModel`);
 2. Ordinary relative bounds for both `Kmod` and its vacuum cofiber (`CellResolution`);
@@ -1845,11 +1846,11 @@ theorem PageEstimateMasterCertificate.ofPageEstimate (P : PageEstimate M) :
   page_tests_bound _ a := P.pageTests.relative_bound a.val
   results_pkg := RegularResidueResultsPackage.ofPageEstimate P
 
-/-- **Flagship Master Assembly Theorem (`master_page_estimate_support_truncation_assembly`)**:
-given `P : PageEstimate M` together with any cleaved polygon bar bound `B : CleavedBarBound C`
-and any elementary width-zero certificate `ElementaryWidthZeroCert pt n i E` over `P.R3o`,
-delivers the complete unified Theorem 11.1, Theorem 11.1_f, §§11.2–11.6, and Theorem 13.1
-assembly spanning all 14 `Paper.PageEstimate` leaf modules. -/
+/-- **Combined Page-Estimate Summary Theorem (`master_page_estimate_support_truncation_assembly`)**:
+given `P : PageEstimate M`, a cleaved polygon bar bound `B : CleavedBarBound C`, and an
+elementary width-zero certificate `hE : ElementaryWidthZeroCert P.pt3o n i E` over `P.R3o`,
+combines the Theorem 11.1, Theorem 11.1_f, §§11.2–11.6, and Theorem 13.1 consequences across the
+14 `Paper.PageEstimate` modules. -/
 theorem master_page_estimate_support_truncation_assembly (P : PageEstimate M)
     {J : DGCat k} {N : P.R3o.RightModule} {cable : J.LeftModule} {legVac : J.Obj}
     {C : CleavedPolygonModel N cable legVac} (B : CleavedBarBound C)

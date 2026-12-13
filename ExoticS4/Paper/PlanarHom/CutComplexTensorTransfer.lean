@@ -34,8 +34,9 @@ for annular matching, reduced-foam, and external-product strict-trace tracks:
      supplies `aw := Strict.Trace.alexanderWhitneyList Ps` and
      `aw_quasiIso := Strict.Trace.alexanderWhitneyList_quasiIso Ps`, proves the `shuffleList`
      placement cofiber bound `(GComplex.cone (M.incl.comp (Strict.Trace.shuffleList Ps))).CohGE 1`,
-     and specializes unconditionally to reduced-foam and matching-disk diagonal endobimodules
-     (`mkOfExternalFoamProduct`, `mkOfExternalMatchingProduct`).
+     and specializes (given `Field k`, `Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`)
+     to reduced-foam and matching-disk diagonal endobimodules (`mkOfExternalFoamProduct`,
+     `mkOfExternalMatchingProduct`).
 -/
 
 noncomputable section
@@ -307,7 +308,8 @@ theorem strictMatchingTrackComplexes_deg_delta (rs : List (Σ m : ℕ, ExoticS4.
   obtain ⟨r, _, rfl⟩ := List.mem_map.1 hTmem
   exact fun _ _ hq => Gl2.Annular.strictMatchingTrace_deg_delta hT r.2 hq
 
-/-- Unconditional multi-track Brundan–Stroppel bound for `strictMatchingTrackComplexes`
+/-- Multi-track Brundan–Stroppel bound for `strictMatchingTrackComplexes`, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012, 4115–4130). -/
 theorem strictMatchingTrackComplexes_brundanStroppelBound
     (rs : List (Σ m : ℕ, ExoticS4.Matching m)) :
@@ -318,8 +320,9 @@ theorem strictMatchingTrackComplexes_brundanStroppelBound
       obtain ⟨r, _, rfl⟩ := List.mem_map.1 hTmem
       exact Gl2.Annular.strictMatchingTrace_brundanStroppelBound hT r.2)
 
-/-- Unconditional Catalan-product rank in bidegree `(0, 0)` for `trackTensor` of
-`strictMatchingTrackComplexes` (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- Catalan-product rank in bidegree `(0, 0)` for `trackTensor` of `strictMatchingTrackComplexes`,
+given `Field k`, `Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem strictMatchingTrackComplexes_finrank_Hdeg_zero (rs : List (Σ m : ℕ, ExoticS4.Matching m)) :
     Module.finrank k ((trackTensor k (strictMatchingTrackComplexes hT rs)).Hdeg 0 0) =
       (rs.map fun r => catalan r.1).prod := by
@@ -375,8 +378,9 @@ variable {R k : Type} [CommRing R] [Invertible (2 : R)] [Field k] [Algebra k R]
   {E : Type} [Fintype E] [DecidableEq E] {S : Spine E} {C A : GComplex k}
 
 /-- Construct a `CutComplexTensorModel` for normalized matching tracks
-`Gl2.Annular.normalizedComplex hT r`, discharging `bs` unconditionally
-(paper X, Proposition 7.2(1), lines 3980–4012, 4115–4130). -/
+`Gl2.Annular.normalizedComplex hT r`, given `base`, crossing-boundary data, and
+`hT : Transcendental k P.teeVal` (proving `bs` via `matchingTrackComplexes_brundanStroppelBound`;
+paper X, Proposition 7.2(1), lines 3980–4012, 4115–4130). -/
 def mkOfMatchingNormalizedTracks (base : CutComplexModel k S C A)
     (rs : List (Σ m : ℕ, ExoticS4.Matching m))
     (τ : ∀ e, Fin (S.k e) → ℕ) (nonInterleaving : ∀ e, NonInterleaving (τ e))
@@ -421,8 +425,10 @@ theorem finrank_Hdeg_zero_matchingNormalized_of_quasiIso {X : GComplex k}
   (M.finrank_Hdeg_zero_of_quasiIso hXC).trans (matchingTrackComplexes_finrank_Hdeg_zero hT rs)
 
 /-- Construct a `CutComplexTensorModel` for strict diagonal reduced-foam tracks
-`Strict.Trace.complex (Strict.Bimodule.diagonal (Gl2.Annular.foamMatchingDisk P r))`,
-discharging `bs` unconditionally (paper X, Proposition 7.2(1), lines 3980–4012, 4115–4130). -/
+`Strict.Trace.complex (Strict.Bimodule.diagonal (Gl2.Annular.foamMatchingDisk P r))`, given
+`base`, crossing-boundary data, and `hT : Transcendental k P.teeVal` (proving `bs` via
+`strictFoamTraceTrackList_brundanStroppelBound`; paper X, Proposition 7.2(1),
+lines 3980–4012, 4115–4130). -/
 def mkOfStrictFoamTracks (base : CutComplexModel k S C A)
     (rs : List (Σ m : ℕ, ExoticS4.Matching m))
     (τ : ∀ e, Fin (S.k e) → ℕ) (nonInterleaving : ∀ e, NonInterleaving (τ e))
@@ -470,8 +476,10 @@ theorem finrank_Hdeg_zero_strictFoam_of_quasiIso {X : GComplex k}
     (Gl2.Annular.strictFoamTraceTrackList_finrank_Hdeg_zero hT rs)
 
 /-- Construct a `CutComplexTensorModel` for strict diagonal matching-disk tracks
-`Strict.Trace.complex (Strict.Bimodule.diagonal (Gl2.Annular.matchingDisk hT r))`,
-discharging `bs` unconditionally (paper X, Proposition 7.2(1), lines 3980–4012, 4115–4130). -/
+`Strict.Trace.complex (Strict.Bimodule.diagonal (Gl2.Annular.matchingDisk hT r))`, given `base`,
+crossing-boundary data, and `hT : Transcendental k P.teeVal` (proving `bs` via
+`strictMatchingTrackComplexes_brundanStroppelBound`; paper X, Proposition 7.2(1),
+lines 3980–4012, 4115–4130). -/
 def mkOfStrictMatchingTracks (base : CutComplexModel k S C A)
     (rs : List (Σ m : ℕ, ExoticS4.Matching m))
     (τ : ∀ e, Fin (S.k e) → ℕ) (nonInterleaving : ∀ e, NonInterleaving (τ e))
@@ -600,8 +608,8 @@ variable {R k : Type} [CommRing R] [Invertible (2 : R)] [Field k] [Algebra k R]
   {E : Type} [Fintype E] [DecidableEq E] {S : Spine E} {C : GComplex k}
 
 /-- Construct a `CutComplexTensorModel` for the external product of matching reduced-foam diagonal
-bimodules, discharging `aw`, `aw_quasiIso`, and `bs` unconditionally
-(paper X, Proposition 7.2(1)/(3), lines 3980–4012, 4115–4130). -/
+bimodules, given `base`, crossing-boundary data, and `hT : Transcendental k P.teeVal` (proving
+`aw`, `aw_quasiIso`, and `bs`; paper X, Proposition 7.2(1)/(3), lines 3980–4012, 4115–4130). -/
 def mkOfExternalFoamProduct (rs : List (Σ m : ℕ, ExoticS4.Matching m))
     (base : CutComplexModel k S C
       (Strict.Trace.complex (Strict.Trace.boxtimesList (strictFoamEndoBimodules (k := k) P rs)).2))
@@ -647,8 +655,8 @@ theorem externalFoamProduct_finrank_Hdeg_zero {rs : List (Σ m : ℕ, ExoticS4.M
   exact Gl2.Annular.strictFoamTraceTrackList_finrank_Hdeg_zero hT rs
 
 /-- Construct a `CutComplexTensorModel` for the external product of matching-disk diagonal
-bimodules, discharging `aw`, `aw_quasiIso`, and `bs` unconditionally
-(paper X, Proposition 7.2(1)/(3), lines 3980–4012, 4115–4130). -/
+bimodules, given `base`, crossing-boundary data, and `hT : Transcendental k P.teeVal` (proving
+`aw`, `aw_quasiIso`, and `bs`; paper X, Proposition 7.2(1)/(3), lines 3980–4012, 4115–4130). -/
 def mkOfExternalMatchingProduct (rs : List (Σ m : ℕ, ExoticS4.Matching m))
     (base : CutComplexModel k S C
       (Strict.Trace.complex (Strict.Trace.boxtimesList (strictMatchingEndoBimodules hT rs)).2))

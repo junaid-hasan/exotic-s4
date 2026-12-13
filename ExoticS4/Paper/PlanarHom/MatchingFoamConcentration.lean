@@ -5,11 +5,12 @@ import ExoticS4.Paper.PlanarHom.TensorBound
 import ExoticS4.Paper.PlanarHom.TensorModel
 
 /-!
-# Unconditional matching foam concentration and multi-track tensor bounds
+# Matching foam concentration and multi-track tensor bounds
 
-This module wires the unconditional all-arity Brundan–Stroppel bound
-`ExoticS4.Gl2.BrundanStroppel.normalizedComplex_brundanStroppelBound` into the single-annulus
-Proposition 7.2(1) statements (paper X, lines 3980–4012) and the multi-track tensor product
+This module applies the all-arity Brundan–Stroppel bound
+`ExoticS4.Gl2.BrundanStroppel.normalizedComplex_brundanStroppelBound` (given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`) to the single-annulus Proposition
+7.2(1) statements (paper X, lines 3980–4012) and the multi-track tensor product
 `ExoticS4.PlanarHom.trackTensor` (paper X, lines 4115–4130):
 
 1. **Single-annulus concentration and Catalan rank** (paper X, Proposition 7.2(1), lines
@@ -18,8 +19,8 @@ Proposition 7.2(1) statements (paper X, lines 3980–4012) and the multi-track t
      `BrundanStroppelBound`, `CohHLE 0`, `CohGE 0`, and vanishing of `Hdeg h q` on `h + q = 0`,
      `h ≠ 0`;
    - the unreduced reduced-foam cyclic complex
-     `Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)` unconditionally satisfies
-     `CohHLE 0`, `CohGE 0`, vanishing of `Hdeg h q` on `h + q = 0`, `h ≠ 0`, and
+     `Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)` satisfies `CohHLE 0`,
+     `CohGE 0`, vanishing of `Hdeg h q` on `h + q = 0`, `h ≠ 0`, and
      `Module.finrank k (Hdeg 0 0) = catalan m`.
 2. **Arbitrary-length `trackTensor` support, Brundan–Stroppel bound, and `(0, 0)` rank**
    (paper X, lines 4115–4130): for any list `tracks : List (GComplex k)` whose factors are
@@ -28,12 +29,13 @@ Proposition 7.2(1) statements (paper X, lines 3980–4012) and the multi-track t
    `CohHLE 0`, `CohGE 0`, vanishing of `Hdeg h q` on `h + q = 0`, `h ≠ 0`, and the multiplicative
    rank formula `Module.finrank k ((trackTensor k tracks).Hdeg 0 0) =
    (tracks.map fun C => Module.finrank k (C.deg 0 0)).prod`.
-3. **Unconditional multi-track matching foam specialization**: for any list of matching tracks
+3. **Multi-track matching foam specialization**: given `Field k`, `Invertible (2 : R)`, and
+   `hT : Transcendental k P.teeVal`, for any list of matching tracks
    `tracks : List (Σ m : ℕ, Matching m)`, the ordered tensor product of the corresponding
    normalized or positive matching complexes satisfies `BrundanStroppelBound`, `CohHLE 0`,
    `CohGE 0`, vanishing of `Hdeg h q` on `h + q = 0`, `h ≠ 0`, and has `Hdeg 0 0` of dimension
-   `(tracks.map fun t => catalan t.1).prod`. In particular, this discharges the `bs` field of
-   `PlanarHom.CutComplexTensorModel` unconditionally.
+   `(tracks.map fun t => catalan t.1).prod`. In particular, this supplies the `bs` field of
+   `PlanarHom.CutComplexTensorModel`.
 -/
 
 noncomputable section
@@ -208,14 +210,15 @@ theorem finrank_tensor_deg_zero {A B : GComplex k}
 
 end GComplex
 
-/-! ### Unconditional single-annulus Proposition 7.2(1) package -/
+/-! ### Single-annulus Proposition 7.2(1) results (`Field k`, `Transcendental k P.teeVal`) -/
 
 namespace Gl2.Annular
 
 variable {R k : Type} [CommRing R] [Invertible (2 : R)] [Field k] [Algebra k R]
   {P : Pigments R} (hT : Transcendental k P.teeVal) {m : ℕ} (r : Matching m)
 
-/-- **Unconditional all-arity Brundan–Stroppel bound on the positive matching cyclic complex**
+/-- **All-arity Brundan–Stroppel bound on the positive matching cyclic complex**, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem complex_brundanStroppelBound : (complex hT r).BrundanStroppelBound := by
   refine GComplex.BrundanStroppelBound.of_injective (f := normalizedInsert hT r) ?_
@@ -233,7 +236,8 @@ theorem normalizedComplex_cohHLE : (normalizedComplex hT r).CohHLE 0 :=
 theorem normalizedComplex_cohGE : (normalizedComplex hT r).CohGE 0 :=
   GComplex.cohGE_of_deg_delta fun _ _ hq => normalizedComplex_degree_delta hT r hq
 
-/-- **Unconditional concentration on `δ = 0`** for the normalized matching cyclic complex
+/-- **Concentration on `δ = 0`** for the normalized matching cyclic complex, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem normalizedComplex_Hdeg_eq_bot {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (normalizedComplex hT r).Hdeg h q = ⊥ :=
@@ -251,7 +255,8 @@ theorem complex_cohHLE : (complex hT r).CohHLE 0 :=
 theorem complex_cohGE : (complex hT r).CohGE 0 :=
   GComplex.cohGE_of_deg_delta fun _ _ hq => complex_degree_delta hT r hq
 
-/-- **Unconditional concentration on `δ = 0`** for the positive matching cyclic complex
+/-- **Concentration on `δ = 0`** for the positive matching cyclic complex, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem complex_Hdeg_eq_bot {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (complex hT r).Hdeg h q = ⊥ :=
@@ -274,17 +279,19 @@ theorem foamMatchingDisk_cohGE :
   (matchingFoamCutModel hT r).cohGE
 
 include hT in
-/-- **Unconditional concentration on `δ = 0`** for the unreduced matching foam cyclic complex:
-for every arity `m : ℕ` and reference matching `r : Matching m`, cohomology on `δ = h + q = 0`
-vanishes away from `(0, 0)` (paper X, Proposition 7.2(1), lines 3980–4012). -/
+/-- **Concentration on `δ = 0`** for the unreduced matching foam cyclic complex: given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`, for every arity `m : ℕ` and reference
+matching `r : Matching m`, cohomology on `δ = h + q = 0` vanishes away from `(0, 0)`
+(paper X, Proposition 7.2(1), lines 3980–4012). -/
 theorem foamMatchingDisk_Hdeg_eq_bot {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
     (Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)).Hdeg h q = ⊥ :=
   (matchingFoamCutModel hT r).Hdeg_eq_bot
     (BrundanStroppel.normalizedComplex_brundanStroppelBound hT r) hq hh
 
 include hT in
-/-- **Unconditional Catalan rank** of the unreduced matching foam cyclic complex in bidegree
-`(0, 0)` (paper X, Proposition 7.2(1), lines 3980–3993). -/
+/-- **Catalan rank** of the unreduced matching foam cyclic complex in bidegree `(0, 0)`, given
+`Field k`, `Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 3980–3993). -/
 theorem foamMatchingDisk_finrank_Hdeg_zero :
     Module.finrank k
       ((Hochschild.Unreduced.complex (foamMatchingDisk (k := k) P r)).Hdeg 0 0) = catalan m :=
@@ -411,7 +418,8 @@ def positiveMatchingTrackComplexes (tracks : List (Σ m : ℕ, ExoticS4.Matching
     List (GComplex k) :=
   tracks.map fun t => Gl2.Annular.complex hT t.2
 
-/-- **Unconditional multi-track Brundan–Stroppel bound** for normalized matching complexes
+/-- **Multi-track Brundan–Stroppel bound** for normalized matching complexes, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012 and 4115–4130). -/
 theorem matchingTrackComplexes_brundanStroppelBound
     (tracks : List (Σ m : ℕ, ExoticS4.Matching m)) :
@@ -438,7 +446,8 @@ theorem matchingTrackComplexes_cohGE (tracks : List (Σ m : ℕ, ExoticS4.Matchi
   obtain ⟨t, _, rfl⟩ := List.mem_map.1 hC
   exact fun _ _ hq => Gl2.Annular.normalizedComplex_degree_delta hT t.2 hq
 
-/-- **Unconditional multi-track concentration on `δ = 0`** for normalized matching complexes
+/-- **Multi-track concentration on `δ = 0`** for normalized matching complexes, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012 and 4115–4130). -/
 theorem matchingTrackComplexes_Hdeg_eq_bot (tracks : List (Σ m : ℕ, ExoticS4.Matching m))
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
@@ -451,8 +460,9 @@ theorem matchingTrackComplexes_Hdeg_eq_bot (tracks : List (Σ m : ℕ, ExoticS4.
   · obtain ⟨t, _, rfl⟩ := List.mem_map.1 hC
     exact Gl2.BrundanStroppel.normalizedComplex_brundanStroppelBound hT t.2
 
-/-- **Unconditional Catalan-product rank** for the multi-track normalized matching tensor product
-in bidegree `(0, 0)` (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- **Catalan-product rank** for the multi-track normalized matching tensor product in bidegree
+`(0, 0)`, given `Field k`, `Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem matchingTrackComplexes_finrank_Hdeg_zero (tracks : List (Σ m : ℕ, ExoticS4.Matching m)) :
     Module.finrank k ((trackTensor k (matchingTrackComplexes (k := k) hT tracks)).Hdeg 0 0) =
       (tracks.map fun t => catalan t.1).prod := by
@@ -469,7 +479,8 @@ theorem matchingTrackComplexes_finrank_Hdeg_zero (tracks : List (Σ m : ℕ, Exo
   refine List.map_congr_left fun t _ => ?_
   exact Gl2.Annular.finrank_normalized_degree_zero hT t.2
 
-/-- **Unconditional multi-track Brundan–Stroppel bound** for positive matching complexes
+/-- **Multi-track Brundan–Stroppel bound** for positive matching complexes, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012 and 4115–4130). -/
 theorem positiveMatchingTrackComplexes_brundanStroppelBound
     (tracks : List (Σ m : ℕ, ExoticS4.Matching m)) :
@@ -496,7 +507,8 @@ theorem positiveMatchingTrackComplexes_cohGE (tracks : List (Σ m : ℕ, ExoticS
   obtain ⟨t, _, rfl⟩ := List.mem_map.1 hC
   exact fun _ _ hq => Gl2.Annular.complex_degree_delta hT t.2 hq
 
-/-- **Unconditional multi-track concentration on `δ = 0`** for positive matching complexes
+/-- **Multi-track concentration on `δ = 0`** for positive matching complexes, given `Field k`,
+`Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1), lines 3980–4012 and 4115–4130). -/
 theorem positiveMatchingTrackComplexes_Hdeg_eq_bot (tracks : List (Σ m : ℕ, ExoticS4.Matching m))
     {h q : ℤ} (hq : h + q = 0) (hh : h ≠ 0) :
@@ -509,8 +521,9 @@ theorem positiveMatchingTrackComplexes_Hdeg_eq_bot (tracks : List (Σ m : ℕ, E
   · obtain ⟨t, _, rfl⟩ := List.mem_map.1 hC
     exact Gl2.Annular.complex_brundanStroppelBound hT t.2
 
-/-- **Unconditional Catalan-product rank** for the multi-track positive matching tensor product
-in bidegree `(0, 0)` (paper X, Proposition 7.2(1), lines 4115–4130). -/
+/-- **Catalan-product rank** for the multi-track positive matching tensor product in bidegree
+`(0, 0)`, given `Field k`, `Invertible (2 : R)`, and `hT : Transcendental k P.teeVal`
+(paper X, Proposition 7.2(1), lines 4115–4130). -/
 theorem positiveMatchingTrackComplexes_finrank_Hdeg_zero
     (tracks : List (Σ m : ℕ, ExoticS4.Matching m)) :
     Module.finrank k
@@ -529,9 +542,10 @@ theorem positiveMatchingTrackComplexes_finrank_Hdeg_zero
   refine List.map_congr_left fun t _ => ?_
   exact Gl2.Annular.finrank_degree_zero hT t.2
 
-/-- Helper constructor for `CutComplexTensorModel` whose tracks are normalized matching complexes;
-the `bs` field is discharged unconditionally by `matchingTrackComplexes_brundanStroppelBound`
-(paper X, Proposition 7.2(1), lines 3980–4012 and 4115–4130). -/
+/-- Helper constructor for `CutComplexTensorModel` whose tracks are normalized matching complexes,
+given `Field k`, `Invertible (2 : R)`, `hT : Transcendental k P.teeVal`, `base`, and
+crossing-boundary data (supplying `bs` via `matchingTrackComplexes_brundanStroppelBound`;
+paper X, Proposition 7.2(1), lines 3980–4012 and 4115–4130). -/
 def CutComplexTensorModel.ofMatchingTracks {E : Type} [Fintype E] [DecidableEq E]
     {S : Spine E} {C A : GComplex k}
     (base : CutComplexModel k S C A)

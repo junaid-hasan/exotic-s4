@@ -411,7 +411,8 @@ attribute [instance] StrictMatchingRealization.finE StrictMatchingRealization.de
 namespace StrictMatchingRealization
 
 /-- Construct a `StrictMatchingRealization` via `CutComplexTensorModel.mkOfStrictMatchingTracks`,
-discharging `bs` unconditionally. -/
+given `base`, `hXC`, crossing-boundary data, and `hT : Transcendental k P.teeVal` (supplying
+`bs`). -/
 def mkOfStrictMatchingTracks {X : GComplex k} {rs : List (Σ m : ℕ, ExoticS4.Matching m)}
     {E : Type} [Fintype E] [DecidableEq E] {S : Spine E} {C A : GComplex k}
     (base : CutComplexModel k S C A) (hXC : X.QuasiIsomorphic C)
@@ -509,8 +510,8 @@ attribute [instance] StrictFoamRealization.finE StrictFoamRealization.decE
 
 namespace StrictFoamRealization
 
-/-- Construct a `StrictFoamRealization` via `CutComplexTensorModel.mkOfStrictFoamTracks`,
-discharging `bs` unconditionally. -/
+/-- Construct a `StrictFoamRealization` via `CutComplexTensorModel.mkOfStrictFoamTracks`, given
+`base`, `hXC`, crossing-boundary data, and `hT : Transcendental k P.teeVal` (supplying `bs`). -/
 def mkOfStrictFoamTracks {X : GComplex k} {rs : List (Σ m : ℕ, ExoticS4.Matching m)}
     {E : Type} [Fintype E] [DecidableEq E] {S : Spine E} {C A : GComplex k}
     (base : CutComplexModel k S C A) (hXC : X.QuasiIsomorphic C)
@@ -588,7 +589,8 @@ theorem quantumSemiorthogonal {C : DGCat k} {γ : Type} {gen : γ → C.Obj}
 end StrictFoamRealization
 
 /-- A `CutComplexTensorModel` realization of `X` on the external product of matching-disk
-diagonal bimodules, with `aw`, `aw_quasiIso`, and `bs` discharged unconditionally
+diagonal bimodules, where `aw`, `aw_quasiIso`, and `bs` follow from the external product
+comparison and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1)/(3), lines 3980–4012, 4115–4130). -/
 structure ExternalMatchingRealization (X : GComplex k)
     (rs : List (Σ m : ℕ, ExoticS4.Matching m)) where
@@ -699,7 +701,8 @@ theorem quantumSemiorthogonal {C : DGCat k} {γ : Type} {gen : γ → C.Obj}
 end ExternalMatchingRealization
 
 /-- A `CutComplexTensorModel` realization of `X` on the external product of matching reduced-foam
-diagonal bimodules, with `aw`, `aw_quasiIso`, and `bs` discharged unconditionally
+diagonal bimodules, where `aw`, `aw_quasiIso`, and `bs` follow from the external product
+comparison and `hT : Transcendental k P.teeVal`
 (paper X, Proposition 7.2(1)/(3), lines 3980–4012, 4115–4130). -/
 structure ExternalFoamRealization (P : Gl2.Pigments R) (X : GComplex k)
     (rs : List (Σ m : ℕ, ExoticS4.Matching m)) where
@@ -1491,8 +1494,8 @@ structure Prop72AnnularPackage (k : Type) [Field k] where
   core : List Bool → Ann.Obj
   /-- Cut-complex tensor realizations between parallel cores (Claim 4.0 & Prop 7.2(1)). -/
   coreModel : ∀ P Q, CutComplexTensorRealization (Ann.Hom (core P) (core Q))
-  /-- Catalan `(0, 0)` track rank for positive powers `V^n` (discharged unconditionally for
-  single-track matching or reduced-foam realizations). -/
+  /-- Catalan `(0, 0)` track rank for positive powers `V^n` (implied for single-track matching or
+  reduced-foam realizations given `hT : Transcendental k P.teeVal`). -/
   posEndRank : ∀ n : ℕ,
     Module.finrank k
       ↥((trackTensor k (coreModel (List.replicate n true) (List.replicate n true)).tracks).Hdeg
@@ -1614,9 +1617,9 @@ theorem prop_7_3 (a b : ℕ × ℤ) :
       Module.finrank k ↥((G.Ann.Hom (G.pure a) (G.pure b)).Hδ 0) = if a = b then 1 else 0 :=
   G.pureSimpleLabels.prop_7_3_hom a b
 
-/-- Assemble a full `AnnularCoreGeometry k` from `G` together with the non-Hom geometric fields
-(`cores_generate`, `seam`, `seamVac`, `fibrePow`, `lemma_4_1`), discharging `hom_h`, `hom_delta`,
-`end_rank`, `formula_4_1`, and `prop_7_3` unconditionally. -/
+/-- Assemble `AnnularCoreGeometry k` given `G : Prop72AnnularPackage k` and the remaining
+geometric fields (`cores_generate`, `seam`, `seamVac`, `fibrePow`, `lemma_4_1`), deriving `hom_h`,
+`hom_delta`, `end_rank`, `formula_4_1`, and `prop_7_3` from `G`. -/
 def toAnnularCoreGeometry
     (cores_generate : G.Ann.Generates (Set.range G.core))
     (seam : DGCat k) (seamVac : seam.Obj) (fibrePow : ℕ → seam.Obj)
@@ -1638,32 +1641,32 @@ def toAnnularCoreGeometry
   pure := G.pure
   prop_7_3 := G.prop_7_3
 
-/-- Discharge `posEndRank` unconditionally whenever a single matching-disk track of arity `n`
-models `Ann.Hom (core (List.replicate n true)) (core (List.replicate n true))`. -/
+/-- Deduce `posEndRank` given `hT : Transcendental k P.teeVal` and a single-track
+`StrictMatchingRealization` of arity `n`. -/
 theorem posEndRank_of_strictMatching {R : Type} [CommRing R] [Invertible (2 : R)] [Algebra k R]
     {P : Gl2.Pigments R} (hT : Transcendental k P.teeVal) {X : GComplex k} {n : ℕ}
     {r : ExoticS4.Matching n} (M : StrictMatchingRealization hT X [⟨n, r⟩]) :
     Module.finrank k ↥((trackTensor k (M.toRealization hT).tracks).Hdeg 0 0) = catalan n :=
   ((M.toRealization hT).finrank_Hdeg_zero).symm.trans (M.finrank_Hdeg_zero_singleton hT)
 
-/-- Discharge `posEndRank` unconditionally whenever a single reduced-foam track of arity `n`
-models `Ann.Hom (core (List.replicate n true)) (core (List.replicate n true))`. -/
+/-- Deduce `posEndRank` given `hT : Transcendental k P.teeVal` and a single-track
+`StrictFoamRealization` of arity `n`. -/
 theorem posEndRank_of_strictFoam {R : Type} [CommRing R] [Invertible (2 : R)] [Algebra k R]
     {P : Gl2.Pigments R} (hT : Transcendental k P.teeVal) {X : GComplex k} {n : ℕ}
     {r : ExoticS4.Matching n} (M : StrictFoamRealization (k := k) P X [⟨n, r⟩]) :
     Module.finrank k ↥((trackTensor k M.toRealization.tracks).Hdeg 0 0) = catalan n :=
   M.toRealization.finrank_Hdeg_zero.symm.trans (M.finrank_Hdeg_zero_singleton hT)
 
-/-- Discharge `posEndRank` unconditionally whenever a single external matching-disk track of
-arity `n` models `Ann.Hom (core (List.replicate n true)) (core (List.replicate n true))`. -/
+/-- Deduce `posEndRank` given `hT : Transcendental k P.teeVal` and a single-track
+`ExternalMatchingRealization` of arity `n`. -/
 theorem posEndRank_of_externalMatching {R : Type} [CommRing R] [Invertible (2 : R)] [Algebra k R]
     {P : Gl2.Pigments R} (hT : Transcendental k P.teeVal) {X : GComplex k} {n : ℕ}
     {r : ExoticS4.Matching n} (M : ExternalMatchingRealization hT X [⟨n, r⟩]) :
     Module.finrank k ↥((trackTensor k (M.toRealization hT).tracks).Hdeg 0 0) = catalan n :=
   ((M.toRealization hT).finrank_Hdeg_zero).symm.trans (M.finrank_Hdeg_zero_singleton hT)
 
-/-- Discharge `posEndRank` unconditionally whenever a single external reduced-foam track of
-arity `n` models `Ann.Hom (core (List.replicate n true)) (core (List.replicate n true))`. -/
+/-- Deduce `posEndRank` given `hT : Transcendental k P.teeVal` and a single-track
+`ExternalFoamRealization` of arity `n`. -/
 theorem posEndRank_of_externalFoam {R : Type} [CommRing R] [Invertible (2 : R)] [Algebra k R]
     {P : Gl2.Pigments R} (hT : Transcendental k P.teeVal) {X : GComplex k} {n : ℕ}
     {r : ExoticS4.Matching n} (M : ExternalFoamRealization (k := k) P X [⟨n, r⟩]) :

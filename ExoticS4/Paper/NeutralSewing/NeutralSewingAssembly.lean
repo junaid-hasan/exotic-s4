@@ -22,8 +22,8 @@ This module assembles the algebraic and homological components of neutral rooted
    `zeroSectorInvariants_toNeutral_bijective` (`NeutralSector`) to construct the explicit
    bigraded chain isomorphism `C ≃ (Wgraded 0)^{sign} ≃ neutral` and the induced bigraded
    cohomology equivalence `C.H ≃ₗ[k] neutral.H` preserving `Hdeg h q`, `Hδ n`, `CohGE`, and
-   `CohHLE`. We also provide the unconditional chain retraction, cohomology splitting, and
-   `NeutralDescentPackage` on the neutral subcomplex of `C` for any `RootPresentation`.
+   `CohHLE`. Given `Invertible (2 : k)` and `RootPresentation`, we also construct the chain
+   retraction, cohomology splitting, and `NeutralDescentPackage` on the neutral subcomplex of `C`.
 2. **`RootProjectorSplitting` (Trace-free transport projectors & neutral projection agreement,
    X l.2491–2504; F l.3227–3234, 3318–3347)**:
    Lifts `RootProjectors.traceFreeTransport_sq` and its positive/negative idempotents
@@ -281,8 +281,8 @@ def unrootedToNeutralIso (M : RootedModel k)
   leftInv z := Subtype.ext (hNeutral z)
   rightInv := M.project_include
 
-/-- The neutral subcomplex is unconditionally a chain retract of `M.unrooted`, hence inherits
-every diagonal lower bound `CohGE n`. -/
+/-- Given `M : RootedModel k`, the neutral subcomplex `M.neutral` is a chain retract of
+`M.unrooted`, hence inherits every diagonal lower bound `CohGE n`. -/
 theorem cohGE_neutral_of_unrooted (M : RootedModel k) {n : ℤ} (hU : M.unrooted.CohGE n) :
     M.neutral.CohGE n :=
   GComplex.CohGE.of_surjective M.projectNeutral
@@ -292,8 +292,8 @@ theorem cohGE_neutral_of_unrooted (M : RootedModel k) {n : ℤ} (hU : M.unrooted
         GComplex.Hom.mapH_id])
     hU
 
-/-- The neutral subcomplex unconditionally inherits every homological upper bound `CohHLE n` from
-`M.unrooted`. -/
+/-- Given `M : RootedModel k`, the neutral subcomplex `M.neutral` inherits every homological
+upper bound `CohHLE n` from `M.unrooted`. -/
 theorem cohHLE_neutral_of_unrooted (M : RootedModel k) {n : ℤ} (hU : M.unrooted.CohHLE n) :
     M.neutral.CohHLE n := by
   intro h q hh
@@ -355,18 +355,21 @@ theorem neutralIdempotent_idem [Invertible (2 : k)] (P : RootPresentation M R C)
 def neutralSubcomplex [Invertible (2 : k)] (P : RootPresentation M R C) : GComplex.Subcomplex C :=
   fixedSubcomplex fun _ : Unit => P.neutralIdempotent
 
-/-- Every diagonal lower bound `CohGE n` on `C` descends unconditionally to `M.neutral`. -/
+/-- Given `Invertible (2 : k)` and `P : RootPresentation M R C`, every diagonal lower bound
+`CohGE n` on `C` descends to `M.neutral`. -/
 theorem cohGE_neutral_of_cohGE [Invertible (2 : k)] (P : RootPresentation M R C)
     {n : ℤ} (hC : C.CohGE n) : M.neutral.CohGE n :=
   M.cohGE_neutral_of_unrooted ((P.unrootedIso.cohGE_iff n).mp hC)
 
-/-- Every homological upper bound `CohHLE n` on `C` descends unconditionally to `M.neutral`. -/
+/-- Given `Invertible (2 : k)` and `P : RootPresentation M R C`, every homological upper bound
+`CohHLE n` on `C` descends to `M.neutral`. -/
 theorem cohHLE_neutral_of_cohHLE [Invertible (2 : k)] (P : RootPresentation M R C)
     {n : ℤ} (hC : C.CohHLE n) : M.neutral.CohHLE n :=
   M.cohHLE_neutral_of_unrooted ((P.unrootedIso.cohHLE_iff n).mp hC)
 
-/-- Unconditional cohomology direct-sum splitting `C.H ≃ₗ[k] M.neutral.H × ker(toNeutralRetract)`
-induced by the chain retraction `P.toNeutralRetract` / `P.fromNeutralSection`. -/
+/-- Given `Invertible (2 : k)` and `P : RootPresentation M R C`, cohomology direct-sum splitting
+`C.H ≃ₗ[k] M.neutral.H × ker(toNeutralRetract)` induced by the chain retraction
+`P.toNeutralRetract` / `P.fromNeutralSection`. -/
 def cohomologySplitting [Invertible (2 : k)] (P : RootPresentation M R C) :
     C.H ≃ₗ[k] M.neutral.H × LinearMap.ker P.toNeutralRetract.mapH := by
   have hret : ∀ η : M.neutral.H, P.toNeutralRetract.mapH (P.fromNeutralSection.mapH η) = η := by
@@ -522,9 +525,9 @@ theorem ofRootPresentation_toNeutral_apply {S : Type} [CommRing S] [Algebra k S]
   change M.sectorToNeutral.f (M.neutralToSector.f (M.projectNeutral.f (P.descent.f x))) = _
   exact M.sectorToNeutral_neutralToSector _
 
-/-- Unconditional `NeutralDescentPackage` on the neutral-projected subcomplex `P.neutralSubcomplex`
-of `C` for ANY `RootPresentation M R C` with `Invertible (2 : k)`, requiring no extra neutrality
-hypothesis on `M.unrooted`. -/
+/-- `NeutralDescentPackage` on the neutral-projected subcomplex `P.neutralSubcomplex` of `C`,
+given `Invertible (2 : k)` and `P : RootPresentation M R C` (without assuming `M.unrooted` is
+neutral). -/
 def ofRootPresentationNeutralPart {S : Type} [CommRing S] [Algebra k S]
     [DecidableEq M.PageCut] [Invertible (2 : k)] {D : M.PageCut ⊕ Fin 4 → k}
     {R : MultiRootExt k S D} (P : RootedModel.RootPresentation M R C) :
@@ -1763,8 +1766,9 @@ theorem cyclicPage_cohGE_iff_pageCoefficient {B : Strict.DGBicat K} (N : B.Bimod
     fun hV => GComplex.CohGE.of_injective (Strict.DGBicat.pageBandComparison N u v I) hBands.1
       (GComplex.CohGE.of_injective glue hGlue.1 hV)⟩
 
-/-- Unconditional `CohGE` equivalence between the appended Hom bar `barTensor (x.right y)
-(x.left y)` and the uncut face Hom `F.C.Hom (F.obj a) (F.obj b)` (F l.254–266). -/
+/-- `CohGE` equivalence between the appended Hom bar `barTensor (x.right y) (x.left y)` and the
+uncut face Hom `F.C.Hom (F.obj a) (F.obj b)`, given `MarkedExcision.HomReading`s `x, y`
+(F l.254–266). -/
 theorem homReading_cohGE_iff_barTensor {X : ClosedSmooth4} {cut : Cut X}
     {o : X.Orientation} {T : ThomModel} {S : cut.Seam}
     {F : FaceTheory K o cut T} {C : S.ProductCollar} {E : MarkedExcision F C}
@@ -1991,8 +1995,9 @@ theorem cohGE_iff_neutral (d : ℤ) :
   ⟨fun hF => GComplex.CohGE.of_surjective B.toNeutral B.toNeutralQuasiIso.2 hF,
     fun hN => GComplex.CohGE.of_injective B.toNeutral B.toNeutralQuasiIso.1 hN⟩
 
-/-- End-to-end `CohGE d` equivalence linking the cyclic disk trace, the appended Hom bar, the
-charge-zero sign invariants `(Wgraded 0)^{sign}`, `B.model.neutral`, and `B.descended`. -/
+/-- Combined `CohGE d` equivalence given `B : BankSweepNeutralBridge`, linking the cyclic disk
+trace, the appended Hom bar, the charge-zero sign invariants `(Wgraded 0)^{sign}`,
+`B.model.neutral`, and `B.descended`. -/
 theorem cohGE_all_iff (d : ℤ) :
     ((Strict.Trace.complex B.diskBimodule).CohGE d ↔ B.descended.CohGE d) ∧
       ((DGCat.barTensor (B.srcReading.right B.tgtReading)
