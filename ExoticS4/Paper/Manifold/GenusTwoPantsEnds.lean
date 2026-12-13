@@ -1,7 +1,9 @@
+module
+
 /-
 Planar end coordinates for the genus-two boundary marking.
 -/
-import ExoticS4.Paper.Manifold.KnotBarPiece
+public import ExoticS4.Paper.Manifold.KnotBarPiece
 
 /-!
 # End coordinates for two pants
@@ -11,6 +13,11 @@ in three annuli. Each end has a punctured disk coordinate: (z), (z-1),
 or (1/(2z)). All three positive leg loops have the same counterclockwise
 parametrization of radius (1/4) in these coordinates.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped Manifold ContDiff unitInterval

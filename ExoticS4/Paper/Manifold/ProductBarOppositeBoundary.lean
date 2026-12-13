@@ -1,5 +1,13 @@
-import ExoticS4.Paper.Manifold.ProductBarOppositePaths
-import ExoticS4.Paper.Manifold.ProductBarProjection
+module
+
+import all ExoticS4.Paper.Manifold.ProductBarExternal
+
+import all ExoticS4.Paper.Manifold.ProductBarSelf
+import all ExoticS4.Paper.Manifold.ProductBarCore
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
+public import ExoticS4.Paper.Manifold.ProductBarOppositePaths
+public import ExoticS4.Paper.Manifold.ProductBarProjection
 
 /-!
 # Opposite-pants paths on the rounded boundary
@@ -7,6 +15,11 @@ import ExoticS4.Paper.Manifold.ProductBarProjection
 The two actual transverse strips at their angular basepoints have the foot
 and return arc used in the slit torus calculation (X l.750–756).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

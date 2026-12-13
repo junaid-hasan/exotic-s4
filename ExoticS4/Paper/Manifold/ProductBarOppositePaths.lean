@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.ProductBarPants
-import ExoticS4.Paper.Manifold.BarSelfTransport
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarPants
+public import ExoticS4.Paper.Manifold.BarSelfTransport
 
 /-!
 # The opposite-pants path in torus coordinates
@@ -8,6 +10,11 @@ In the product handle bar, a transverse return at the vertical self cuff
 can be slid to a parallel at the midpoint of the other pants. Both basing
 paths start at the same torus foot of the external strip (X l.750–756).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

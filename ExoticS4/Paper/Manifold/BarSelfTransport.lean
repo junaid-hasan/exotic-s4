@@ -1,9 +1,11 @@
+module
+
 /-
 Geometric fiber transport, self-match equations, and normal-generation collapse for knot bars.
 -/
-import ExoticS4.Paper.Manifold.OSpaceVanKampen
-import ExoticS4.Paper.Manifold.BarFundamentalGroup
-import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
+public import ExoticS4.Paper.Manifold.OSpaceVanKampen
+public import ExoticS4.Paper.Manifold.BarFundamentalGroup
+public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
 
 /-!
 # Geometric self-transport and bar collapse in `BarAttachment.Space`
@@ -24,6 +26,11 @@ along a `SeamPair` with shear exponents `(a, b)`:
   is conjugate in `H.Bar` to `(circleFiberAt) ^ (-a i) * legSection₀`, preparing normal-generation
   collapse (`BarVanKampenCollapse.lean`).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

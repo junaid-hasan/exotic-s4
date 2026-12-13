@@ -1,8 +1,13 @@
+module
+
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
 /-
 The two complementary pants of the actual rounded product bar.
 -/
-import ExoticS4.Paper.Manifold.ProductBarSelf
-import ExoticS4.Paper.Manifold.ProductBarPantsPlane
+public import ExoticS4.Paper.Manifold.ProductBarSelf
+public import ExoticS4.Paper.Manifold.ProductBarPantsPlane
 
 /-!
 # Smooth pants on the rounded boundary
@@ -12,6 +17,11 @@ self cuff leaves a slit torus with a circular hole. The radial smoothing and
 the planar coordinates on the punctured cylinder give both pants charts and
 identify their sources in the actual rounded boundary (X l.624–632, l.649–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace
 open scoped Manifold ContDiff
@@ -188,7 +198,7 @@ theorem roundedPantsChart_mem_source (horizontal : Bool) (p : RoundedBoundary) :
   intro hp
   rw [PartialDiffeomorph.subtypeVal_symm_apply _ _ hp]
   simp only [hp, true_implies]
-  rfl
+  rw [mem_roundedPants, mem_range_selfCuff, and_iff_right hp]
 
 /-- These are the two pants complementary to the three actual cuffs (X l.649–656). -/
 theorem roundedPantsChart_complement :

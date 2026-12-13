@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.AEndExteriorMarking
-import ExoticS4.Paper.Manifold.SeamSixSections
+module
+
+public import ExoticS4.Paper.Manifold.AEndExteriorMarking
+public import ExoticS4.Paper.Manifold.SeamSixSections
 
 /-!
 # The marking at the center of the B cable
@@ -8,6 +10,11 @@ The half-twisted tail of the center of the rotating disk differs from the
 original tail by the positive meridian of `p`. This identifies the marked
 once-around B loop on the exceptional core (X l.514–543, 590, 594).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

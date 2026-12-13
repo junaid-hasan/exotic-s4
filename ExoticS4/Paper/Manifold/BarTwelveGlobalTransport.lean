@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+module
+
+public import ExoticS4.Paper.Manifold.StationaryMidpointHomology
 
 /-!
 # The bar-12 transport after the core image becomes abelian
@@ -7,6 +9,11 @@ The seam-2 fiber and the two core-side legs have the classes of rows 2, 4 and 5
 of Table 1. Once the core image is abelian, their homology classes determine
 their images at the global basepoint (X l.800–839).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

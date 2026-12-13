@@ -1,6 +1,8 @@
-import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
-import ExoticS4.Paper.Manifold.AttachmentOverlapComponents
-import ExoticS4.Paper.Manifold.FourBarAttachment
+module
+
+public import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
+public import ExoticS4.Paper.Manifold.AttachmentOverlapComponents
+public import ExoticS4.Paper.Manifold.FourBarAttachment
 
 /-!
 # Based covers of the successive bar attachments
@@ -10,6 +12,11 @@ basepoint, is carried by the original core O. This identifies the overlap
 loops on the center side before each new stable letter is adjoined
 (X l.718–732, 816–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

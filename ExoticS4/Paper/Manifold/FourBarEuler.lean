@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableHandleEuler
-import ExoticS4.Paper.Manifold.FourBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.CableHandleEuler
+public import ExoticS4.Paper.Manifold.FourBarAttachment
 
 /-!
 # Euler characteristic after the four actual attachments
@@ -9,6 +11,11 @@ three-dimensional factors. Their circle products and the marked attaching
 regions contribute zero, so the actual four-bar exterior has Euler
 characteristic two (X l.902–904).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

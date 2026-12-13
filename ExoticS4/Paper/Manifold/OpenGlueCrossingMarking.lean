@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.OpenGlueNativeQuotient
+module
+
+public import ExoticS4.Paper.Manifold.OpenGlueNativeQuotient
 
 /-!
 # Reading a crossing in the open gluing
@@ -7,6 +9,11 @@ A passage enters the right piece at one component, crosses to another, and
 returns through the left piece. Once both vertex groups die, its image depends
 only on the ordered pair of components (X l.844–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

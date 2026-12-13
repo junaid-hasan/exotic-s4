@@ -1,8 +1,11 @@
-import ExoticS4.Paper.Manifold.CableBar
-import ExoticS4.Paper.Manifold.SeamSixSections
-import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
-import TauCeti.Geometry.Manifold.Instances.Sphere
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+module
+
+public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+public import ExoticS4.Paper.Manifold.CableBar
+public import ExoticS4.Paper.Manifold.SeamSixSections
+public import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
+public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The full weighted section of the B cable collar
@@ -11,6 +14,11 @@ The actual half-turn collar splits into the unit-radius weighted section
 and the normal radius. The normalized coordinates use the C-side weight
 convention, so the B regular-fiber action is reversed (X l.619–623, 786–792).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
+module
+
 /-
 Unconditional proof of the bundle relations (2.4)–(2.5) in the corner-filled manifold OSpace.
 -/
-import ExoticS4.Paper.Manifold.ArtinNodeWord
-import ExoticS4.Paper.Manifold.NodeCircle
-import ExoticS4.Paper.Manifold.BundleRelations
-import ExoticS4.Topology.Pi1.Presentation
+public import ExoticS4.Paper.Manifold.ArtinNodeWord
+public import ExoticS4.Paper.Manifold.NodeCircle
+public import ExoticS4.Paper.Manifold.BundleRelations
+public import ExoticS4.Topology.Pi1.Presentation
 
 /-!
 # Unconditional bundle relations `Pi1.BundleRel` in `OSpace`
@@ -22,6 +24,11 @@ marked loops of `OSpace`. Hence `Pi1.BundleRel` holds unconditionally in `PathGr
 (and on reversed loops in Mathlib's `FundamentalGroup OSpace oBase`), inducing a canonical
 homomorphism `BundleGroup →* PathGroup OSpace oBase`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.KnotBar
 

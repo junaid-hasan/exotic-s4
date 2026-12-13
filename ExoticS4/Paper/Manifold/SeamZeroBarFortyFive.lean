@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.SeamZeroClosed
-import ExoticS4.Paper.Manifold.SeamBarCollars
+module
+
+public import ExoticS4.Paper.Manifold.SeamZeroClosed
+public import ExoticS4.Paper.Manifold.SeamBarCollars
 
 /-!
 # Separation of the seam-zero collar from bar 45
@@ -7,6 +9,11 @@ import ExoticS4.Paper.Manifold.SeamBarCollars
 The B end lies outside the native seam-zero fiber disk. At the C end the
 two normal tapers exclude a common point near the negative sheet (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

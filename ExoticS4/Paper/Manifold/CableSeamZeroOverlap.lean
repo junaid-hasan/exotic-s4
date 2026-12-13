@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeMarking
-import ExoticS4.Paper.Manifold.CableTaper
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeMarking
+public import ExoticS4.Paper.Manifold.CableTaper
 
 /-!
 # The B cable collar meets seam zero
@@ -9,6 +11,11 @@ punctured B annulus. On both slit sheets the seam-zero native fiber has
 modulus below `3/2`. Thus the collars of bars 03 and 67 meet in the original
 filled core (X l.500–523, 610–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 

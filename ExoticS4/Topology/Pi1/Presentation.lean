@@ -1,5 +1,7 @@
-import Mathlib.GroupTheory.PresentedGroup
-import ExoticS4.Topology.Pi1.Triviality
+module
+
+public import Mathlib.GroupTheory.PresentedGroup
+public import ExoticS4.Topology.Pi1.Triviality
 
 /-!
 # The presentation (2.4)–(2.5) and the parity argument
@@ -9,6 +11,11 @@ is exactly the condition for a homomorphism out of it. We also certify the parit
 Lemma 2.1: a word with even `x`-coefficient in `H₁(O)` maps into `L`.
 See `ExoticS4.Topology.Pi1` for the summary of what is certified and what is assumed.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.Pi1
 

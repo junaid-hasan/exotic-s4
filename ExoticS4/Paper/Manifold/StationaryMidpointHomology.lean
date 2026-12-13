@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.AEndExteriorMarking
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import ExoticS4.Paper.Manifold.SeamBarCollars
-import ExoticS4.Paper.Manifold.StationarySections
+module
+
+public import ExoticS4.Paper.Manifold.AEndExteriorMarking
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import ExoticS4.Paper.Manifold.SeamBarCollars
+public import ExoticS4.Paper.Manifold.StationarySections
 
 /-!
 # Marked stationary midpoint classes
@@ -9,6 +11,11 @@ import ExoticS4.Paper.Manifold.StationarySections
 The midpoint loops of seams 1 and 2 are read in the stationary product
 coordinates of the original bundle (X l.525–535, 592–593).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

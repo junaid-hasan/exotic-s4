@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.BarSelfTransport
+module
+
+public import ExoticS4.Paper.Manifold.BarSelfTransport
 
 /-!
 # Comparison with the opposite seam of a handle bar
@@ -8,6 +10,11 @@ after projection from `S¹ × H` to `H`. Since the bar fiber already belongs to 
 opposite seam, membership in its image after projection suffices for membership before
 projection. This file proves that lifting step and the commutation consequence.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

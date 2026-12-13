@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.CoreWinding
+module
+
+public import ExoticS4.Paper.Manifold.CoreWinding
 
 /-!
 # The marked loops in the base of the starting bundle
@@ -8,6 +10,11 @@ section across both original slit charts. The projection kills the three
 fiber meridians, so the two marked projected loops generate the
 fundamental group of the actual punctured base (X l.467–475, 733–741).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

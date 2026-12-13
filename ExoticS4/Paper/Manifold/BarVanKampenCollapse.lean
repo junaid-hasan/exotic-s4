@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.BarSelfTransport
+module
+
+public import ExoticS4.Paper.Manifold.BarSelfTransport
 
 /-!
 # Collapse of an attached knot-bar group
@@ -8,6 +10,11 @@ core, every homomorphism that kills the core fundamental group also kills every 
 of the attached knot-bar group. The two self cuffs and the product fiber give the normal
 generators through the collar maps.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

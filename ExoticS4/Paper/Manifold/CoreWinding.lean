@@ -1,4 +1,8 @@
-import ExoticS4.Paper.Manifold.TableOneHomology
+module
+
+public import TauCeti.Analysis.SpecialFunctions.Complex.Arg
+
+public import ExoticS4.Paper.Manifold.TableOneHomology
 
 /-!
 # Winding about the B-end of the filled core
@@ -7,6 +11,11 @@ The base coordinate extends across the corner filling and stays away from the
 B puncture. Its winding recovers the coefficient of the marked class `b`
 in Table 1 (X l.469–470, 513–518, 569–581).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

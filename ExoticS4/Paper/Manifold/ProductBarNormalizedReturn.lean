@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BarFortyFiveTransport
-import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
-import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
+module
+
+public import ExoticS4.Paper.Manifold.BarFortyFiveTransport
+public import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
+public import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 
 /-!
 # The opposite-pants return in the marked product-bar attachment
@@ -8,6 +10,11 @@ import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
 The normalized charts turn paths in the two rounded pants into paths in the attaching
 parameters. At collar height zero they read the inward half-depth return of X l.750–756.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

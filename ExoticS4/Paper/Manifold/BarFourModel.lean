@@ -1,8 +1,10 @@
+module
+
 /-
 A common real four-dimensional atlas for knot bars and their open attachments.
 -/
-import ExoticS4.Paper.Manifold.BarAttachment
-import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+public import ExoticS4.Paper.Manifold.BarAttachment
+public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 
 /-!
 # Four-dimensional knot-bar atlases
@@ -17,6 +19,11 @@ The atlas transport introduces no new geometric inputs. The conditional gluing s
 an actual certified bar, smooth seam collar parameters, and the separate Hausdorff certificate
 from `BarAttachment`. No knot-bar instance, full seam marking, orientation or cap is asserted.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped Manifold ContDiff
@@ -74,13 +81,15 @@ noncomputable def barBridge (H : KnotBarPiece) :
 @[simp]
 theorem barBridge_apply (H : KnotBarPiece) (p : H.Bar) :
     letI := barChartedSpace H
-    barBridge H p = p := rfl
+    barBridge H p = p := by
+  exact congrFun (Diffeomorph.coe_chartedSpaceCompDiffeomorph modelDiffeomorph H.Bar) p
 
 /-- The inverse bridge also fixes every point. -/
 @[simp]
 theorem barBridge_symm_apply (H : KnotBarPiece) (p : H.Bar) :
     letI := barChartedSpace H
-    (barBridge H).symm p = p := rfl
+    (barBridge H).symm p = p := by
+  exact congrFun (Diffeomorph.coe_chartedSpaceCompDiffeomorph_symm modelDiffeomorph H.Bar) p
 
 /-- The native coordinates of `OSpace` also have real dimension four. -/
 noncomputable def coreLinearModel : (ℂ × ℂ) ≃L[ℝ] Four :=
@@ -113,8 +122,9 @@ theorem attachment_smooth_four (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 
     letI := barChartedSpace H
     ContMDiffOn (𝓡 4) (𝓡 4) ∞ (attachment S H a b) (attachment S H a b).source :=
   letI := barChartedSpace H
-  (barBridge H).symm.contMDiff.comp_contMDiffOn
-    (BarAttachment.attachment_smooth (𝓡 4) S H a b hS)
+  by simpa only [Function.comp_def, barBridge_symm_apply] using
+    (barBridge H).symm.contMDiff.comp_contMDiffOn
+      (BarAttachment.attachment_smooth (𝓡 4) S H a b hS)
 
 /-- The inverse attaching map is smooth in the same standard model. -/
 theorem attachment_symm_smooth_four (S : SeamPair M) (H : KnotBarPiece) (a b : Fin 2 → ℤ)
@@ -122,8 +132,10 @@ theorem attachment_symm_smooth_four (S : SeamPair M) (H : KnotBarPiece) (a b : F
     letI := barChartedSpace H
     ContMDiffOn (𝓡 4) (𝓡 4) ∞ (attachment S H a b).symm (attachment S H a b).target :=
   letI := barChartedSpace H
-  (BarAttachment.attachment_symm_smooth (𝓡 4) S H a b hS).comp
-    (barBridge H).contMDiff.contMDiffOn (fun _ hp ↦ hp)
+  by simpa only [barBridge, Diffeomorph.coe_chartedSpaceCompDiffeomorph,
+    Function.comp_id, Set.preimage_id] using
+    (BarAttachment.attachment_symm_smooth (𝓡 4) S H a b hS).comp
+      (barBridge H).contMDiff.contMDiffOn (fun _ hp ↦ hp)
 
 /-- The actual open attachment, with both pieces charted in real dimension four. -/
 @[instance_reducible]
@@ -176,7 +188,8 @@ theorem core_seam_smooth (S : SeamPair OSpace)
     letI := coreChartedSpace
     ContMDiff model (𝓡 4) ∞ S.chart :=
   letI := coreChartedSpace
-  coreBridge.symm.contMDiff.comp hS
+  by simpa only [coreBridge, Diffeomorph.coe_chartedSpaceCompDiffeomorph_symm,
+    Function.id_comp] using coreBridge.symm.contMDiff.comp hS
 
 /-- Native inverse seam coordinates remain smooth after transporting `OSpace`'s atlas. -/
 theorem core_seam_symm_smooth (S : SeamPair OSpace)
@@ -184,7 +197,8 @@ theorem core_seam_symm_smooth (S : SeamPair OSpace)
     letI := coreChartedSpace
     ContMDiffOn (𝓡 4) model ∞ S.chart.symm S.chart.target :=
   letI := coreChartedSpace
-  hS.comp coreBridge.contMDiff.contMDiffOn (fun _ hp ↦ hp)
+  by simpa only [coreBridge, Diffeomorph.coe_chartedSpaceCompDiffeomorph,
+    Function.comp_id, Set.preimage_id] using hS.comp coreBridge.contMDiff.contMDiffOn (fun _ hp ↦ hp)
 
 /-- The first Route B bar attachment in the standard four-dimensional chart model. -/
 @[instance_reducible]

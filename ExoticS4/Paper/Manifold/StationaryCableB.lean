@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableTaper
-import ExoticS4.Paper.Manifold.SeamBarCollars
+module
+
+public import ExoticS4.Paper.Manifold.CableTaper
+public import ExoticS4.Paper.Manifold.SeamBarCollars
 
 /-!
 # Stationary handle collars and the B end of the cable
@@ -8,6 +10,11 @@ In the two native bundle blocks the B end of bar 67 has fiber norm less than
 `3 / 2`. A stationary collar meeting that end must have the same native fiber
 and base coordinates there (X l.500–513, 618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

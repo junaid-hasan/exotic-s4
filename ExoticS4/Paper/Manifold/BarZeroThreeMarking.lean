@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeCorePair
-import ExoticS4.Paper.Manifold.BundleBaseLoops
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeCorePair
+public import ExoticS4.Paper.Manifold.BundleBaseLoops
 
 /-!
 # The pants labels on the core side of bar 03
@@ -8,6 +10,11 @@ The holomorphic involution exchanging one and infinity places the physical
 outer leg of seam three at the second self cuff and fixes the middle leg
 (X l.610–648). The normal and circle parameters are unchanged.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

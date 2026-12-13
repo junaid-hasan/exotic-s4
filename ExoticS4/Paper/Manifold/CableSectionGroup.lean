@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Manifold.CableBoundaryCollars
-import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
-import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
-import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
-import TauCeti.GroupTheory.SpecificGroups.Cyclic.Basic
+module
+
+public import ExoticS4.Paper.Manifold.CableBoundaryCollars
+public import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
+public import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
+public import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
+public import TauCeti.GroupTheory.SpecificGroups.Cyclic.Basic
 
 /-!
 # An open cover of the C cable section for van Kampen
@@ -12,6 +14,11 @@ The right part is a product over a convex disk segment punctured at the ordinary
 Their intersection is a product over the strip between the two real-part cuts.
 This is the cover for the generation statement in X l.786–787.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -352,8 +359,8 @@ private abbrev cablePunctureMark : holeBase :=
   punctureStar.sphereHomotopyEquiv (by norm_num) holeSphere_subset cableSpherePoint
 
 private theorem cablePunctureMark_re : cablePunctureMark.val.re < 2 := by
-  change (15 / 8 : ℂ).re < 2
-  norm_num
+  rw [cablePunctureMark, StarConvex.coe_sphereHomotopyEquiv_apply]
+  norm_num [cableSpherePoint]
 
 /-- A point of the actual C section over the leftmost point on the small
 positive meridian circle about the ordinary puncture (X l.786–787). -/
@@ -443,7 +450,9 @@ theorem cableSection_generate_at (a : holeBase) (ha : a.val.re < 2) (b : Circle)
       a)).trans (Circle.fundamentalGroupMulEquiv (holeDirection a))
   have hq : eq (FundamentalGroup.fromPath (.mk γ)) = Multiplicative.ofAdd 1 := by
     dsimp only [eq, MulEquiv.trans_apply]
-    rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
+    rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
+      HomotopyGroup.pi1MulEquivFundamentalGroup_map, MulEquiv.apply_symm_apply,
+      FundamentalGroup.mapOfEq_rfl]
     change Circle.fundamentalGroupMulEquiv (conePhase pCone)
       (FundamentalGroup.map conePhase pCone (FundamentalGroup.fromPath (.mk γ))) = _
     rw [TauCeti.FundamentalGroup.map_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, hγ]
@@ -478,7 +487,7 @@ private def pointedTurn (b : Circle) : Path b b :=
   ((Path.refl b).mul Circle.expLoop).cast (mul_one b).symm (mul_one b).symm
 
 private theorem degree_pointedTurn (b : Circle) : Circle.degree (pointedTurn b) = 1 := by
-  refine (Circle.degree_congr _ ((Path.refl b).mul Circle.expLoop)
+  refine (Circle.degree_congr (pointedTurn b) ((Path.refl b).mul Circle.expLoop)
     (fun _ ↦ rfl)).trans ?_
   simp
 
@@ -507,7 +516,10 @@ theorem coneSide_class_eq_of_degree {p : coneSide} (γ δ : Path p p)
   apply MulOpposite.op_injective.eq_iff.mpr
   apply (coneSideEquiv.fundamentalGroupMulEquiv p).injective
   rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
-    ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
+    ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
+    HomotopyGroup.pi1MulEquivFundamentalGroup_map, MulEquiv.apply_symm_apply,
+    FundamentalGroup.mapOfEq_rfl, HomotopyGroup.pi1MulEquivFundamentalGroup_map,
+    MulEquiv.apply_symm_apply, FundamentalGroup.mapOfEq_rfl]
   change FundamentalGroup.map conePhase p (FundamentalGroup.fromPath (.mk γ)) =
     FundamentalGroup.map conePhase p (FundamentalGroup.fromPath (.mk δ))
   apply (Circle.fundamentalGroupMulEquiv (conePhase p)).injective

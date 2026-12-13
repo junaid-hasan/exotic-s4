@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.CableSeamSixProduct
-import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
-import TauCeti.Geometry.Manifold.Instances.Sphere
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+module
+
+public import ExoticS4.Paper.Manifold.CableSeamSixProduct
+public import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
+public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Lifting the cable orbit comparison
@@ -11,6 +13,11 @@ lifts across the exceptional core. The phase of the multiplier goes into the
 annular coordinate, so the lift uses only a positive real square root
 (X l.619–623, 646–647).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

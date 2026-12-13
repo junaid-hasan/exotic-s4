@@ -1,4 +1,6 @@
-import ExoticS4.Topology.Pi1.Lemma21
+module
+
+public import ExoticS4.Topology.Pi1.Lemma21
 
 /-!
 # Theorem 2.2, first half: the image of `π₁ O` is trivial
@@ -7,6 +9,11 @@ Once the image `P` of `π₁ O` is abelian (Lemma 2.1), the paper reads the slop
 `P` and uses three self-transports and the exceptional match of the cable bar to force `P = 1`.
 See `ExoticS4.Topology.Pi1` for the summary of what is certified and what is assumed.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.Pi1
 

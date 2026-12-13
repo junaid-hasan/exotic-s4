@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.GenusTwoEuler
+module
+
+public import ExoticS4.Paper.Manifold.GenusTwoEuler
 
 /-!
 # Euler characteristic after cutting along disjoint collared circles
@@ -7,6 +9,11 @@ A finite union of disjoint open annuli and its overlap with the complement of th
 central circles both have rational singular Euler characteristic zero. Mayer--Vietoris
 thus gives the same Euler characteristic before and after the cuts (X l.652–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open OAI.AlgebraicTopology.AugmentedSingular

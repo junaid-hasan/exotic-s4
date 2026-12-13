@@ -1,9 +1,11 @@
+module
+
 /-
 The fixed and exchanged cuff collars of the actual cable section.
 X l.5840–5849, 5865–5874.
 -/
-import ExoticS4.Paper.Manifold.CableHalfTurn
-import ExoticS4.Paper.Manifold.SeamSix
+public import ExoticS4.Paper.Manifold.CableHalfTurn
+public import ExoticS4.Paper.Manifold.SeamSix
 
 /-!
 # The two cable cuff collars
@@ -11,6 +13,11 @@ import ExoticS4.Paper.Manifold.SeamSix
 The filled orbit disk has one outer end and one deleted ordinary orbit.
 Use the squared fibre coordinate to locate both collars in the actual cable section.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

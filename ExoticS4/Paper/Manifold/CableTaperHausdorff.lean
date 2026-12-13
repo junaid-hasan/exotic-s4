@@ -1,5 +1,9 @@
-import ExoticS4.Paper.Manifold.CableTaper
-import ExoticS4.Paper.Manifold.CoreWinding
+module
+
+import all Mathlib.Topology.OpenPartialHomeomorph.Basic
+
+public import ExoticS4.Paper.Manifold.CableTaper
+public import ExoticS4.Paper.Manifold.CoreWinding
 
 /-!
 # The Hausdorff tapered cable attachment
@@ -9,6 +13,11 @@ inner C edge the filled base tends to 1, but the raw filling radius tends
 to at least 2. The filling above 1 has radius strictly less than 2.
 This checks closedness of the graph for X l.619–623.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

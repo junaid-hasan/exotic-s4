@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
-import ExoticS4.Paper.Manifold.SeamThreeTaper
-import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+module
+
+public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+public import ExoticS4.Paper.Manifold.SeamThreeTaper
+public import ExoticS4.Paper.Manifold.StationaryMidpointHomology
 
 /-!
 # The corrected middle leg of the seam-three collar
@@ -9,6 +11,11 @@ The middle framed germ rotates oppositely to the exterior germ. A positive
 fiber turn over the positive middle pants leg gives the stationary midpoint
 class in row 8 of Table 1 (X l.525–535, 592).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

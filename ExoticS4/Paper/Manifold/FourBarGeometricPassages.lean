@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
-import ExoticS4.Lib.HomotopySphere.VanKampen.BasedSubdivision
+module
+
+public import ExoticS4.Paper.Manifold.FourBarPolygonCrossings
+public import ExoticS4.Lib.HomotopySphere.VanKampen.BasedSubdivision
 
 /-!
 # Reading polygon subpaths in the open images of the bars
@@ -9,6 +11,11 @@ through their open inclusions. Their based class is thus the class of a
 native crossing, with its sign determined by the two overlap components
 (X l.844–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

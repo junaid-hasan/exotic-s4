@@ -189,3 +189,32 @@ Given the unconditionally obtained rational local gluing theory `G₀ : DerivedG
    - The nonpositive three-page omitted-seam dg category `R3o` with vacuum lift `kO3`, forgetful functor to `S.R`, `pageGeometry : PageTestGeometry`, and `supportInputs` on bounded-above truncations (Sections 11.2–11.6).
    - Counit cell resolutions `resK` and `resCone` by `pageGeometry.test` (Lemma 11.2).
    - The localized three-page category `R3f`, strict lower-page category `Fp`, localization `loc3` inverting slot first jets with `markedLocalization`, and the axis/cuff/boundary-seam sewing chain `Fp → F₁ → F₁♯ → F₂ → … → sectors.alg χ` satisfying common sewing diagram (13.1).
+
+### 6.3. Four-bar modules below Detection and the remaining C6 construction
+
+The continuation by `v-c6-c7-assembly` converts the 121 non-module dependencies of
+the four-bar Euler characteristic, smooth atlas, polygon words and meridian subdivision
+to modules. `FourBarSphereAssembly.lean` now contains `FourBarClosedManifold`,
+`FourBarClosedSphere`, `KnotBarSphere.ofFourBarClosed` and
+`SphereGroupMarking.ofFourBarClosed` below `Detection.lean`. The existing
+`DetectionManifold.ofFourBarClosed` constructor is available directly from Detection;
+`KnotBarSphereAssembly.lean` preserves the previous import path. These are the same
+conditional constructions and proofs, with no new admission.
+
+This does not construct a witness of `ReducedDetectionManifold`. In particular:
+
+- `KnotBar.Satellite.satelliteKnotBarPiece` still takes
+  `SatellitePeripheralMarking` and `SatelliteBoundaryMarking`. The latter includes a
+  smooth marked genus-two boundary with its full pants coordinates and the two based
+  self-cuff identifications. The existing topological boundary comparison and local
+  smooth cuff parametrizations do not themselves supply this record (X 857–898).
+- `FourBarAttachment.polygonMeridianSubdivisionWithCoreConnectors` still
+  takes the four collars and the geometric placement of every subdivided meridian
+  arc. It proves the based group identities from those placements (X 658–715).
+- `ClosedCutAndBarData` still takes the orientation, separating cut, cap signs and
+  placed bar embeddings, together with their satellite peripheral identifications
+  (X 457–462, 711–715, 857–963).
+
+These are remaining formalization requirements, not newly identified errors in the
+paper. In particular the conditional constructors must not be cited as proofs of
+their own input data.

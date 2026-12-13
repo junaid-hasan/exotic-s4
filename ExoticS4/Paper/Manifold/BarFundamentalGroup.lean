@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.KnotBarPiece
-import TauCeti.AlgebraicTopology.FundamentalGroup.Product
-import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
+module
+
+public import ExoticS4.Paper.Manifold.KnotBarPiece
+public import TauCeti.AlgebraicTopology.FundamentalGroup.Product
+public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
 
 /-!
 # The actual fundamental group of a knot bar
@@ -10,6 +12,11 @@ path-order fundamental group, preserving the positive circle orientation and the
 based geometric cuff loops. The geometric `H` and its marked comparison with (2.6)
 are still supplied by `KnotBarPiece`; this file does not construct an unknot or satellite.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

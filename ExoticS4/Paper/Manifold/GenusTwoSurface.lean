@@ -1,8 +1,12 @@
+module
+
+import all Mathlib.Topology.OpenPartialHomeomorph.Basic
+
 /-
 Open gluing for the genus-two surface marked by the three bar cuffs.
 -/
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
-import ExoticS4.Paper.Manifold.OpenGlueMap
+public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+public import ExoticS4.Paper.Manifold.OpenGlueMap
 
 /-!
 # The surface underlying the knot-bar marking
@@ -13,6 +17,11 @@ three cylinders along their six local charts. The graph criterion for
 `OpenGlue` gives Hausdorffness because each identification is a closed
 equality of disk coordinates.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology Function
 open scoped Manifold ContDiff unitInterval

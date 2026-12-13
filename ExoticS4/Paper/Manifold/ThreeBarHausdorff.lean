@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.CableHandleAttachment
-import ExoticS4.Paper.Manifold.CableTaperHausdorff
-import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
+module
+
+public import ExoticS4.Paper.Manifold.CableHandleAttachment
+public import ExoticS4.Paper.Manifold.CableTaperHausdorff
+public import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
 
 /-!
 # Hausdorffness of the three-bar attachment from its mixed overlaps
@@ -9,6 +11,11 @@ A cable-side limit check on each stationary handle suffices for closedness
 of the actual three-bar attaching graph. The handle collars may intersect
 the cable collars (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

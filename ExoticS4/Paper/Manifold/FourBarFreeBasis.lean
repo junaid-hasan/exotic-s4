@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.FourBarBasedCovers
-import ExoticS4.Paper.Manifold.FourBarVertexCollapse
-import ExoticS4.Paper.Manifold.OpenGlueNativeQuotient
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import ExoticS4.Paper.Manifold.FourBarBasedCovers
+public import ExoticS4.Paper.Manifold.FourBarVertexCollapse
+public import ExoticS4.Paper.Manifold.OpenGlueNativeQuotient
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # The free fundamental group of the sequential four-bar gluing
@@ -11,6 +13,11 @@ therefore allow the four stable letters to be added in order. The labels here
 record these based loops before their comparison with the polygon meridians
 (X l.816–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

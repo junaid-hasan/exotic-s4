@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.AEndRegularLoops
-import ExoticS4.Paper.Manifold.SeamBarCollars
+module
+
+public import ExoticS4.Paper.Manifold.AEndRegularLoops
+public import ExoticS4.Paper.Manifold.SeamBarCollars
 
 /-!
 # The tapered seam-3 attaching collar
@@ -8,6 +10,11 @@ The A-end invariant is four times the pants coordinate. In its punctured normal
 disc the phase is the circle parameter and the inward radius uses the common
 pants taper (X l.496–504, 610–617).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

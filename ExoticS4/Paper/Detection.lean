@@ -8,6 +8,7 @@ public import ExoticS4.Paper.DetectionCapLift
 public import ExoticS4.Paper.DetectionRationalFillings
 public import ExoticS4.Paper.GeometricDetectionModules
 public import ExoticS4.Paper.Manifold.PolygonCapSphereAssembly
+public import ExoticS4.Paper.Manifold.FourBarSphereAssembly
 public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 public import ExoticS4.Paper.Characters.ComplexPinData
@@ -52,6 +53,32 @@ structure DetectionManifold where
   sphere : KnotBarSphere p₁ p₂
   /-- Based exterior and bar-group comparisons (C6, X 816–963). -/
   groups : SphereGroupMarking sphere
+
+section FourBarDetection
+
+open KnotBar KnotBar.PolygonCap KnotBar.FourBarAttachment
+
+/-- **C6 `DetectionManifold` assembly**: assemble a complete `DetectionManifold` for distinct
+primes `p₁, p₂ ≥ 5` from the closed four-bar + four-cap smooth manifold data
+(X l.815–963, 1103–1116). -/
+noncomputable def DetectionManifold.ofFourBarClosed {p₁ p₂ : ℕ}
+    {H₁₂ H₀₃ : KnotBarPiece} {a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ : Fin 2 → ℤ}
+    {p : CableBar.Section × CableBar.Band}
+    {M : FourBarClosedManifold H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p}
+    (hp₁ : p₁.Prime) (hp₂ : p₂.Prime) (hne : p₁ ≠ p₂) (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂)
+    (S : FourBarClosedSphere p₁ p₂ M) :
+    DetectionManifold where
+  p₁ := p₁
+  p₂ := p₂
+  prime₁ := hp₁
+  prime₂ := hp₂
+  distinct := hne
+  five_le₁ := h5₁
+  five_le₂ := h5₂
+  sphere := KnotBarSphere.ofFourBarClosed S
+  groups := SphereGroupMarking.ofFourBarClosed S
+
+end FourBarDetection
 
 /-- C7: the pin and its based page loops on the very bars of C6
 (X 1330–1468, 1998–2004). -/

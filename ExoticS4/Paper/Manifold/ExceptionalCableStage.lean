@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BCableHomology
-import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
-import ExoticS4.Paper.Manifold.TaperedCableTransport
+module
+
+public import ExoticS4.Paper.Manifold.BCableHomology
+public import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
+public import ExoticS4.Paper.Manifold.TaperedCableTransport
 
 /-!
 # The exceptional marking across the cable cylinder
@@ -9,6 +11,11 @@ On the exceptional axis the section exchange changes the annular phase by a
 constant. Thus the positive C turn is the positive once-around B loop of row
 10 of Table 1 (X l.619–623, 646–647, 833–839).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

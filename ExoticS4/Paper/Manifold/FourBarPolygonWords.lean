@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.FourBarFreeBasis
-import ExoticS4.Paper.Manifold.PolygonWords
+module
+
+public import ExoticS4.Paper.Manifold.FourBarFreeBasis
+public import ExoticS4.Paper.Manifold.PolygonWords
 
 /-!
 # Polygon words in the actual four-bar group
@@ -10,6 +12,11 @@ seam to the higher one, so the two conventions have opposite orientation.
 The polygon passage words then give marked elements of the actual free
 fundamental group (X l.844–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

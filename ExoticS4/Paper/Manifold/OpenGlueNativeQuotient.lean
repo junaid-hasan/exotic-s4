@@ -1,6 +1,8 @@
-import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
-import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterQuotient
-import ExoticS4.Paper.Manifold.OpenGlueStarCover
+module
+
+public import ExoticS4.Lib.HomotopySphere.VanKampen.Functoriality
+public import ExoticS4.Lib.HomotopySphere.VanKampen.StableLetterQuotient
+public import ExoticS4.Paper.Manifold.OpenGlueStarCover
 
 /-!
 # The free quotient of a based open gluing
@@ -9,6 +11,11 @@ A quotient of the original left piece extends across one attachment whenever
 the based overlap groups die in it. The new free letters are the connecting
 paths returning along the preferred connector (X l.718–732, 816–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

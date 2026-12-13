@@ -1,7 +1,13 @@
+module
+
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
 /-
 The normalized charts with their actual cuff marking.
 -/
-import ExoticS4.Paper.Manifold.ProductBarPantsExternal
+public import ExoticS4.Paper.Manifold.ProductBarPantsExternal
 
 /-!
 # The six marked legs of the rounded product-bar pants
@@ -11,6 +17,11 @@ positive level chosen by the disk argument. The chart maps are smooth in both
 directions and their inverse sends each standard leg point to the required
 cuff parallel (X l.624–632, l.649–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set
 open scoped Manifold ContDiff unitInterval

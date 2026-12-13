@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableTaper
-import ExoticS4.Paper.Manifold.SeamBarCollars
+module
+
+public import ExoticS4.Paper.Manifold.CableTaper
+public import ExoticS4.Paper.Manifold.SeamBarCollars
 
 /-!
 # The stationary handle collars and the C end of the cable
@@ -9,6 +11,11 @@ base lies within radius `1/4` of `1`. The exceptional C axis is outside
 every stationary chart. These conditions separate the actual tapered C
 attachment from seams 2, 4 and 5 (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 

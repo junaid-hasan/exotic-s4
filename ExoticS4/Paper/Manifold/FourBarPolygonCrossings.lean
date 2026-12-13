@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.FourBarPolygonWords
-import ExoticS4.Paper.Manifold.OpenGlueCrossingMarking
+module
+
+public import ExoticS4.Paper.Manifold.FourBarPolygonWords
+public import ExoticS4.Paper.Manifold.OpenGlueCrossingMarking
 
 /-!
 # Reading polygon crossings in the sequential four-bar group
@@ -10,6 +12,11 @@ a crossing reads the product of its entering and inverse exiting cover
 letters. This compares the specified native paths of a directed polygon
 passage with its Table 2 word (X l.844–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +55,8 @@ private theorem overlap_factor (C : CoreBasedCover e ι) (i : Fin 2) (u : C.over
     ι (C.overlapInCore i u) = u.val :=
   DFunLike.congr_fun (C.core_comp_overlapInCore i) u
 
-/-- The based loop of a native crossing in its actual gluing. -/
+/-- The based loop of a crossing, including its two approaches in the original core
+(X l.844–855). -/
 def Crossing.loop {C : CoreBasedCover e ι} {i k : Fin 2} (d : Crossing C i k) :
     Loops (OpenGlue e) (C.nextCore oBase) :=
   OpenGlue.crossingLoop C.overlaps d.source d.target
@@ -86,7 +94,7 @@ private theorem Crossing.read {C : CoreBasedCover e ι} {i k : Fin 2} (d : Cross
   simp only [crossingWord, inv_inv, ψ]
 
 /-- A zero-to-one crossing reads the inverse cover letter after a further
-map killing both vertex groups. -/
+map killing both vertex groups (X l.844–855). -/
 theorem Crossing.map_read_zero_one {C : CoreBasedCover e ι} (d : Crossing C 0 1)
     (f : C(OpenGlue e, Y)) (hc : PathGroup.map (f.comp C.nextCore) oBase = 1)
     (hr : PathGroup.map (f.comp ⟨OpenGlue.inr e, OpenGlue.continuous_inr⟩) C.sidePoint = 1) :
@@ -94,7 +102,7 @@ theorem Crossing.map_read_zero_one {C : CoreBasedCover e ι} (d : Crossing C 0 1
   simpa [crossingWord] using d.read f hc hr
 
 /-- A passage entering and leaving the same overlap contributes the
-identity after a further map killing both vertex groups. -/
+identity after a further map killing both vertex groups (X l.844–855). -/
 theorem Crossing.map_read_same {C : CoreBasedCover e ι} {i : Fin 2} (d : Crossing C i i)
     (f : C(OpenGlue e, Y)) (hc : PathGroup.map (f.comp C.nextCore) oBase = 1)
     (hr : PathGroup.map (f.comp ⟨OpenGlue.inr e, OpenGlue.continuous_inr⟩) C.sidePoint = 1) :
@@ -102,7 +110,7 @@ theorem Crossing.map_read_same {C : CoreBasedCover e ι} {i : Fin 2} (d : Crossi
   simpa [crossingWord] using d.read f hc hr
 
 /-- A directed crossing from overlap zero to one reads the inverse of
-the cover letter, the positive direction of the paper. -/
+the cover letter, the positive direction in X l.844–855. -/
 theorem Crossing.read_zero_one {C : CoreBasedCover e ι} (d : Crossing C 0 1)
     (hc : PathGroup.map C.nextCore oBase = 1)
     (hr : PathGroup.map (⟨OpenGlue.inr e, OpenGlue.continuous_inr⟩ : C(N, OpenGlue e)) C.sidePoint = 1) :

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.AEndRegularLoops
-import ExoticS4.Paper.Manifold.CoreWinding
+module
+
+public import ExoticS4.Paper.Manifold.AEndRegularLoops
+public import ExoticS4.Paper.Manifold.CoreWinding
 
 /-!
 # The stationary exterior of the regular A-end orbit
@@ -8,6 +10,11 @@ Beyond the support of both slit twists, the original bundle is a product.
 The far part of the framed A-end chart factors through this product with
 its original base coordinate (X l.469–504, 525–535).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

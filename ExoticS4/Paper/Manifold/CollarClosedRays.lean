@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.SeamBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.SeamBarAttachment
 
 /-!
 # Closed rays of the marked genus-two end
@@ -7,6 +9,11 @@ The connected positive collar of a noncompact bar escapes every compact
 neighborhood of its core. In particular its closed rays are closed in the
 bar, as required for the attachments of X l.618–623, 652–656.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 

@@ -1,9 +1,11 @@
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import ExoticS4.Paper.Manifold.OSpaceBundleRel
-import ExoticS4.Paper.Manifold.SeamBarCollars
-import ExoticS4.Paper.Manifold.OuterMeridian
-import ExoticS4.Paper.Manifold.SeamFivePuncture
-import ExoticS4.Paper.Manifold.SeamFiveStationaryProduct
+module
+
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import ExoticS4.Paper.Manifold.OSpaceBundleRel
+public import ExoticS4.Paper.Manifold.SeamBarCollars
+public import ExoticS4.Paper.Manifold.OuterMeridian
+public import ExoticS4.Paper.Manifold.SeamFivePuncture
+public import ExoticS4.Paper.Manifold.SeamFiveStationaryProduct
 
 /-!
 # Based loops on the stationary ends
@@ -15,6 +17,11 @@ a deformation in the stationary region reads the clockwise outer meridian as
 `(p * q * y)⁻¹` using the same basing (X l.734–735, 800–811). A path within the tapered collar
 continues this approach to the puncture leg and reads the marked loop `p` there.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -296,9 +303,9 @@ private theorem outerFamily_ne (s t : I) {x : ℝ} (lo : -1 ≤ x) (hi : x ≤ 3
 private theorem outerFamily_notMem (s t : I) : outerFamily s t ∉ punctures := by
   intro h
   simp only [punctures, mem_insert_iff, mem_singleton_iff] at h
-  exact h.elim (outerFamily_ne s t (by norm_num) (by norm_num))
-    (fun h' ↦ h'.elim (outerFamily_ne s t (by norm_num) (by norm_num))
-      (outerFamily_ne s t (by norm_num) (by norm_num)))
+  exact h.elim (by simpa using (outerFamily_ne s t (x := -1) (by norm_num) (by norm_num)))
+    (fun h' ↦ h'.elim (outerFamily_ne s t (x := 1) (by norm_num) (by norm_num))
+      (outerFamily_ne s t (x := 3) (by norm_num) (by norm_num)))
 
 private theorem enclosingCircle_apply (t : I) :
     enclosingCircle t = 48 * meridianCircle 0 t := calc

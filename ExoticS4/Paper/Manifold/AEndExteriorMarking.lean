@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Manifold.AEndFiberDegree
-import ExoticS4.Paper.Manifold.BundleBaseLoops
-import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import TauCeti.AlgebraicTopology.FundamentalGroup.Product
-import TauCeti.Analysis.Convex.SimplyConnected
+module
+
+public import ExoticS4.Paper.Manifold.AEndFiberDegree
+public import ExoticS4.Paper.Manifold.BundleBaseLoops
+public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
+public import TauCeti.AlgebraicTopology.FundamentalGroup.Product
+public import TauCeti.Analysis.Convex.SimplyConnected
 
 /-!
 # Reading A-end exterior loops in the marked core
@@ -10,6 +12,11 @@ import TauCeti.Analysis.Convex.SimplyConnected
 The stationary product separates the winding of the fiber from the two
 marked base windings (X l.492–504, 525–535, 573–593).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

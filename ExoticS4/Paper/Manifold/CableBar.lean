@@ -1,6 +1,9 @@
-import ExoticS4.Paper.Manifold.SeamSevenCable
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import TauCeti.Analysis.Convex.SimplyConnected
+module
+
+public import ExoticS4.Paper.Manifold.SeamSevenCable
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import TauCeti.Analysis.Convex.SimplyConnected
+import all Mathlib.Topology.OpenPartialHomeomorph.Basic
 
 /-!
 # The filled cable seam and its interval product
@@ -11,6 +14,11 @@ normalization preserves the weighted orbit coordinate `α²β`, including at the
 exceptional core. The interval gluing uses two supplied tapered collars. The
 untapered C chart provides the coordinates of the section.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,12 +226,12 @@ structure EndCollars where
   right_open : IsOpenEmbedding right
   disjoint : Disjoint (range left) (range right)
 
-private instance : Nonempty Section :=
+instance : Nonempty Section :=
   ⟨⟨(0, 1), by
     change ‖sectionOrbit (0, 1) - 1‖ < 3 / 2 ∧ sectionOrbit (0, 1) ≠ 2
     norm_num [sectionOrbit]⟩⟩
 
-private instance : Nonempty Band := ⟨⟨1, by constructor <;> norm_num⟩⟩
+instance : Nonempty Band := ⟨⟨1, by constructor <;> norm_num⟩⟩
 
 private noncomputable def pair {X : Type*} [TopologicalSpace X] (f g : Section × Band → X)
     (hf : IsOpenEmbedding f) (hg : IsOpenEmbedding g) (hd : Disjoint (range f) (range g)) :

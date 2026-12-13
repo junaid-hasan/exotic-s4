@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.CableSeamOneEdge
-import ExoticS4.Paper.Manifold.StationaryCableB
-import ExoticS4.Paper.Manifold.StationaryCableC
-import ExoticS4.Paper.Manifold.ThreeBarHausdorff
+module
+
+public import ExoticS4.Paper.Manifold.CableSeamOneEdge
+public import ExoticS4.Paper.Manifold.StationaryCableB
+public import ExoticS4.Paper.Manifold.StationaryCableC
+public import ExoticS4.Paper.Manifold.ThreeBarHausdorff
 
 /-!
 # Closed overlap graphs for the stationary bars and the tapered cable
@@ -10,6 +12,11 @@ The B end misses both stationary handle bars. On the C end only seam one
 can meet the cable, and its overlap stays in the C end on taking cable-side
 limits (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

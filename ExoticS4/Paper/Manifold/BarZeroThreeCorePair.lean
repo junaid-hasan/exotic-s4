@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeSeparation
-import ExoticS4.Paper.Manifold.SeamBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeSeparation
+public import ExoticS4.Paper.Manifold.SeamBarAttachment
 
 /-!
 # The two core-side attaching collars of bar 03
@@ -9,6 +11,11 @@ height. Its circle and pants coordinates keep their original parametrization.
 Together with the filled seam-zero collar this gives a smooth seam pair with
 closed bounded normal truncations (X l.610–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeCableGraph
-import ExoticS4.Paper.Manifold.FourBarAttachment
-import ExoticS4.Paper.Manifold.ThreeBarOverlapClosure
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeCableGraph
+public import ExoticS4.Paper.Manifold.FourBarAttachment
+public import ExoticS4.Paper.Manifold.ThreeBarOverlapClosure
 
 /-!
 # The four-bar attaching graph
@@ -9,6 +11,11 @@ The cable–03 mixed graph stays closed even though these attaching regions
 meet. Thus Hausdorffness reduces to the two transported graphs between
 bar 03 and the stationary handles (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

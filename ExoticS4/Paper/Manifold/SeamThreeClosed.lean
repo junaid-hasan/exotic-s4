@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CoreWinding
-import ExoticS4.Paper.Manifold.SeamThreeTaper
+module
+
+public import ExoticS4.Paper.Manifold.CoreWinding
+public import ExoticS4.Paper.Manifold.SeamThreeTaper
 
 /-!
 # Closed normal truncations of the seam-3 collar
@@ -8,6 +10,11 @@ The original bundle base coordinate extends over the filling. Deep in the A-end
 its modulus separates the collar from the boundary of the chart, so a bound on
 the normal parameter cuts out a closed subset of the entire core (X l.618–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

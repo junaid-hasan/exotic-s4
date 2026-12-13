@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableTaperHausdorff
-import ExoticS4.Paper.Manifold.SeamBarCollars
+module
+
+public import ExoticS4.Paper.Manifold.CableTaperHausdorff
+public import ExoticS4.Paper.Manifold.SeamBarCollars
 
 /-!
 # The cable edge along seam one
@@ -9,6 +11,11 @@ minus one. On seam one it tends to the deleted orbit of the cable as the base
 approaches the inner edge. Thus cable-side limits of this overlap stay in the
 open cable end (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

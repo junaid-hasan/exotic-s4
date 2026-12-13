@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.CableBarEuler
-import ExoticS4.Paper.Manifold.CableHandleAttachment
-import ExoticS4.Paper.Manifold.HandleBarEuler
+module
+
+public import ExoticS4.Paper.Manifold.CableBarEuler
+public import ExoticS4.Paper.Manifold.CableHandleAttachment
+public import ExoticS4.Paper.Manifold.HandleBarEuler
 
 /-!
 # Euler characteristic after attaching the cable to the two handle bars
@@ -10,6 +12,11 @@ inclusion carries the actual two cable end collars, so the intersection
 with the added cylinder is still the disjoint pair of end products
 (X l.712–715, 902–904).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

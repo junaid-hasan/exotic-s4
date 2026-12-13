@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.TaperedCableAtlas
-import ExoticS4.Paper.Manifold.FourBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.TaperedCableAtlas
+public import ExoticS4.Paper.Manifold.FourBarAttachment
 
 /-!
 # The four-bar smooth atlas
@@ -8,6 +10,11 @@ The changes of charts for the tapered cable remain smooth in the open copy
 of the original core after bars 12 and 45. The marked bar-03 pair then gives
 the last smooth attachment (X l.619–658).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped Manifold ContDiff

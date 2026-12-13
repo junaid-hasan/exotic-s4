@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.ExceptionalCableStage
-import ExoticS4.Paper.Manifold.TwoHandleBarTransport
+module
+
+public import ExoticS4.Paper.Manifold.ExceptionalCableStage
+public import ExoticS4.Paper.Manifold.TwoHandleBarTransport
 
 /-!
 # The cable attachment after the two handle bars
@@ -10,6 +12,11 @@ For rounded bar 45 the cable and both handle transports can therefore be read
 at a single basepoint. With the tapered ends, the bar-03 comparison suffices
 to kill the core image (X l.718–760, 786–839).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

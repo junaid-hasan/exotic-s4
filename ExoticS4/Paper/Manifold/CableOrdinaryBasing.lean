@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Manifold.AEndExteriorMarking
-import ExoticS4.Paper.Manifold.CableCornerBasing
-import ExoticS4.Paper.Manifold.CableSectionGroup
-import Mathlib.Topology.Subpath
-import ExoticS4.Paper.Manifold.SeamBasing
+module
+
+public import ExoticS4.Paper.Manifold.AEndExteriorMarking
+public import ExoticS4.Paper.Manifold.CableCornerBasing
+public import ExoticS4.Paper.Manifold.CableSectionGroup
+public import Mathlib.Topology.Subpath
+public import ExoticS4.Paper.Manifold.SeamBasing
 
 /-!
 # Based loops from the rotating C disk
@@ -11,6 +13,11 @@ Read the normalized C section along the positive imaginary base radius in
 the first slit. The radial motion keeps the punctured fiber coordinate fixed
 and takes the existing corner marking to the normalized section (X l.786–787).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

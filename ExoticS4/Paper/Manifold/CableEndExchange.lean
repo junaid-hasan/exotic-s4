@@ -1,5 +1,9 @@
-import ExoticS4.Paper.Manifold.CableOrbitInversion
-import ExoticS4.Paper.Manifold.CableOrbitMatch
+module
+
+import all ExoticS4.Paper.Manifold.SeamSevenCable
+
+public import ExoticS4.Paper.Manifold.CableOrbitInversion
+public import ExoticS4.Paper.Manifold.CableOrbitMatch
 
 /-!
 # The end exchange of the weighted cable sections
@@ -8,6 +12,11 @@ The two ordinary matches of bar 67 exchange the puncture end and the outside
 end. The map fixes the cone point and lifts to the actual B and C sections,
 with reversed regular fibers (X l.605, 619–623, 646–647).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

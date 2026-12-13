@@ -1,7 +1,11 @@
-import ExoticS4.Paper.Manifold.SeamBasing
-import ExoticS4.Paper.Manifold.GlobalBarTransport
-import ExoticS4.Paper.Manifold.NodeSlots
-import ExoticS4.Paper.Manifold.CableSeamSixProduct
+module
+
+import all ExoticS4.Paper.Manifold.NodeSlots
+
+public import ExoticS4.Paper.Manifold.SeamBasing
+public import ExoticS4.Paper.Manifold.GlobalBarTransport
+public import ExoticS4.Paper.Manifold.NodeSlots
+public import ExoticS4.Paper.Manifold.CableSeamSixProduct
 
 /-!
 # The regular fiber of the stationary B seam
@@ -11,6 +15,11 @@ base loop `b=x₄` (X l.505–511, 588, 732–738). Once the cable transport giv
 `[b,p²]=1`, the image of the actual reversed B collar in bar 45 is abelian
 (X l.746–760, 793–802).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.AEndExterior
+module
+
+public import ExoticS4.Paper.Manifold.AEndExterior
 
 /-!
 # Fiber winding at a far A-end mark
@@ -6,6 +8,11 @@ import ExoticS4.Paper.Manifold.AEndExterior
 The square of the centered fiber direction has an explicit real lift along
 both clockwise turns in the actual base (X l.492–504, 525–535, 587).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

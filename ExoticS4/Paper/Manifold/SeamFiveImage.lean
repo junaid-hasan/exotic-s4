@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.SeamFiveNodeBasing
-import ExoticS4.Paper.Manifold.BundleGeneration
+module
+
+public import ExoticS4.Paper.Manifold.SeamFiveNodeBasing
+public import ExoticS4.Paper.Manifold.BundleGeneration
 
 /-!
 # Changing approach paths in the C seam
@@ -8,6 +10,11 @@ After the cable relation gives equal meridian squares, the based C seam image is
 abelian. The four geometric Table 1 classes on that seam therefore hold with
 any approach paths through its pants (X l.793–815).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

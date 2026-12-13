@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.SeamBasing
+module
+
+public import ExoticS4.Paper.Manifold.SeamBasing
 
 /-!
 # The based C node section
@@ -7,6 +9,11 @@ The stationary leg toward the C node is the regular fiber plus the positive
 enclosing section (X l.505–509, 589, 734–743, 804–811). The enclosing section is
 read as `q y` with the common external and puncture basings on seam 5.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

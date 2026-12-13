@@ -1,9 +1,11 @@
+module
+
 /-
 Simultaneous attachment of the two pants collars of a knot bar.
 -/
-import ExoticS4.Paper.Manifold.BarPantsCollar
-import ExoticS4.Paper.Manifold.OpenGlueMap
-import ExoticS4.Paper.Manifold.Corner
+public import ExoticS4.Paper.Manifold.BarPantsCollar
+public import ExoticS4.Paper.Manifold.OpenGlueMap
+public import ExoticS4.Paper.Manifold.Corner
 
 /-!
 # Open knot-bar attachments
@@ -21,6 +23,11 @@ No seam collar, properness certificate, geometric knot exterior or unknot handle
 invented here. Smoothness of the attaching map is proved in the two pieces' native models;
 the common four-dimensional atlas is supplied separately in `BarFourModel`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped Manifold ContDiff

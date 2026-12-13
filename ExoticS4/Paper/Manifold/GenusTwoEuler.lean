@@ -1,9 +1,11 @@
+module
+
 /-
 Singular Euler characteristic of the planar pants and their collar overlaps.
 -/
-import ExoticS4.Paper.Manifold.GenusTwoSurface
-import ExoticS4.Lib.HomotopySphere.AugmentedSingular.PuncturedEuclidean
-import TauCeti.Geometry.Manifold.Instances.Cylinder
+public import ExoticS4.Paper.Manifold.GenusTwoSurface
+public import ExoticS4.Lib.HomotopySphere.AugmentedSingular.PuncturedEuclidean
+public import TauCeti.Geometry.Manifold.Instances.Cylinder
 
 /-!
 # Euler characteristic of the marked bar boundary
@@ -12,6 +14,11 @@ The cover used for the boundary marking of X l.652–656 has two pants and three
 annular cuffs. The six overlap components are half cylinders. The singular
 open-cover formula adds the two pants contributions of `−1`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace
 open OAI.AlgebraicTopology OAI.AlgebraicTopology.AugmentedSingular
@@ -70,7 +77,8 @@ attribute [local instance] finrank_real_complex_fact'
 theorem euler_cuff : HasEulerCharacteristic ℚ (Circle × ℝ) 0 :=
   HasEulerCharacteristic.homeomorph
     (TauCeti.sphereProdRealDiffeomorph (V := ℂ) (n := 1)).toHomeomorph.symm
-    (euler_puncturedPlane 0)
+    (HasEulerCharacteristic.homeomorph
+      (Homeomorph.setCongr (TauCeti.coe_puncturedSpace ℂ)).symm (euler_puncturedPlane 0))
 
 /-- Euler characteristic is additive for a disjoint union of two open subsets. -/
 theorem euler_disjoint_union {X : Type*} [TopologicalSpace X] {s t : Set X}

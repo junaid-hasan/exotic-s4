@@ -1,5 +1,10 @@
-import ExoticS4.Paper.Manifold.CableSquare
-import ExoticS4.Paper.Manifold.CableTaper
+module
+
+import all ExoticS4.Paper.Manifold.SeamSevenCable
+import all ExoticS4.Paper.Manifold.SeamSevenFilling
+
+public import ExoticS4.Paper.Manifold.CableSquare
+public import ExoticS4.Paper.Manifold.CableTaper
 
 /-!
 # Based cable transport through the tapered attachment
@@ -8,6 +13,11 @@ At fixed section coordinates, the matched C collar occurs inside the tapered
 collar at a different radius. Sliding to it transports every section loop
 with the same basing path (X l.619–623, 786–792).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

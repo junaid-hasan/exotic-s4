@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.AEndExteriorMarking
-import ExoticS4.Paper.Manifold.BarFundamentalGroup
-import ExoticS4.Paper.Manifold.SeamThreeTaper
+module
+
+public import ExoticS4.Paper.Manifold.AEndExteriorMarking
+public import ExoticS4.Paper.Manifold.BarFundamentalGroup
+public import ExoticS4.Paper.Manifold.SeamThreeTaper
 
 /-!
 # The regular fiber of the tapered seam-3 collar
@@ -9,6 +11,11 @@ Rotation of the collar circle fixes the A-end orbit coordinate and rotates
 the normal disc. Its positive loop therefore gives row 3 of Table 1
 (X l.496–504, 586–595).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

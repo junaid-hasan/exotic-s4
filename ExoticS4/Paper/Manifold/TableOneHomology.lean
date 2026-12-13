@@ -1,12 +1,14 @@
+module
+
 /-
 Singular first homology of the marked core for Table 1.
 -/
-import ExoticS4.Paper.Manifold.BundleGeneration
-import ExoticS4.Paper.Manifold.FixedHoleTransport
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import ExoticS4.Paper.Manifold.SeamData
-import ExoticS4.Paper.Manifold.SeamSevenSections
-import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
+public import ExoticS4.Paper.Manifold.BundleGeneration
+public import ExoticS4.Paper.Manifold.FixedHoleTransport
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import ExoticS4.Paper.Manifold.SeamData
+public import ExoticS4.Paper.Manifold.SeamSevenSections
+public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
 
 /-!
 # Marked homology classes in the filled core
@@ -16,6 +18,11 @@ singular homology of `OSpace`. The braid and corner relations then identify the
 exchanged hole classes and eliminate the C-base class. The three remaining
 classes generate by the marked generation theorem (X l.564–595, 732–745).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

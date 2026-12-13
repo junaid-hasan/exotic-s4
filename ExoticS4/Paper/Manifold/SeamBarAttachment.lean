@@ -1,9 +1,11 @@
+module
+
 /-
 Closed-ray Hausdorff certificates and multi-bar smooth 4-manifold attachments for bars 12 and 45.
 -/
-import ExoticS4.Paper.Manifold.SeamBarCollars
-import ExoticS4.Paper.Manifold.SeamSeven
-import ExoticS4.Paper.Manifold.BarVanKampen
+public import ExoticS4.Paper.Manifold.SeamBarCollars
+public import ExoticS4.Paper.Manifold.SeamSeven
+public import ExoticS4.Paper.Manifold.BarVanKampen
 
 /-!
 # Hausdorff and smooth multi-bar attachments into `OSpace`
@@ -28,6 +30,11 @@ Paper X l.636–656 and l.692–709 attach handle bars successively along disjoi
    obtain `T2Space`, `IsManifold (𝓡 4) ∞`, and `PathConnectedSpace` for attaching bar `12`, bar
    `45`, and both handle bars sequentially to `OSpace`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

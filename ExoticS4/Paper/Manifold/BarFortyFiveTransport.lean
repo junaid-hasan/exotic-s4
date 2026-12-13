@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarFortyFiveMarking
-import ExoticS4.Paper.Manifold.BarOppositeSeam
+module
+
+public import ExoticS4.Paper.Manifold.BarFortyFiveMarking
+public import ExoticS4.Paper.Manifold.BarOppositeSeam
 
 /-!
 # Bar 45 self-transport based at the external leg
@@ -9,6 +11,11 @@ self legs, whereas the opposite-seam comparison is based at the external cuff.
 The projection condition is stated for the actual cuff paths, and the proof gives
 both commutation relations for the same self-transport that satisfies the match.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableSectionGroup
-import ExoticS4.Paper.Manifold.OpenGlueStarCover
+module
+
+public import ExoticS4.Paper.Manifold.CableSectionGroup
+public import ExoticS4.Paper.Manifold.OpenGlueStarCover
 
 /-!
 # The two overlap components of a bar attachment
@@ -8,6 +10,11 @@ A knot bar meets its receiving space in the two open pants collars. A cable
 cylinder meets the core in its two parametrized end collars. These components
 give the overlaps of the one-side van Kampen covers (X l.718–732, 816–855).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

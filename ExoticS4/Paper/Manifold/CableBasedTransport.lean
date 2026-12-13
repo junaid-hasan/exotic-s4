@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableCornerBasing
-import ExoticS4.Paper.Manifold.SeamFourBasing
+module
+
+public import ExoticS4.Paper.Manifold.CableCornerBasing
+public import ExoticS4.Paper.Manifold.SeamFourBasing
 
 /-!
 # Based transport across the open cable attachment
@@ -8,6 +10,11 @@ The B-node loop `b` crosses the product using the end exchange. The exceptional
 C turn `q` crosses in the reverse direction. The approaches retain their
 original basepoint in the core (X l.732–743, 786–792).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

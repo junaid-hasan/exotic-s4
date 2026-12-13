@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarFortyFiveTransport
-import ExoticS4.Paper.Manifold.BundleGeneration
+module
+
+public import ExoticS4.Paper.Manifold.BarFortyFiveTransport
+public import ExoticS4.Paper.Manifold.BundleGeneration
 
 /-!
 # Global bar transport and the core image
@@ -9,6 +11,11 @@ external-leg basepoint. The node section acquires one fiber turn when read as
 `x₇` (X l.589, 637, 740). The self-match in the chosen chart is read from the
 node to the puncture, so the global formula uses the inverse transport.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

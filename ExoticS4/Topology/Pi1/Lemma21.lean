@@ -1,8 +1,10 @@
-import Mathlib.GroupTheory.Commutator.Basic
-import Mathlib.Algebra.Group.Subgroup.Pointwise
-import Mathlib.GroupTheory.Subgroup.Centralizer
-import Mathlib.Tactic.Group
-import Mathlib.Algebra.Group.Commute.Hom
+module
+
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.Tactic.Group
+public import Mathlib.Algebra.Group.Commute.Hom
 
 /-!
 # Lemma 2.1: the image of `π₁ O` is abelian
@@ -10,6 +12,11 @@ import Mathlib.Algebra.Group.Commute.Hom
 Algebraic core of Lemma 2.1 of "Exotic four-spheres detected by Khovanov homology".
 See `ExoticS4.Topology.Pi1` for the summary of what is certified and what is assumed.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.Pi1
 

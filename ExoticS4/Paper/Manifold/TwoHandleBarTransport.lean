@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
-import ExoticS4.Paper.Manifold.RoundedBarGlobalTransport
+module
+
+public import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
+public import ExoticS4.Paper.Manifold.RoundedBarGlobalTransport
 
 /-!
 # Both handle-bar transports in the sequential attachment
@@ -8,6 +10,11 @@ Bars 12 and 45 meet the same marked core. The map from the single bar-45
 attachment to the sequential attachment agrees on the core with the two
 successive core inclusions (X l.718–760, 800–839).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

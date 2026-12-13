@@ -1,8 +1,18 @@
+module
+
+import all Mathlib.Geometry.Manifold.Diffeomorph
+
+import all ExoticS4.Paper.Manifold.ProductBarExternal
+
+import all ExoticS4.Paper.Manifold.ProductBarSelf
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
 /-
 The prescribed cuff levels on the two rounded product pants.
 -/
-import ExoticS4.Paper.Manifold.ProductBarPants
-import ExoticS4.Paper.Manifold.ProductBarPantsDisks
+public import ExoticS4.Paper.Manifold.ProductBarPants
+public import ExoticS4.Paper.Manifold.ProductBarPantsDisks
 
 /-!
 # Prescribed levels of the rounded product cuffs
@@ -12,6 +22,11 @@ parameter of the external annulus so that its negative level is on this
 sheet. All six cuff parallels then lie on the prescribed pants
 (X l.624–632, l.649–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set
 open scoped Manifold ContDiff unitInterval
@@ -87,7 +102,9 @@ theorem roundedPantsLeg_mem_source (i : Fin 2) (r : Fin 3) (u : Circle) :
   fin_cases i <;> fin_cases r
   · exact mem_selfCuffCollar_pants true u (by norm_num : (-1 : ℝ) ≠ 0)
   · exact mem_selfCuffCollar_pants true u (by norm_num : (1 : ℝ) ≠ 0)
-  · exact mem_externalCuffCollar_pants true u 1 (by simpa [sheetSign] using external_pos_height)
+  · simpa [roundedCuffCollar, pantsLegCuff, pantsLegHeight, reverseCuffHeight,
+      Diffeomorph.toPartialDiffeomorph] using
+      mem_externalCuffCollar_pants true u 1 (by simpa [sheetSign] using external_pos_height)
   · exact mem_selfCuffCollar_pants false u (by norm_num : (-1 : ℝ) ≠ 0)
   · exact mem_selfCuffCollar_pants false u (by norm_num : (1 : ℝ) ≠ 0)
   · exact mem_externalCuffCollar_pants false u (-1) external_neg_height

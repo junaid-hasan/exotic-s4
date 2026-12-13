@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
-import ExoticS4.Paper.Manifold.SeamThreeTaper
-import ExoticS4.Paper.Manifold.StationaryMidpointHomology
+module
+
+public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+public import ExoticS4.Paper.Manifold.SeamThreeTaper
+public import ExoticS4.Paper.Manifold.StationaryMidpointHomology
 
 /-!
 # The exterior leg of the seam-three collar
@@ -9,6 +11,11 @@ The positive outer pants leg makes one clockwise turn in the orbit coordinate.
 We compare it with a far model section, where both base puncture windings and
 the centered fiber winding can be read in the stationary exterior.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

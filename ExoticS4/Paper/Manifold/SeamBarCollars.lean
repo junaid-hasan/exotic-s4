@@ -1,7 +1,9 @@
+module
+
 /-
 Concrete smooth disjoint `SeamPair OSpace` collars for handle bars 12 and 45.
 -/
-import ExoticS4.Paper.Manifold.StationaryTaper
+public import ExoticS4.Paper.Manifold.StationaryTaper
 
 /-!
 # Concrete seam collars for handle bars 12 and 45
@@ -12,6 +14,11 @@ homeomorphisms `seamOneCollar`, `seamTwoCollar`, `seamFourCollar`, `seamFiveColl
 and assembles the mutually disjoint `SeamPair OSpace` structures `barTwelveSeamPair` and
 `barFortyFiveSeamPair` (X l.610–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

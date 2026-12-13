@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.ProductBarNormalizedReturn
-import ExoticS4.Paper.Manifold.RoundedProductBarAttachment
-import ExoticS4.Paper.Manifold.SeamFiveImage
-import ExoticS4.Paper.Manifold.SeamFourBasing
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarNormalizedReturn
+public import ExoticS4.Paper.Manifold.RoundedProductBarAttachment
+public import ExoticS4.Paper.Manifold.SeamFiveImage
+public import ExoticS4.Paper.Manifold.SeamFourBasing
 
 /-!
 # The global transport stage for the rounded product bar
@@ -10,6 +12,11 @@ The based cable relation makes the two seam images abelian. The opposite-pants r
 then yields a single transport element with both commutation relations and the marked
 conjugacy equation of X l.800–815.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

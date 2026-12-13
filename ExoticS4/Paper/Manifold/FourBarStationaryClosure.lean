@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeStationarySeparation
-import ExoticS4.Paper.Manifold.FourBarHausdorff
-import ExoticS4.Paper.Manifold.SeamZeroBarFortyFive
-import Mathlib.Topology.Maps.Proper.Basic
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeStationarySeparation
+public import ExoticS4.Paper.Manifold.FourBarHausdorff
+public import ExoticS4.Paper.Manifold.SeamZeroBarFortyFive
+public import Mathlib.Topology.Maps.Proper.Basic
 
 /-!
 # Hausdorffness after the four actual attachments
@@ -10,6 +12,11 @@ The stationary bar-12 overlap with bar 03 stays in a compact part of the
 core, and the stationary bar-45 overlap is empty. Closed individual
 attaching graphs then give closed mixed graphs (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

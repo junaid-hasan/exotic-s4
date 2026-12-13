@@ -1,15 +1,32 @@
+module
+
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+import all Mathlib.Topology.OpenPartialHomeomorph.Basic
+import all ExoticS4.Paper.Manifold.ProductBarBasedCuffs
+import all ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
+
+import all ExoticS4.Paper.Manifold.ProductBarSelf
+import all ExoticS4.Paper.Manifold.ProductBarCore
+import all ExoticS4.Paper.Manifold.ProductBarExternal
+import all ExoticS4.Paper.Manifold.ProductBarPantsLegs
+import all TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+import all TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
+import all Mathlib.Geometry.Manifold.Diffeomorph
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
 /-
 The rounded product bar as a marked collared genus-two end.
 -/
-import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
-import ExoticS4.Paper.Manifold.ProductBarMarkedPants
-import ExoticS4.Paper.Manifold.PantsCollarEuler
-import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
-import TauCeti.Geometry.Manifold.Boundary.Invariance
-import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
-import TauCeti.Geometry.Manifold.Orientation.Pullback
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+public import ExoticS4.Paper.Manifold.ProductBarOppositeBoundary
+public import ExoticS4.Paper.Manifold.ProductBarMarkedPants
+public import ExoticS4.Paper.Manifold.PantsCollarEuler
+public import ExoticS4.Paper.Manifold.ProductBarExternalBasedCuff
+public import TauCeti.Geometry.Manifold.Boundary.Invariance
+public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+public import TauCeti.Geometry.Manifold.Orientation.Pullback
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 
 /-!
 # The rounded product bar as a collared end
@@ -22,6 +39,11 @@ and positive collar cover the open bar. The chosen basing paths give the two
 free generators and their commutator on the three marked cuffs (X l.624–632,
 l.720–721).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace
 open TauCeti TauCeti.EuclideanHalfSpace
@@ -138,8 +160,7 @@ private theorem boundaryCoordinates_symm_apply (p : RoundedBoundary) :
 private def roundedBoundaryComplexOrientation :
     TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ) RoundedBoundary (Fin 2) :=
   roundedBoundaryOrientation.pullback (boundaryCoordinates.contMDiff.of_le (by simp))
-    (fun x ↦ (PartialDiffeomorph.isLocalDiffeomorphAt _ _ _
-      boundaryCoordinates.toPartialDiffeomorph (x := x) (by simp)).isInvertible_mfderiv
+    (fun x ↦ (boundaryCoordinates.isLocalDiffeomorph x).isInvertible_mfderiv
       (by simp)) (by simp)
 
 private theorem roundedMarkedCuff_embedding (r : Fin 3) : IsEmbedding (roundedMarkedCuff r) := by

@@ -1,10 +1,18 @@
+module
+
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import all TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+
+public import TauCeti.Data.Set.Function
+public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 /-
 Local smooth changes of the three pants ends.
 -/
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
-import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
-import TauCeti.Geometry.Manifold.Diffeomorph.Extend
-import TauCeti.Geometry.Manifold.SmoothIsotopy.DiscTheorem
+public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
+public import TauCeti.Geometry.Manifold.Diffeomorph.Extend
+public import TauCeti.Geometry.Manifold.SmoothIsotopy.DiscTheorem
 
 /-!
 # Normalizing a pants leg
@@ -13,6 +21,11 @@ The punctured disk coordinates from X l.649–656 let a change of one end extend
 over the pants. The ambient disc theorem makes two given centered disk
 parametrizations agree on a compact subset while protecting the other ends.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace
 open scoped Manifold ContDiff
@@ -127,19 +140,21 @@ theorem exists_pantsEndAdjustment_matching (r : Fin 3)
       (isSigmaCompact_range g.contMDiff.continuous))
   let F := f.codRestrict B (fun x ↦ Or.inl (mem_range_self x))
   let G := g.codRestrict B (fun x ↦ Or.inr (mem_range_self x))
-  have hcentre : F 0 = G 0 := Subtype.ext (hf₀.trans hg₀.symm)
-  have hchart : (chartAt ℂ (F 0) : B → ℂ) = Subtype.val := by
-    exact funext (fun x ↦ rfl)
   have hF : Subtype.val ∘ F = (f : ℂ → ℂ) :=
     TauCeti.SmoothEmbedding.val_comp_codRestrict _ _ _
   have hG : Subtype.val ∘ G = (g : ℂ → ℂ) :=
     TauCeti.SmoothEmbedding.val_comp_codRestrict _ _ _
+  have hcentre : F 0 = G 0 := Subtype.ext
+    (((congrFun hF 0).trans hf₀).trans (hg₀.symm.trans (congrFun hG 0).symm))
+  have hchart : (chartAt ℂ (F 0) : B → ℂ) = Subtype.val := by
+    exact funext (fun x ↦ rfl)
   obtain ⟨Φ, K, hK, hΦK, hΦ⟩ := F.exists_diffeotopy_eqOn_of_det_chartAt_mul_pos G hcentre
     (by simpa only [hchart, hF, hG] using hdet) (hA.insert 0)
   obtain ⟨ψ, hψ, hψK⟩ := Diffeomorph.exists_extend_of_isCompact Φ.final hK
     (fun z hz ↦ hΦK 1 z hz)
   have hψfg (x : ℂ) (hx : x ∈ insert 0 A) : ψ (f x) = g x :=
-    (hψ (F x)).trans (congrArg Subtype.val (hΦ hx))
+    (congrArg ψ (congrFun hF x).symm).trans ((hψ (F x)).trans
+      ((congrArg Subtype.val (hΦ hx)).trans (congrFun hG x)))
   have hψ₀ : ψ 0 = 0 := by simpa [hf₀, hg₀] using hψfg 0 (mem_insert 0 A)
   let C : Set ℂ := Subtype.val '' K
   have hC : IsCompact C := hK.image continuous_subtypeVal

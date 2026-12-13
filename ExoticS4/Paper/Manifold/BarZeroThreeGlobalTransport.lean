@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Manifold.AEndMiddleLeg
-import ExoticS4.Paper.Manifold.AEndOuterLeg
-import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
-import ExoticS4.Paper.Manifold.BarZeroThreeMarking
-import ExoticS4.Paper.Manifold.SeamThreeFiber
+module
+
+public import ExoticS4.Paper.Manifold.AEndMiddleLeg
+public import ExoticS4.Paper.Manifold.AEndOuterLeg
+public import ExoticS4.Paper.Manifold.BarTwelveGlobalTransport
+public import ExoticS4.Paper.Manifold.BarZeroThreeMarking
+public import ExoticS4.Paper.Manifold.SeamThreeFiber
 
 /-!
 # The late bar-03 transport
@@ -11,6 +13,11 @@ The normalized seam-three self cuffs read the raw middle leg and the exterior
 leg. The marked row-8 section adds one positive fiber turn to the first of
 these loops (X l.525–535, 592–593, 800–839).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

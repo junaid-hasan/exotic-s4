@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeCollars
-import ExoticS4.Paper.Manifold.CoreWinding
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeCollars
+public import ExoticS4.Paper.Manifold.CoreWinding
 
 /-!
 # Closed normal truncations at seam zero
@@ -8,6 +10,11 @@ In the two bundle blocks a truncated collar is described by the two sheets
 of the exchanged-hole coordinate. Only the positive sheet meets the filling
 (X l.514–523, 610–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.HandleBarsVanKampen
-import ExoticS4.Paper.Manifold.CollarClosedRays
-import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
-import ExoticS4.Paper.Manifold.SatelliteBarGroups
+module
+
+public import ExoticS4.Paper.Manifold.HandleBarsVanKampen
+public import ExoticS4.Paper.Manifold.CollarClosedRays
+public import ExoticS4.Paper.Manifold.ProductBarCollaredEnd
+public import ExoticS4.Paper.Manifold.SatelliteBarGroups
 
 /-!
 # The rounded product bar in the marked attachment
@@ -11,6 +13,11 @@ group freely. Eliminating the cyclic generator in (2.6) realizes this geometric 
 as a `KnotBarPiece` for the bar-45 attachment (X l.718–732). Its external cuff
 retains the boundary commutator of the punctured torus (X l.624–632).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.KnotBar.ProductBar
 

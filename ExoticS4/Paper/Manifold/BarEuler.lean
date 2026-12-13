@@ -1,8 +1,12 @@
-import ExoticS4.Lib.Interfaces.HomotopySphere
-import ExoticS4.Paper.Manifold.BarVanKampen
-import ExoticS4.Paper.Manifold.GenusTwoEuler
-import ExoticS4.Paper.Manifold.SeamBarCollars
-import TauCeti.AlgebraicTopology.FundamentalGroupoid.Circle
+module
+
+import all TauCeti.AlgebraicTopology.FundamentalGroupoid.Circle
+
+public import ExoticS4.Lib.Interfaces.HomotopySphere
+public import ExoticS4.Paper.Manifold.BarVanKampen
+public import ExoticS4.Paper.Manifold.GenusTwoEuler
+public import ExoticS4.Paper.Manifold.SeamBarCollars
+public import TauCeti.AlgebraicTopology.FundamentalGroupoid.Circle
 
 /-!
 # Rational singular Euler characteristic of a bar attachment
@@ -11,6 +15,11 @@ The marked seam pair of bar 45 gives the two open pieces of the
 Mayer–Vietoris cover. Its intersection is the disjoint sum of the two
 actual pants collars, each a product with a circle (X l.610–623, 712–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

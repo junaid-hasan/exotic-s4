@@ -1,11 +1,19 @@
+module
+
+import all Mathlib.Geometry.Manifold.Diffeomorph
+
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
+public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 /-
 Smooth planar coordinates on a twice-punctured cylinder.
 -/
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 
-import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
-import TauCeti.Geometry.Manifold.Instances.Cylinder
-import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
+public import TauCeti.Geometry.Manifold.Instances.Cylinder
+public import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
 # Planar coordinates on a slit torus with a puncture
@@ -15,6 +23,11 @@ coordinates send its two ends to zero and infinity. The remaining puncture
 maps to one. A fractional linear map then labels the two cylinder ends by
 the finite punctures of the planar pants (X l.624–632 and l.652–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace TauCeti
 open scoped Manifold ContDiff
@@ -156,7 +169,8 @@ abbrev wholeCylinderPlane :
 theorem wholeCylinderPlane_val (q : Circle × slitCircle) :
     (wholeCylinderPlane q).val =
       Real.exp (orientedSlitAxis q.2) • ((-1 : Circle) * q.1⁻¹ : Circle).val := by
-  rfl
+  exact TauCeti.coe_sphereProdRealDiffeomorph_apply
+    (((-1 : Circle) * q.1⁻¹), orientedSlitAxis q.2)
 
 /-- The punctured cylinder obtained after slitting the torus. -/
 def puncturedCylinder : Opens (Circle × slitCircle) :=
@@ -164,7 +178,7 @@ def puncturedCylinder : Opens (Circle × slitCircle) :=
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem cylinderPlane_center : (cylinderPlane (-1, slitCenter)).val = 1 := by
-  change Real.exp (orientedSlitAxis slitCenter) • (cylinderAngle (-1) : ℂ) = 1
+  rw [wholeCylinderPlane_val]
   rw [orientedSlitAxis_center, Real.exp_zero, one_smul]
   change ((-1 : Circle) * (-1 : Circle)⁻¹ : Circle).val = 1
   simp
@@ -215,6 +229,9 @@ def puncturedCylinderDiffeomorph : puncturedCylinder ≃ₘ⟮(𝓡 1).prod (�
 theorem puncturedCylinderDiffeomorph_val (q : puncturedCylinder) :
     (puncturedCylinderDiffeomorph q).val =
       (1 - Real.exp (orientedSlitAxis q.val.2) • ((-1 : Circle) * q.val.1⁻¹ : Circle).val)⁻¹ := by
+  simp only [puncturedCylinderDiffeomorph, Diffeomorph.coe_trans, Function.comp_apply,
+    Diffeomorph.nestedOpen_apply, pantsMobius, Diffeomorph.subtype_apply_coe,
+    wholeCylinderPlane_val]
   rfl
 
 

@@ -1,11 +1,13 @@
+module
+
 /-
 Marked generation in the bundle and after the corner filling, X l.744–745.
 -/
-import ExoticS4.Paper.Manifold.FiberGeneration
-import ExoticS4.Paper.Manifold.OSpaceGeneration
-import ExoticS4.Paper.Manifold.OSpaceBundleRel
-import ExoticS4.Topology.Pi1
-import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
+public import ExoticS4.Paper.Manifold.FiberGeneration
+public import ExoticS4.Paper.Manifold.OSpaceGeneration
+public import ExoticS4.Paper.Manifold.OSpaceBundleRel
+public import ExoticS4.Topology.Pi1
+public import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
 
 /-!
 # Marked generation in `OSpace`
@@ -13,6 +15,11 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
 The two components of the second slit chart meet the first chart in two components each.
 The two comparisons across their lower overlaps are the base loops of X l.733–745.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology CategoryTheory
 open scoped unitInterval
@@ -450,8 +457,10 @@ private def BundleChart.pull (i : BundleChart) {p q : i.product}
 private theorem BundleChart.map_pull (i : BundleChart) {p q : i.product}
     (γ : Path (i.chart p) (i.chart q)) (hγ : ∀ t, γ t ∈ i.image) :
     (i.pull γ hγ).map i.chart.continuous = γ :=
-  Path.ext (funext fun t ↦ congrArg Subtype.val
-    (i.homeomorph.apply_symm_apply (⟨γ t, hγ t⟩ : i.image)))
+  Path.ext (funext fun t ↦ (congrArg Subtype.val
+    (i.homeomorph.apply_symm_apply
+      ((γ.codRestrict (x := i.homeomorph p) (y := i.homeomorph q) hγ) t))).trans
+        (Path.codRestrict_coe (x := i.homeomorph p) (y := i.homeomorph q) γ hγ t))
 
 private theorem BundleChart.path_mem (i : BundleChart) {y z : BundleSpace}
     (α : Path i.mark y) (δ : Path y z) (β : Path i.mark z)

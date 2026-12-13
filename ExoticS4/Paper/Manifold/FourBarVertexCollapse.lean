@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.FourBarAttachment
-import ExoticS4.Paper.Manifold.BarVanKampenCollapse
+module
+
+public import ExoticS4.Paper.Manifold.FourBarAttachment
+public import ExoticS4.Paper.Manifold.BarVanKampenCollapse
 
 /-!
 # Vertex groups in the four-bar attachment
@@ -9,6 +11,11 @@ peripheral normal generation. The right end of the tapered cable contains a
 slice generating its cylinder group (X l.816–843). We take the induced maps
 at every point of the four pieces.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

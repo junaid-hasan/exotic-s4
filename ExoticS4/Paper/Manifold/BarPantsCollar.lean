@@ -1,7 +1,9 @@
+module
+
 /-
 Smooth shears on the actual attaching collars of a knot bar.
 -/
-import ExoticS4.Paper.Manifold.KnotBarPiece
+public import ExoticS4.Paper.Manifold.KnotBarPiece
 
 /-!
 # Sheared geometric attaching collars
@@ -12,6 +14,11 @@ circle-times-pants-times-normal-coordinate manifold and compose with the collars
 of `KnotBarPiece` (X l.652–656). No geometric unknot or satellite instance is assumed
 implicitly: all declarations involving `H` require a certified `KnotBarPiece`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped Manifold ContDiff unitInterval

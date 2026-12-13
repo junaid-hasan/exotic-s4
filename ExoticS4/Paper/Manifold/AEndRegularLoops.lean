@@ -1,9 +1,11 @@
-import ExoticS4.Paper.Manifold.AEndOrbits
-import ExoticS4.Paper.Manifold.TableOneHomology
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import TauCeti.Analysis.Complex.UnitDisc.Cylinder
-import TauCeti.Analysis.Normed.Module.Connected
-import TauCeti.Topology.Circle.Degree
+module
+
+public import ExoticS4.Paper.Manifold.AEndOrbits
+public import ExoticS4.Paper.Manifold.TableOneHomology
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import TauCeti.Analysis.Complex.UnitDisc.Cylinder
+public import TauCeti.Analysis.Normed.Module.Connected
+public import TauCeti.Topology.Circle.Degree
 
 /-!
 # The regular circle loops in the A-end collar
@@ -12,6 +14,11 @@ The A-end model is path connected. The orbit loops at any two points
 are joined by the cylinder obtained by moving their initial points
 along a path (X l.492–504, 587).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

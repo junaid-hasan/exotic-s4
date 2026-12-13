@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarEuler
-import ExoticS4.Paper.Manifold.OSpaceVanKampen
+module
+
+public import ExoticS4.Paper.Manifold.BarEuler
+public import ExoticS4.Paper.Manifold.OSpaceVanKampen
 
 /-!
 # Euler characteristic of the starting monodromic bundle
@@ -9,6 +11,11 @@ intersection has four base components. Each of these seven pieces has
 Euler characteristic equal to that of the three-punctured planar fiber
 (X l.467–475, 713–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

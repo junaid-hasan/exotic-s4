@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.CableSeamZeroOverlap
+module
+
+public import ExoticS4.Paper.Manifold.CableSeamZeroOverlap
 
 /-!
 # The inner cable edges along seam zero
@@ -9,6 +11,11 @@ This excludes the inner cylinder edge from the closure, uniformly in the
 normal and angular parameters of seam zero. At C the compatible rotating sheet has raw
 radius below one, including on the filled axis (X l.500–519, 619–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.SeamZeroFilling
-import ExoticS4.Paper.Manifold.SeamBarCollars
+module
+
+public import ExoticS4.Paper.Manifold.SeamZeroFilling
+public import ExoticS4.Paper.Manifold.SeamBarCollars
 
 /-!
 # A radial taper for the first end of bar 03
@@ -9,6 +11,11 @@ unfilled legs extend inward to the missing fiber puncture. A common normal param
 therefore has different inward limits on and off the filled leg. This is the seam-0
 geometry used in the attachment of bar 03 (X l.514–523, 610–617).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

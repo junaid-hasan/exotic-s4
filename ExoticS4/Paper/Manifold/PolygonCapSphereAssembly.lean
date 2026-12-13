@@ -4,7 +4,7 @@ Generic four-cap closure, exterior π₁ transport, meridian reading, and cycle-
 -/
 module
 
-public import ExoticS4.Paper.DetectionComparison
+public import ExoticS4.Paper.Manifold.SphereGroupMarking
 public import ExoticS4.Paper.Manifold.PathGroup
 public import ExoticS4.Paper.Manifold.PolygonCapRescale
 public import ExoticS4.Paper.Manifold.PolygonMeridianReading

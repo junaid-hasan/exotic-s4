@@ -1,7 +1,9 @@
-import ExoticS4.Paper.Manifold.SeamThreeClosed
-import ExoticS4.Paper.Manifold.SeamZeroClosed
-import ExoticS4.Paper.Manifold.SeamBasing
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
+module
+
+public import ExoticS4.Paper.Manifold.SeamThreeClosed
+public import ExoticS4.Paper.Manifold.SeamZeroClosed
+public import ExoticS4.Paper.Manifold.SeamBasing
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
 # Separating seam zero from the inward end of seam three
@@ -12,6 +14,11 @@ coordinates preserve this bound uniformly in the angle. Thus the tapered
 seam-three collar can meet seam zero only at bounded base modulus
 (X l.496–504, 610–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

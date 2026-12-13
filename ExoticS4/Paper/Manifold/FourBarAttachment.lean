@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeGlobalTransport
-import ExoticS4.Paper.Manifold.CableHandleAttachment
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeGlobalTransport
+public import ExoticS4.Paper.Manifold.CableHandleAttachment
 
 /-!
 # Core collapse after four successive bar attachments
@@ -10,6 +12,11 @@ into this four-bar space over the same marked core. Restricting one based
 homomorphism along these two routes supplies all stages of the core collapse
 (X l.761–839).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

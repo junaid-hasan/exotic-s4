@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.CableSeamZeroLimit
-import ExoticS4.Paper.Manifold.CableHandleAttachment
-import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
+module
+
+public import ExoticS4.Paper.Manifold.CableSeamZeroLimit
+public import ExoticS4.Paper.Manifold.CableHandleAttachment
+public import ExoticS4.Paper.Manifold.OpenGlueClosedRelation
 
 /-!
 # The cable–03 overlap graph
@@ -9,6 +11,11 @@ The marked seam-three foot misses the cable. The two seam-zero branches approach
 inner edge of its cylinder, so every limit of the mixed graph still lies in the cable
 attaching target (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 

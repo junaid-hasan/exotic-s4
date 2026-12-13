@@ -1,8 +1,10 @@
+module
+
 /-
 Smooth logistic collar profiles, universal pants taper, and separation for seams 1, 2, 4, 5.
 -/
-import ExoticS4.Paper.Manifold.BarFourModel
-import ExoticS4.Paper.Manifold.SlotCompatibility
+public import ExoticS4.Paper.Manifold.BarFourModel
+public import ExoticS4.Paper.Manifold.SlotCompatibility
 
 /-!
 # Tapered stationary seam coordinates
@@ -18,6 +20,11 @@ rational factor `pantsTaper` at all three pants punctures (`0, 1, ∞`) resolves
 every boundary degeneration escapes `OSpace`, and all four coordinate images `seamOneImage`,
 `seamTwoImage`, `seamFourImage`, `seamFiveImage` are pairwise disjoint in `ℂ × ℂ`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

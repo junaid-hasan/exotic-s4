@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.OpenGlue
+module
+
+public import ExoticS4.Paper.Manifold.OpenGlue
 
 /-!
 # Closed relations across an open gluing
@@ -7,6 +9,11 @@ A relation carried by one piece is closed in the glued space exactly when its
 restrictions to both pieces are closed. On the other piece the restriction is
 the original relation transported through the overlap (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import ExoticS4.Paper.Manifold.FiberMeridians
-import ExoticS4.Paper.Manifold.StationaryTaper
+module
+
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import ExoticS4.Paper.Manifold.FiberMeridians
+public import ExoticS4.Paper.Manifold.StationaryTaper
 
 /-!
 # Puncture deformation at the C end
@@ -10,6 +12,11 @@ stationary C seam (X l.589, 734–735, 804–811). The deformation increases
 the small radius and introduces the radial coordinate change used by
 the tapered collar. Its real part stays negative throughout.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import ExoticS4.Paper.Manifold.CableTaper
-import ExoticS4.Paper.Manifold.BarFourModel
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
+module
+
+import all TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+import all TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
+
+public import ExoticS4.Paper.Manifold.CableTaper
+public import ExoticS4.Paper.Manifold.BarFourModel
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 
 /-!
 # Smooth charts of the tapered cable attachment
@@ -10,6 +15,11 @@ The two weighted coordinates give smooth open embeddings of the common end
 parameters into the filled core. On the cylinder their normal coordinates
 are the negative and positive height, respectively (X l.619–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 open scoped Manifold ContDiff

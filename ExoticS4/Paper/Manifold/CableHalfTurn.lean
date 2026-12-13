@@ -1,16 +1,23 @@
+module
+
 /-
 The angular half-turn cut of the geometric cable seam.
 X l.5840–5848, 5860–5861.
 -/
 
-import ExoticS4.Paper.Manifold.CableBar
-import Mathlib.Topology.Maps.Strict.Basic
+public import ExoticS4.Paper.Manifold.CableBar
+public import Mathlib.Topology.Maps.Strict.Basic
 
 /-! # Half-turn suspension of the cable section
 
 The chart `CableBar.Section` retains the order-two core. Its angular cut lifts
 the ordinary hole to two punctures of the fibre, whose return interchanges them.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

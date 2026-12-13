@@ -1,10 +1,12 @@
+module
+
 /-
 Marked generation of the corner-filled bundle, paper X l.744–745.
 -/
-import ExoticS4.Paper.Manifold.OSpaceVanKampen
-import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
+public import ExoticS4.Paper.Manifold.OSpaceVanKampen
+public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
+public import TauCeti.AlgebraicTopology.FundamentalGroup.CoverGeneration
+public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 
 /-!
 # Generation after the corner filling
@@ -13,6 +15,11 @@ At the corner overlap, a loop in the filling can contract its disc coordinate wh
 its annular coordinate. The resulting loop lies in the overlap. Van Kampen therefore makes the
 map from the bundle fundamental group surjective (X l.744–745).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology
 
@@ -100,6 +107,7 @@ theorem bundleInclusion_fundamentalGroup_surjective (x : BundleSpace) :
   let e := (OpenGlue.isOpenEmbedding_inl (e := fillGlue)).isEmbedding.toHomeomorph
   let h : e x₀ = ⟨fillPoint, cornerOverlapPoint_mem.1⟩ := Subtype.ext hx₀
   obtain ⟨z, hz⟩ := (FundamentalGroup.homeomorphMulEquivOfEq e h).surjective k
+  rw [FundamentalGroup.homeomorphMulEquivOfEq_apply] at hz
   refine ⟨z, ?_⟩
   have hcomp := FundamentalGroup.mapOfEq_comp
     (ContinuousMap.subtypeVal (OpenGlue.leftImage fillGlue)) e.toContinuousMap h rfl z

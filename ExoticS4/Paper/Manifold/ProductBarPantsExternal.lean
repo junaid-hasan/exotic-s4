@@ -1,12 +1,23 @@
+module
+
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+
+import all Mathlib.Geometry.Manifold.Diffeomorph
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+import all TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
+import all ExoticS4.Paper.Manifold.ProductBarCore
+
 /-
 The two marked external legs of the rounded product bar.
 -/
-import ExoticS4.Paper.Manifold.ProductBarPantsLegs
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
-import Mathlib.LinearAlgebra.Complex.Determinant
-import Mathlib.Analysis.Complex.Isometry
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import ExoticS4.Paper.Manifold.ProductBarPantsLegs
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
+public import Mathlib.LinearAlgebra.Complex.Determinant
+public import Mathlib.Analysis.Complex.Isometry
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # External legs of the rounded pants
@@ -18,6 +29,11 @@ cut. Its angular parameter is reversed in the negative sheet. The two exterior
 leg adjustments then agree with the standard planar circles while leaving the
 self legs fixed (X l.624–632, l.649–656).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace
 open scoped Manifold ContDiff

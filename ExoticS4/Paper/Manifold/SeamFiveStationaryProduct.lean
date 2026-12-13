@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.StationaryTaper
+module
+
+public import ExoticS4.Paper.Manifold.StationaryTaper
 
 /-!
 # Stationary product coordinates of seam 5
@@ -8,6 +10,11 @@ positive base radius. Moving the radius at fixed fiber coordinate and base
 phase takes a path between height-zero marks into the tapered collar
 (X l.505–512, 633–646, 800–811).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

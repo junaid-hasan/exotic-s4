@@ -1,4 +1,6 @@
-import ExoticS4.Paper.Manifold.CableEndExchange
+module
+
+public import ExoticS4.Paper.Manifold.CableEndExchange
 
 /-!
 # Radial taper at the filled C end
@@ -8,6 +10,11 @@ annulus. Away from the cone the transverse coordinate tends to zero toward
 the omitted bundle base point. This is the radial reparametrization for a
 tapered cable attachment (X l.514–523, 619–623).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

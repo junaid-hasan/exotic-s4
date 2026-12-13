@@ -1,8 +1,10 @@
+module
+
 /-
 Marked groupoid van Kampen for the two-pants knot-bar attachment.
 -/
-import ExoticS4.Paper.Manifold.BarAttachment
-import ExoticS4.Paper.Manifold.OpenGlueVanKampen
+public import ExoticS4.Paper.Manifold.BarAttachment
+public import ExoticS4.Paper.Manifold.OpenGlueVanKampen
 
 /-!
 # Two overlap markings for a knot-bar attachment
@@ -16,6 +18,11 @@ both pieces and of their intersection.
 The receiving seam pair and certified `KnotBarPiece` remain explicit geometric inputs.
 This theorem supplies a pushout, not yet the marked presentation of the whole exterior W.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology CategoryTheory Limits
 

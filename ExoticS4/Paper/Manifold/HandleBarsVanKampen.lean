@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.OSpaceVanKampen
-import ExoticS4.Paper.Manifold.SeamBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.OSpaceVanKampen
+public import ExoticS4.Paper.Manifold.SeamBarAttachment
 
 /-!
 # Marked van Kampen for the stationary handle-bar collars
@@ -8,6 +10,11 @@ Paper X l.642–656, 718–732. The concrete stationary collars for bars `12` an
 give two-component marked groupoid pushouts, including for the actual sequential
 attachment `TwoHandleBarsSpace`. The bar pieces and their framing exponents are inputs.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.KnotBar
 

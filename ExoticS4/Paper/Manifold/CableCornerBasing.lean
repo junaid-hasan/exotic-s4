@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.CableEndExchange
-import ExoticS4.Paper.Manifold.OSpaceBundleRel
+module
+
+public import ExoticS4.Paper.Manifold.CableEndExchange
+public import ExoticS4.Paper.Manifold.OSpaceBundleRel
 
 /-!
 # The marked exceptional turn in the C cable collar
@@ -8,6 +10,11 @@ The normalized exceptional circle is the original filling annulus at `α = 0`.
 A radial path in the filling joins it to the small meridian used to define the
 global class `q` (X l.513–523, 734–743, 786–787).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
+module
+
 /-
 Path connectedness and groupoid van Kampen for OSpace and iterated knot-bar attachments.
 -/
-import ExoticS4.Paper.Manifold.BarVanKampen
-import ExoticS4.Paper.Manifold.NodeCircle
+public import ExoticS4.Paper.Manifold.BarVanKampen
+public import ExoticS4.Paper.Manifold.NodeCircle
 
 /-!
 # Path connectedness and groupoid van Kampen for `OSpace` and `W = O ∪ bars`
@@ -17,6 +19,11 @@ Paper X l.513–520, 692–709, 718–732. We prove:
   receiving space (in particular `OSpace` for `W = O ∪ bars`), preserving path connectedness and
   supplying the unconditional marked groupoid pushout at each attachment step.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology CategoryTheory Limits
 

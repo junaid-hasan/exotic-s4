@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BundleEuler
-import ExoticS4.Paper.Manifold.ProductBarCut
-import ExoticS4.Paper.Manifold.SeamBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.BundleEuler
+public import ExoticS4.Paper.Manifold.ProductBarCut
+public import ExoticS4.Paper.Manifold.SeamBarAttachment
 
 /-!
 # Euler characteristic of the stationary handle bars
@@ -9,6 +11,11 @@ The rounded product exterior is homeomorphic to the punctured-torus product.
 On the two stationary attachments, each bar and each component of the actual
 open intersection has a circle factor (X l.624–632, 712–715, 902–904).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.FourBarGeometricPassages
-import ExoticS4.Paper.Manifold.PolygonMeridianReading
+module
+
+public import ExoticS4.Paper.Manifold.FourBarGeometricPassages
+public import ExoticS4.Paper.Manifold.PolygonMeridianReading
 
 /-!
 # A polygon meridian subdivision from geometric placements
@@ -8,6 +10,11 @@ Choose the subdivision times on each positive normal circle. When its
 successive arcs lie in the prescribed native bar images or in the core,
 the four-bar geometry supplies the based paths and reads every segment.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,18 @@
+module
+
+import all Mathlib.Geometry.Manifold.Diffeomorph
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+import all TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+
 /-
 Smooth parameter disks with an exact marked radius.
 -/
-import ExoticS4.Paper.Manifold.ProductBarPantsAdjustment
-import TauCeti.Geometry.Manifold.Instances.OpenBall.Diffeomorph
-import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
+public import ExoticS4.Paper.Manifold.ProductBarPantsAdjustment
+public import TauCeti.Geometry.Manifold.Instances.OpenBall.Diffeomorph
+public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 
 /-!
 # Centered disks with a prescribed circle
@@ -13,6 +21,11 @@ The open-ball parametrization is rescaled so that the unit circle has a
 specified radius in its image. These disks are used to apply the relative
 disc theorem to the marked pants ends in X l.649–656.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open Set Topology TopologicalSpace
 open scoped Manifold ContDiff

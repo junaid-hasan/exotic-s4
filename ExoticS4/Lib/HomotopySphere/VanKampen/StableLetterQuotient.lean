@@ -1,6 +1,8 @@
-import ExoticS4.Lib.HomotopySphere.VanKampen.UniversalProperty
-import Mathlib.GroupTheory.FreeGroup.Basic
-import Mathlib.GroupTheory.QuotientGroup.Defs
+module
+
+public import ExoticS4.Lib.HomotopySphere.VanKampen.UniversalProperty
+public import Mathlib.GroupTheory.FreeGroup.Basic
+public import Mathlib.GroupTheory.QuotientGroup.Defs
 
 /-!
 # Adjoining stable letters to a free center quotient
@@ -10,6 +12,11 @@ killing the images of the center kernel and the side groups freely adjoins
 the cover's nonpreferred stable letters. This allows successive open
 attachments without requiring all the side pieces to be disjoint at once.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

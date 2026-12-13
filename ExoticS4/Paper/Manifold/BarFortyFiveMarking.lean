@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BarSelfTransport
-import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
-import ExoticS4.Paper.Manifold.SeamBarAttachment
+module
+
+public import ExoticS4.Paper.Manifold.BarSelfTransport
+public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
+public import ExoticS4.Paper.Manifold.SeamBarAttachment
 
 /-!
 # The external marking of bar 45
@@ -10,6 +12,11 @@ The B-side collar uses the inverses of both geometric generators. The C-side col
 keeps the geometric generators. This turns the product-bar identification into the
 required reversal of the fiber and preservation of the external section.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

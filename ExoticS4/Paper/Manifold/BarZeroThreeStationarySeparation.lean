@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.BarZeroThreeMarking
-import ExoticS4.Paper.Manifold.SeamBasing
+module
+
+public import ExoticS4.Paper.Manifold.BarZeroThreeMarking
+public import ExoticS4.Paper.Manifold.SeamBasing
 
 /-!
 # Stationary collars outside the corresponding bar-03 overlaps
@@ -8,6 +10,11 @@ The seam-zero fiber stays between the two stationary fiber regions of
 bar 12. The two base collars of bar 45 lie inside a bounded base region,
 whereas seam three lies in the large A end (X l.618–623, 692–715).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.ProductBarCut
-import ExoticS4.Paper.Manifold.BarSelfTransport
+module
+
+public import ExoticS4.Paper.Manifold.ProductBarCut
+public import ExoticS4.Paper.Manifold.BarSelfTransport
 
 /-!
 # Detecting rounded product-bar loops by their torus coordinate
@@ -8,6 +10,11 @@ The actual ambient torus-coordinate map on the rounded bar interior
 induces an injection on path groups. The comparison uses both marked
 cutting circles (X l.624–632, 720–721, 750–756).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,17 +51,17 @@ noncomputable def roundedTorusProjection : C(roundedInterior, puncturedTorus) :=
 private theorem roundedProjection_horizontal (t : I) :
     roundedTorusProjection (roundedSliceLoop horizontalLoop t) = horizontalLoop t := by
   apply Subtype.ext
-  change (roundedInteriorHomeomorph (roundedSliceLoop horizontalLoop t)).1.val =
+  change (roundedSliceLoop horizontalLoop t).val.1 =
     (horizontalLoop t).val
-  rw [roundedSliceLoop_coords]
+  rw [← roundedInteriorHomeomorph_proj, roundedSliceLoop_coords]
   exact cutTorusHomeomorph_horizontal t
 
 private theorem roundedProjection_vertical (t : I) :
     roundedTorusProjection (roundedSliceLoop verticalLoop t) = verticalLoop t := by
   apply Subtype.ext
-  change (roundedInteriorHomeomorph (roundedSliceLoop verticalLoop t)).1.val =
+  change (roundedSliceLoop verticalLoop t).val.1 =
     (verticalLoop t).val
-  rw [roundedSliceLoop_coords]
+  rw [← roundedInteriorHomeomorph_proj, roundedSliceLoop_coords]
   exact cutTorusHomeomorph_vertical t
 
 /-- The marked interior basepoint projects to the marked torus basepoint. -/

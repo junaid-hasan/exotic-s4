@@ -1,5 +1,7 @@
-import ExoticS4.Lib.HomotopySphere.VanKampen.StarCover
-import ExoticS4.Paper.Manifold.OpenGlue
+module
+
+public import ExoticS4.Lib.HomotopySphere.VanKampen.StarCover
+public import ExoticS4.Paper.Manifold.OpenGlue
 
 /-!
 # A based star cover of an open attachment
@@ -9,6 +11,11 @@ open images of the gluing form a star cover with one side. Each source
 component gives one overlap, and the paths chosen in the original pieces
 serve as the cover's basing paths.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 set_option autoImplicit false
 

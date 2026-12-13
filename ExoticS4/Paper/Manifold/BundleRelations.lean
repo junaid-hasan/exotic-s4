@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Manifold.PathGroup
-import ExoticS4.Topology.Pi1.Lemma21
+module
+
+public import ExoticS4.Paper.Manifold.PathGroup
+public import ExoticS4.Topology.Pi1.Lemma21
 
 /-!
 # The path identities needed for the bundle relations
@@ -9,6 +11,11 @@ Paper X l.736–745, (2.4)–(2.5). `bundleRel_of_homotopies` checks the convers
 identities are explicit hypotheses: this is the conversion step, not a construction of the
 Artin marking or an unconditional proof of the bundle relations for `OSpace`.
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 namespace ExoticS4.KnotBar
 

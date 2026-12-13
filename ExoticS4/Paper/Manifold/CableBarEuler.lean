@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Manifold.BarEuler
-import ExoticS4.Paper.Manifold.BundleEuler
-import ExoticS4.Paper.Manifold.CableEndExchange
+module
+
+public import ExoticS4.Paper.Manifold.BarEuler
+public import ExoticS4.Paper.Manifold.BundleEuler
+public import ExoticS4.Paper.Manifold.CableEndExchange
 
 /-!
 # Rational Euler characteristic of the cable bar
@@ -11,6 +13,11 @@ has a product neighborhood since it avoids the branch value `0`. Its punctured a
 unpunctured preimages have a circle factor. Removing the ordinary orbit therefore
 leaves Euler characteristic zero (X l.619–623, 902–904).
 -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 noncomputable section
 
