@@ -2451,6 +2451,7 @@ import ExoticS4.Paper.Manifold.SatellitePreferredPolarCollar
 import ExoticS4.Paper.Manifold.SatellitePreferredSixLegs
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
+import ExoticS4.Paper.Manifold.SatelliteRelativeCylinderLocalToGlobal
 import ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 import ExoticS4.Paper.Manifold.SatelliteRoundedPants
 import ExoticS4.Paper.Manifold.SatelliteRoundedTorusRegions
