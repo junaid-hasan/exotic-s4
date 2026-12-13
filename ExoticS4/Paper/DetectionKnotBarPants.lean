@@ -60,22 +60,19 @@ noncomputable def KnotBar.KnotBarPantsRealization.toPlacedKnotBarGeometricMarkin
       Characters.independentKnotPantsWords_eq_markingWord, ← map_inv, ← map_mul] at h1
     exact h1
 
-/-- A reduced C7 constructor for every refined knot-bar pants genus. The knot arguments
-are only the remaining geometric realizations carrying `Characters.independentKnotPantsWords`;
-generation, narrowness, and eigenvalue-ratio independence on all faces are discharged
-automatically (X l.1445–1618). The general input still allows arbitrary stabilized genus. -/
+/-- Given geometric realizations carrying `Characters.independentKnotPantsWords` on
+the two knot bars, construct the full reduced C7 input for any refined knot-bar
+pants genus (X l.1445–1629). -/
 noncomputable def ReducedDetectionPin.ofKnotPantsRealizations {m : DetectionManifold}
     {pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
     {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
-    {hmodel : (m.sphere.placedBar 2).marked.space =
-      KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
     {n : Fin 2 → ℕ}
     (R : ∀ i : Fin 2,
       KnotBar.KnotBarPantsRealization (n i) m.groups.bars (m.sphere.placedBar i.castSucc).marked)
     (hwords : ∀ i : Fin 2,
-      (R i).words = Characters.independentKnotPantsWords m.groups.bars pin₀ hmer (n i) i) :=
-  @ReducedDetectionPin.mk m pin₀ hmer hmodel
-    (fun i => (R i).toPlacedKnotBarGeometricMarking (hwords i))
+      (R i).words = Characters.independentKnotPantsWords m.groups.bars pin₀ hmer (n i) i) :
+    ReducedDetectionPin m pin₀ hmer where
+  knotMarking i := (R i).toPlacedKnotBarGeometricMarking (hwords i)
 
 end ExoticS4

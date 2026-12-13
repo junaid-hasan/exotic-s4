@@ -71,28 +71,30 @@ theorem smoothThetaCuff_spec :
             E.cuffClass 0 * (E.cuffClass 1)⁻¹ :=
   exists_marked_smooth_outerCuff.choose_spec.2
 
-/-- The two original self circles and the smooth outer band-sum circle, on the
-same rounded boundary (X l.1621–1624). -/
-def thetaCuff : Fin 3 → C(Circle, RoundedBoundary) :=
-  ![selfCuff true, selfCuff false, smoothThetaCuff]
+/-- Keep the two self circles and specify a representative of the outer
+band sum on the same rounded boundary (X l.1621–1624). -/
+def cuffsWithOuter (d : C(Circle, RoundedBoundary)) :
+    Fin 3 → C(Circle, RoundedBoundary) := ![selfCuff true, selfCuff false, d]
 
-/-- The common basing paths, chosen once at each inward collar level
-(X l.1621–1624). -/
-theorem exists_thetaCuff_tail {h : ℝ} (hh : h < 0) :
+/-- Given a homotopy from the band sum to the third cuff, the three
+based classes are A, B and AB⁻¹ at each inward level (X l.1621–1624). -/
+theorem exists_cuff_tail {d : C(Circle, RoundedBoundary)} (H : outerCuff.Homotopy d)
+    {h : ℝ} (hh : h < 0) :
     ∃ t : ∀ e : Fin 3, Path roundedCollaredGenusTwoEnd.basepoint
-        ((roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).incl (thetaCuff e 1)),
-      ∀ e, ({ cuff := thetaCuff, tail := t } :
+        ((roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).incl (cuffsWithOuter d e 1)),
+      ∀ e, ({ cuff := cuffsWithOuter d, tail := t } :
         BarCuffPlacement (roundedCollaredGenusTwoEnd.boundaryParallelSurface hh)).cuffClass e =
         roundedCollaredGenusTwoEnd.thetaCuffClass e := by
-  obtain ⟨δ, _, _, _, _, ht⟩ := smoothThetaCuff_spec
-  obtain ⟨t, a, hA, hB, hC⟩ := ht hh
-  let access : ∀ e : Fin 3, Path (selfCuff true 1) (thetaCuff e 1) :=
+  obtain ⟨t, a, hA, hB, hC⟩ := roundedCuffs_commonTail H hh
+  let access : ∀ e : Fin 3, Path (selfCuff true 1) (cuffsWithOuter d e 1) :=
     Fin.cases (Path.refl _) (Fin.cases thetaBridge (Fin.cases a (fun i => Fin.elim0 i)))
   refine ⟨(BarCuffPlacement.ofCommonTail
-    (S := roundedCollaredGenusTwoEnd.boundaryParallelSurface hh) thetaCuff t access).tail, ?_⟩
+    (S := roundedCollaredGenusTwoEnd.boundaryParallelSurface hh)
+    (cuffsWithOuter d) t access).tail, ?_⟩
   intro e
   change (BarCuffPlacement.ofCommonTail
-    (S := roundedCollaredGenusTwoEnd.boundaryParallelSurface hh) thetaCuff t access).cuffClass e = _
+    (S := roundedCollaredGenusTwoEnd.boundaryParallelSurface hh)
+    (cuffsWithOuter d) t access).cuffClass e = _
   erw [BarCuffPlacement.ofCommonTail_cuffClass]
   fin_cases e
   · change PathGroup.conjPath t (PathGroup.map _ _ (PathGroup.conjPath (Path.refl _)
@@ -107,11 +109,26 @@ theorem exists_thetaCuff_tail {h : ℝ} (hh : h < 0) :
       PathGroup.conjPath_pathClass]
     exact hB
   · change PathGroup.conjPath t (PathGroup.map _ _ (PathGroup.conjPath a
-      (pathClass (Circle.expLoop.map smoothThetaCuff.continuous)))) =
+      (pathClass (Circle.expLoop.map d.continuous)))) =
         roundedCollaredGenusTwoEnd.cuffClass 0 * (roundedCollaredGenusTwoEnd.cuffClass 1)⁻¹
     erw [PathGroup.conjPath_pathClass a, PathGroup.map_pathClass,
       PathGroup.conjPath_pathClass]
     exact hC
+
+/-- The two original self circles and the smooth outer band-sum circle, on the
+same rounded boundary (X l.1621–1624). -/
+def thetaCuff : Fin 3 → C(Circle, RoundedBoundary) :=
+  ![selfCuff true, selfCuff false, smoothThetaCuff]
+
+/-- The common basing paths, chosen once at each inward collar level
+(X l.1621–1624). -/
+theorem exists_thetaCuff_tail {h : ℝ} (hh : h < 0) :
+    ∃ t : ∀ e : Fin 3, Path roundedCollaredGenusTwoEnd.basepoint
+        ((roundedCollaredGenusTwoEnd.boundaryParallelSurface hh).incl (thetaCuff e 1)),
+      ∀ e, ({ cuff := thetaCuff, tail := t } :
+        BarCuffPlacement (roundedCollaredGenusTwoEnd.boundaryParallelSurface hh)).cuffClass e =
+        roundedCollaredGenusTwoEnd.thetaCuffClass e := by
+  exact exists_cuff_tail exists_marked_smooth_outerCuff.choose_spec.1.some hh
 
 /-- Three based circles on the fixed interior splitting surface, with no
 remaining choice of cuff representatives or base paths (X l.1619–1624). -/
