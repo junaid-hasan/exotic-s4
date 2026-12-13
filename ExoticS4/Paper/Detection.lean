@@ -13,6 +13,7 @@ public import ExoticS4.Paper.Manifold.ProductBarDiskTransport
 public import ExoticS4.Paper.Manifold.ProductBarThetaCombinatorics
 public import ExoticS4.Paper.Manifold.ProductBarThetaPlacement
 public import ExoticS4.Paper.Manifold.SatelliteBarGenerators
+public import ExoticS4.Paper.Manifold.KnotBarPantsRealization
 public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 public import ExoticS4.Paper.Characters.ComplexPinData
@@ -159,6 +160,41 @@ def PlacedKnotBarNarrowMarking.toPlacedBarNarrowMarking {m : DetectionManifold} 
   generates := m.groups.bars.generates_of_generatorVertex i M.word M.generatorVertex
     M.word_generator
   independent := M.independent
+
+/-- Construct the knot-bar marking from just the geometric realization of the
+explicit three-zone pants words. Genus, reference word, triangle incidence,
+two-face incidence, narrowness and reserved generator values are constructed
+(X l.1489–1522). This does not assert existence of the realization. -/
+noncomputable def KnotBar.KnotBarPantsRealization.toPlacedBarPantsMarking
+    {m : DetectionManifold} {i : Fin 2}
+    (R : KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked) :
+    PlacedBarPantsMarking m i.castSucc where
+  genus := KnotBar.Pants.genus
+  two_le_genus := by decide
+  word := m.groups.bars.knotPantsWord R.words
+  word_zero := m.groups.bars.knotPantsWord_zero R.words
+  edge := KnotBar.Pants.edge
+  pants := KnotBar.Pants.pants
+  triangle := KnotBar.Pants.triangle
+  two_faces := KnotBar.Pants.two_faces
+  splitting := R.splitting
+  embeddedPants := R.embeddedPants
+  cuffClass_eq := R.cuffClass_eq
+  narrow := m.groups.bars.knotPantsWord_narrow R.words
+
+/-- The same independence condition on the actual cuff words completes the
+constructed knot-bar marking; no independence theorem is assumed or changed
+by the combinatorial construction (X l.1595–1618). -/
+noncomputable def KnotBar.KnotBarPantsRealization.toPlacedKnotBarNarrowMarking
+    {m : DetectionManifold} {i : Fin 2}
+    {ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k}
+    (R : KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked)
+    (independent : R.toPlacedBarPantsMarking.Independent ρ) :
+    PlacedKnotBarNarrowMarking m i ρ where
+  toPlacedBarPantsMarking := R.toPlacedBarPantsMarking
+  generatorVertex := KnotBar.Pants.generatorVertex
+  word_generator := m.groups.bars.knotPantsWord_generator R.words
+  independent := independent
 
 /-- Convert placed-bar narrow marking data to a `NarrowMarking` whose `bar` field is definitionally
 `(m.sphere.placedBar i).marked`. -/
@@ -430,6 +466,23 @@ structure ReducedDetectionPin (m : DetectionManifold)
         (m.groups.bars.thetaWord (KnotBar.ProductBar.Theta.edge t).1 *
           (m.groups.bars.thetaWord (KnotBar.ProductBar.Theta.edge t).2)⁻¹)).val.trace ^ 2 - 2)) →
     ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ t, r t ^ e t)
+
+/-- A reduced C7 constructor for the explicit knot-bar pants model. The knot
+arguments are only the remaining geometric realizations and the existing
+independence conditions. The returned function accepts exactly the existing
+product-bar arguments of `ReducedDetectionPin.mk`, unchanged. The general
+input still allows arbitrary stabilized knot-bar genus (X l.1445–1522). -/
+noncomputable def ReducedDetectionPin.ofKnotPantsRealizations {m : DetectionManifold}
+    {pin₀ : MatchedPinData ℂ
+      (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    {hmodel : (m.sphere.placedBar 2).marked.space =
+      KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
+    (R : ∀ i : Fin 2,
+      KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked)
+    (independent : ∀ i : Fin 2, (R i).toPlacedBarPantsMarking.Independent
+      ((pin₀.transport m.groups.bars.symm).ρ i.castSucc)) :=
+  @ReducedDetectionPin.mk m pin₀ hmodel
+    (fun i => (R i).toPlacedKnotBarNarrowMarking (independent i))
 
 /-- Construct all product-bar combinatorial marking fields on the specified splitting
 (X l.1619–1629). Independence is the same assertion for each of the two faces. -/
