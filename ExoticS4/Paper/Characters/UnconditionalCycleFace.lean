@@ -1,12 +1,14 @@
-import ExoticS4.Paper.Characters.ConcreteMatchedPin
-import ExoticS4.Paper.Characters.ConcretePinExternalRigidity
-import ExoticS4.Paper.Characters.CycleFaceEigenbasis
-import ExoticS4.Paper.Characters.CycleFaceOpen
-import ExoticS4.Paper.Characters.DistinctFieldPrescriptions
-import ExoticS4.Paper.Characters.SL2BaseChange
-import ExoticS4.Paper.Characters.UnconditionalPinTests
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import TauCeti.LinearAlgebra.Matrix.MvPolynomial.Subst
+module
+
+public import ExoticS4.Paper.Characters.ConcreteMatchedPin
+public import ExoticS4.Paper.Characters.ConcretePinExternalRigidity
+public import ExoticS4.Paper.Characters.CycleFaceEigenbasis
+public import ExoticS4.Paper.Characters.CycleFaceOpen
+public import ExoticS4.Paper.Characters.DistinctFieldPrescriptions
+public import ExoticS4.Paper.Characters.SL2BaseChange
+public import ExoticS4.Paper.Characters.UnconditionalPinTests
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import TauCeti.LinearAlgebra.Matrix.MvPolynomial.Subst
 
 /-!
 # Cycle-face prescriptions, non-square discriminants, and open avoidance
@@ -34,6 +36,8 @@ diagonalization (`CycleFaceEigenbasis`) for cycle faces (blueprint I.24; paper X
    over every algebraically closed extension `L` of the pin field, eliminating manual
    diagonalization of the cycle word `μ`.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 

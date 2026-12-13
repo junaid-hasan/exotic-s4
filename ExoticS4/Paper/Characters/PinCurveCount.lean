@@ -21,33 +21,35 @@ namespace ExoticS4.Characters.Marking
 
 open Finset Polynomial
 
-private theorem sum_mod41_powers_le (m : ℕ) :
-    (∑ r ∈ range m, 41 ^ (r + 1)) ≤ 2 * 41 ^ m := by
+private theorem sum_prime_powers_le {p : ℕ} (hp : 2 ≤ p) (m : ℕ) :
+    (∑ r ∈ range m, p ^ (r + 1)) ≤ 2 * p ^ m := by
   induction m with
   | zero => simp
   | succ m ih =>
     rw [sum_range_succ, pow_succ']
+    have hmul : 2 * p ^ m ≤ p * p ^ m := Nat.mul_le_mul_right _ hp
     omega
 
 open scoped Classical in
-private theorem card_mod41_frobenius_fixed (E : Type*) [Field E] [Fintype E]
+private theorem card_prime_frobenius_fixed {p : ℕ} (hp : 2 ≤ p) (E : Type*) [Field E] [Fintype E]
     (r : ℕ) :
-    (univ.filter fun a : E ↦ a ^ 41 ^ (r + 1) = a).card ≤ 41 ^ (r + 1) := by
+    (univ.filter fun a : E ↦ a ^ p ^ (r + 1) = a).card ≤ p ^ (r + 1) := by
   classical
-  have hdeg : 1 < 41 ^ (r + 1) := one_lt_pow₀ (by decide) (by omega)
-  refine (card_le_degree_of_subset_roots (p := (X : E[X]) ^ 41 ^ (r + 1) - X) ?_).trans_eq
+  have hdeg : 1 < p ^ (r + 1) := one_lt_pow₀ (by omega) (by omega)
+  refine (card_le_degree_of_subset_roots (p := (X : E[X]) ^ p ^ (r + 1) - X) ?_).trans_eq
     (natDegree_X_pow_sub_X hdeg)
   intro a ha
   simp only [mem_val, mem_filter, mem_univ, true_and] at ha
   simpa [Polynomial.mem_roots (X_pow_sub_X_ne_zero hdeg), IsRoot, sub_eq_zero] using ha
 
-private theorem pow_eq_of_mem_proper_subfield {E : Type*} [Field E] [Fintype E]
-    [CharP E 41] {N : ℕ} (hE : Fintype.card E = 41 ^ N) {S : Subfield E}
+private theorem pow_eq_of_mem_proper_subfield_of_prime {p : ℕ} [Fact p.Prime]
+    {E : Type*} [Field E] [Fintype E]
+    [CharP E p] {N : ℕ} (hE : Fintype.card E = p ^ N) {S : Subfield E}
     (hS : S ≠ ⊤) {a : E} (ha : a ∈ S) :
-    ∃ r ∈ range (N / 2), a ^ 41 ^ (r + 1) = a := by
+    ∃ r ∈ range (N / 2), a ^ p ^ (r + 1) = a := by
   let : Fintype S := Fintype.ofFinite S
-  let : CharP S 41 := Subfield.charP S 41
-  obtain ⟨r, _, hr⟩ := FiniteField.card S 41
+  let : CharP S p := Subfield.charP S p
+  obtain ⟨r, _, hr⟩ := FiniteField.card S p
   have hcardlt : Fintype.card S < Fintype.card E := by
     apply Fintype.card_lt_of_injective_not_surjective S.subtype S.subtype.injective
     intro hsurj
@@ -63,8 +65,8 @@ private theorem pow_eq_of_mem_proper_subfield {E : Type*} [Field E] [Fintype E]
     rw [he, pow_one] at hcard
     exact hcardlt.ne hcard.symm
   have hN : (r : ℕ) * Module.finrank S E = N := by
-    apply Nat.pow_right_injective (by decide : 2 ≤ 41)
-    change 41 ^ ((r : ℕ) * Module.finrank S E) = 41 ^ N
+    apply Nat.pow_right_injective (Fact.out : p.Prime).two_le
+    change p ^ ((r : ℕ) * Module.finrank S E) = p ^ N
     rw [Nat.pow_mul, ← hr, ← hcard, hE]
   have hbound : 2 * (r : ℕ) ≤ N := by
     rw [← hN, mul_comm 2]
@@ -76,30 +78,41 @@ private theorem pow_eq_of_mem_proper_subfield {E : Type*} [Field E] [Fintype E]
   exact congrArg S.subtype (FiniteField.pow_card (⟨a, ha⟩ : S))
 
 open scoped Classical in
+/-- The union of all proper subfields of a characteristic-`p` test field has at most
+`2√q` elements (X l.1539–1543). This includes subfields that omit the constants of the slice. -/
+theorem card_nongenerating_mod_prime_le {p : ℕ} [Fact p.Prime] {E : Type*} [Field E] [Fintype E]
+    [CharP E p] :
+    ((univ.filter fun a : E ↦ Subfield.closure {a} ≠ ⊤).card : ℝ) ≤
+      2 * Real.sqrt (Fintype.card E) := by
+  have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
+  obtain ⟨N, _, hN⟩ := FiniteField.card E p
+  let fixed (r : ℕ) := univ.filter (fun a : E ↦ a ^ p ^ (r + 1) = a)
+  have hsub : (univ.filter fun a : E ↦ Subfield.closure {a} ≠ ⊤) ⊆
+      (range ((N : ℕ) / 2)).biUnion fixed := by
+    intro a ha
+    obtain ⟨r, hr, he⟩ := pow_eq_of_mem_proper_subfield_of_prime (p := p) hN (mem_filter.mp ha).2
+      (Subfield.subset_closure (Set.mem_singleton a))
+    exact mem_biUnion.mpr ⟨r, hr, mem_filter.mpr ⟨mem_univ _, he⟩⟩
+  have hcard := (card_le_card hsub).trans
+    (card_biUnion_le.trans ((sum_le_sum fun r _ ↦ card_prime_frobenius_fixed hp2 E r).trans
+      (sum_prime_powers_le hp2 ((N : ℕ) / 2))))
+  have hpower : (p ^ ((N : ℕ) / 2)) ^ 2 ≤ Fintype.card E := by
+    rw [← Nat.pow_mul, hN]
+    exact Nat.pow_le_pow_right (by omega) (by omega)
+  have hsqrt : (p ^ ((N : ℕ) / 2) : ℝ) ≤ Real.sqrt (Fintype.card E) := by
+    apply (Real.le_sqrt (by positivity) (by positivity)).2
+    exact_mod_cast hpower
+  exact (by exact_mod_cast hcard : _ ≤ (2 : ℝ) * p ^ ((N : ℕ) / 2)).trans
+    (mul_le_mul_of_nonneg_left hsqrt (by norm_num))
+
+open scoped Classical in
 /-- The union of all proper subfields of a characteristic-41 test field has at most
 `2√q` elements (X l.1539–1543). This includes subfields that omit the constants of the slice. -/
 theorem card_nongenerating_mod41_le {E : Type*} [Field E] [Fintype E] [CharP E 41] :
     ((univ.filter fun a : E ↦ Subfield.closure {a} ≠ ⊤).card : ℝ) ≤
       2 * Real.sqrt (Fintype.card E) := by
-  obtain ⟨N, _, hN⟩ := FiniteField.card E 41
-  let fixed (r : ℕ) := univ.filter (fun a : E ↦ a ^ 41 ^ (r + 1) = a)
-  have hsub : (univ.filter fun a : E ↦ Subfield.closure {a} ≠ ⊤) ⊆
-      (range ((N : ℕ) / 2)).biUnion fixed := by
-    intro a ha
-    obtain ⟨r, hr, he⟩ := pow_eq_of_mem_proper_subfield hN (mem_filter.mp ha).2
-      (Subfield.subset_closure (Set.mem_singleton a))
-    exact mem_biUnion.mpr ⟨r, hr, mem_filter.mpr ⟨mem_univ _, he⟩⟩
-  have hcard := (card_le_card hsub).trans
-    (card_biUnion_le.trans ((sum_le_sum fun r _ ↦ card_mod41_frobenius_fixed E r).trans
-      (sum_mod41_powers_le ((N : ℕ) / 2))))
-  have hpower : (41 ^ ((N : ℕ) / 2)) ^ 2 ≤ Fintype.card E := by
-    rw [← Nat.pow_mul, hN]
-    exact Nat.pow_le_pow_right (by decide) (by omega)
-  have hsqrt : (41 ^ ((N : ℕ) / 2) : ℝ) ≤ Real.sqrt (Fintype.card E) := by
-    apply (Real.le_sqrt (by positivity) (by positivity)).2
-    exact_mod_cast hpower
-  exact (by exact_mod_cast hcard : _ ≤ (2 : ℝ) * 41 ^ ((N : ℕ) / 2)).trans
-    (mul_le_mul_of_nonneg_left hsqrt (by norm_num))
+  have : Fact (Nat.Prime 41) := ⟨by decide⟩
+  exact card_nongenerating_mod_prime_le (p := 41)
 
 open scoped Classical in
 open scoped TensorProduct in
@@ -128,11 +141,11 @@ theorem card_pin_trace_fiber_le_finrank {B A E : Type*} [Field B] [CommRing A] [
     (Module.finrank_baseChange ..))
 
 open scoped Classical in
-/-- X l.1537–1545. If the points of the open slice have the Hasse–Weil lower estimate
-with genus `g` and boundary loss `R`, the bounded trace fibers give at least `q / 2 + 1`
-usable points for all sufficiently large fields. The same bound therefore applies in odd
-degrees over the common model field. -/
-theorem card_usable_pin_points {E P : Type*} [Field E] [Fintype E] [CharP E 41]
+/-- X l.1537–1545 (for any prime `p`). If the points of the open slice have the Hasse–Weil lower
+estimate with genus `g` and boundary loss `R`, the bounded trace fibers give at least `q / 2 + 1`
+usable points for all sufficiently large fields. -/
+theorem card_usable_pin_points_of_prime {p : ℕ} [Fact p.Prime] {E P : Type*} [Field E] [Fintype E]
+    [CharP E p]
     (points : Finset P) (trace : Fin 6 → P → E) (degree : Fin 6 → ℕ) (g R : ℕ)
     (hfiber : ∀ i a, (points.filter fun x ↦ trace i x = a).card ≤ degree i)
     (hcurve : (Fintype.card E : ℝ) + 1 ≤ points.card + R + 2 * g * Real.sqrt (Fintype.card E))
@@ -163,7 +176,7 @@ theorem card_usable_pin_points {E P : Type*} [Field E] [Fintype E] [CharP E 41]
       (∑ i, (degree i : ℝ)) * badValues.card := by
     exact_mod_cast hbad
   have hbadTotal := hbadReal.trans (mul_le_mul_of_nonneg_left
-    (card_nongenerating_mod41_le (E := E)) (by positivity))
+    (card_nongenerating_mod_prime_le (p := p) (E := E)) (by positivity))
   have hpartition : ((points.filter good).card : ℝ) +
       ((points.filter fun x ↦ ¬good x).card : ℝ) = points.card := by
     exact_mod_cast card_filter_add_card_filter_not (s := points) good
@@ -182,5 +195,22 @@ theorem card_usable_pin_points {E P : Type*} [Field E] [Fintype E] [CharP E 41]
   change _ ≤ ((points.filter good).card : ℝ)
   dsimp [K] at hKq
   linarith only [hcurve, hboundary, hKq, hpartition, hbadTotal]
+
+open scoped Classical in
+/-- X l.1537–1545. If the points of the open slice have the Hasse–Weil lower estimate
+with genus `g` and boundary loss `R`, the bounded trace fibers give at least `q / 2 + 1`
+usable points for all sufficiently large fields. The same bound therefore applies in odd
+degrees over the common model field. -/
+theorem card_usable_pin_points {E P : Type*} [Field E] [Fintype E] [CharP E 41]
+    (points : Finset P) (trace : Fin 6 → P → E) (degree : Fin 6 → ℕ) (g R : ℕ)
+    (hfiber : ∀ i a, (points.filter fun x ↦ trace i x = a).card ≤ degree i)
+    (hcurve : (Fintype.card E : ℝ) + 1 ≤ points.card + R + 2 * g * Real.sqrt (Fintype.card E))
+    (hsize : 16 * (2 * (g : ℝ) + 2 * ∑ i, (degree i : ℝ)) ^ 2 ≤ Fintype.card E)
+    (hboundary : 4 * (R : ℝ) ≤ Fintype.card E) :
+    (Fintype.card E : ℝ) / 2 + 1 ≤
+      ((points.filter fun x ↦ ∀ i, Subfield.closure {trace i x} = ⊤).card : ℝ) := by
+  have : Fact (Nat.Prime 41) := ⟨by decide⟩
+  exact card_usable_pin_points_of_prime (p := 41) points trace degree g R hfiber hcurve hsize
+    hboundary
 
 end ExoticS4.Characters.Marking

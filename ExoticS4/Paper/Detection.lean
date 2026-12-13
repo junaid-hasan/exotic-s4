@@ -17,6 +17,7 @@ public import ExoticS4.Paper.Manifold.KnotBarPantsRealization
 public import ExoticS4.Paper.Handles.CleavedSectorVolume
 public import ExoticS4.Paper.Heart.PageInputs
 public import ExoticS4.Paper.Characters.ComplexPinData
+public import ExoticS4.Paper.Characters.KnotBarPantsIndependence
 public import ExoticS4.Lib.Gluing.BaseChange
 public import ExoticS4.Lib.Lasagna.BaseChange
 
@@ -141,25 +142,27 @@ structure PlacedBarNarrowMarking (m : DetectionManifold) (i : Fin 3)
   generates : Subgroup.closure (Set.range word) = ⊤
   independent : toPlacedBarPantsMarking.Independent ρ
 
-/-- The knot-bar marking with the finite constituent generators at reserved vertices,
-as prescribed in X l.1505–1522. No generation assertion is supplied separately. -/
-structure PlacedKnotBarNarrowMarking (m : DetectionManifold) (i : Fin 2)
-    (ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k)
-    extends PlacedBarPantsMarking m i.castSucc where
-  /-- Positions of the two free, three link and two companion generators. -/
-  generatorVertex : KnotBar.Satellite.BarGenerator → Fin (genus + 1)
-  word_generator : ∀ j, word (generatorVertex j) = m.groups.bars.knotGenerator i j
-  independent : toPlacedBarPantsMarking.Independent ρ
-
-/-- The reserved constituent values prove generation in the placed group
-(X l.1505–1522). Every field is passed to the resulting narrow marking. -/
-def PlacedKnotBarNarrowMarking.toPlacedBarNarrowMarking {m : DetectionManifold} {i : Fin 2}
-    {ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k}
-    (M : PlacedKnotBarNarrowMarking m i ρ) : PlacedBarNarrowMarking m i.castSucc ρ where
-  toPlacedBarPantsMarking := M.toPlacedBarPantsMarking
-  generates := m.groups.bars.generates_of_generatorVertex i M.word M.generatorVertex
-    M.word_generator
-  independent := M.independent
+/-- Purely topological and combinatorial data of a zoned Heegaard splitting and embedded pants
+decomposition on knot bar `i : Fin 2`, realizing the canonical word assignment `word` constructed
+from the complex satellite pin (X l.1481–1522). Generation, narrowness, and eigenvalue-ratio
+independence are discharged automatically from `triangulation` and the pin. -/
+structure PlacedKnotBarGeometricMarking (m : DetectionManifold) (i : Fin 2)
+    (word : ∀ T : KnotBar.Satellite.ZonedTriangulation,
+      Fin (T.genus + 1) → (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂
+        m.groups.odd₁ m.groups.odd₂).H i.castSucc) where
+  /-- Combinatorial zoned sphere triangulation of genus `g ≥ 2` (X l.1489–1522). -/
+  triangulation : KnotBar.Satellite.ZonedTriangulation
+  /-- Relative Heegaard splitting of the placed knot bar of genus `triangulation.genus`. -/
+  splitting : KnotBar.BarHeegaardSplitting (m.sphere.placedBar i.castSucc).marked.space
+    triangulation.genus
+  /-- Embedded cuffs and complementary pants on that splitting surface. -/
+  embeddedPants : KnotBar.BarPantsDecomposition splitting.surface triangulation.pants
+  /-- The based oriented cuffs realize the prescribed zoned vertex-difference words. -/
+  cuffClass_eq : ∀ e : Fin (3 * triangulation.genus - 3),
+    (m.sphere.placedBar i.castSucc).marked.groupEquiv (embeddedPants.cuffClass e) =
+      m.groups.bars.group i.castSucc
+        (word triangulation (triangulation.edge e).1 *
+          (word triangulation (triangulation.edge e).2)⁻¹)
 
 /-- Construct the knot-bar marking from just the geometric realization of the
 explicit three-zone pants words. Genus, reference word, triangle incidence,
@@ -182,19 +185,26 @@ noncomputable def KnotBar.KnotBarPantsRealization.toPlacedBarPantsMarking
   cuffClass_eq := R.cuffClass_eq
   narrow := m.groups.bars.knotPantsWord_narrow R.words
 
-/-- The same independence condition on the actual cuff words completes the
-constructed knot-bar marking; no independence theorem is assumed or changed
-by the combinatorial construction (X l.1595–1618). -/
-noncomputable def KnotBar.KnotBarPantsRealization.toPlacedKnotBarNarrowMarking
+/-- A geometric realization of the explicit genus-27 knot-bar triangulation carrying the canonical
+independent words `Characters.independentKnotPantsWords` produces a `PlacedKnotBarGeometricMarking`,
+discharging generation, narrowness, and eigenvalue-ratio independence on all 52 pants faces
+(X l.1489–1618). -/
+noncomputable def KnotBar.KnotBarPantsRealization.toPlacedKnotBarGeometricMarking
     {m : DetectionManifold} {i : Fin 2}
-    {ρ : m.sphere.bars.H i.castSucc →* Matrix.SpecialLinearGroup (Fin 2) k}
+    {pin₀ : MatchedPinData ℂ
+      (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
     (R : KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked)
-    (independent : R.toPlacedBarPantsMarking.Independent ρ) :
-    PlacedKnotBarNarrowMarking m i ρ where
-  toPlacedBarPantsMarking := R.toPlacedBarPantsMarking
-  generatorVertex := KnotBar.Pants.generatorVertex
-  word_generator := m.groups.bars.knotPantsWord_generator R.words
-  independent := independent
+    (hwords : R.words = Characters.independentKnotPantsWords m.groups.bars pin₀ hmer i) :
+    PlacedKnotBarGeometricMarking m i (Characters.knotBarMarkingWord pin₀ hmer i) where
+  triangulation := KnotBar.Pants.zonedTriangulation
+  splitting := R.splitting
+  embeddedPants := R.embeddedPants
+  cuffClass_eq e := by
+    have h1 := R.cuffClass_eq e
+    rw [hwords, Characters.independentKnotPantsWords_eq_markingWord,
+      Characters.independentKnotPantsWords_eq_markingWord, ← map_inv, ← map_mul] at h1
+    exact h1
 
 /-- Convert placed-bar narrow marking data to a `NarrowMarking` whose `bar` field is definitionally
 `(m.sphere.placedBar i).marked`. -/
@@ -438,61 +448,132 @@ noncomputable def ReducedDetectionManifold.productSplitting {p₁ p₂ : ℕ}
   (m.placedBar 2).marked.space.productThetaSplitting m.productSpace
 
 /-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` constructed by
-`Characters.exists_two_prime_rigid_matchedPin_complex_rat` on
-`satelliteBarGroups`, only the knot-bar markings and the embedded theta pants on the
-specified product-bar splitting remain (Proposition 3.4, X l.1456–1629).
-The product-bar genus, generating words, incidence, narrowness and based smooth cuff
-placements are constructed. The complement charts and annular compatibility remain inputs. -/
+`Characters.exists_two_prime_rigid_matchedPin_complex_indep` on `satelliteBarGroups` (whose four
+ordinary polygon traces are algebraically independent over `ℚ` and whose four shared meridian
+squared traces are transcendental over `ℚ`), only the topological knot-bar zoned splittings /
+embedded pants and the product-bar theta pants complement charts on the fixed smooth cuff
+placements remain (Proposition 3.4, X l.1456–1629). Words, generation, narrowness, smooth product
+cuff placements, and eigenvalue-ratio independence are all constructed for all three bars
+(bars `03`, `12`, and `45`). -/
 structure ReducedDetectionPin (m : DetectionManifold)
     (pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂))
+    (hmer : Characters.SatellitePinMeridianTranscendental pin₀)
     (productModel : (m.sphere.placedBar 2).marked.space =
       KnotBar.ProductBar.roundedCollaredGenusTwoEnd) where
-  /-- Narrow markings on the two knot bars; their common geometric realization remains open
-  (X l.1445–1522). -/
-  knotMarking : ∀ i : Fin 2, PlacedKnotBarNarrowMarking (k := ℂ) m i
-    ((pin₀.transport m.groups.bars.symm).ρ i.castSucc)
+  /-- Zoned Heegaard splittings and embedded pants decompositions on the two knot bars realizing
+  the canonical independent marking words (X l.1445–1522). -/
+  knotMarking : ∀ i : Fin 2, PlacedKnotBarGeometricMarking m i
+    (Characters.knotBarMarkingWord pin₀ hmer i)
   /-- Annular collars, complementary theta pants and their six marked legs on the
   constructed cuffs; their circles and basing paths are already fixed (X l.1619–1624). -/
   productPants : KnotBar.BarPantsComplement
     ((m.sphere.placedBar 2).marked.space.productThetaSplitting productModel).surface
     KnotBar.ProductBar.Theta.pants
     ((m.sphere.placedBar 2).marked.space.productThetaPlacement productModel).cuff
-  /-- The exact characteristic-zero independence condition still needed for the product pin.
-  Density alone does not imply this assertion (X l.1623–1629). -/
-  productIndependent : ∀ (r : Fin 3 → AlgebraicClosure ℂ),
-    (∀ t, r t ≠ 0 ∧ r t + (r t)⁻¹ = algebraMap ℂ (AlgebraicClosure ℂ)
-      (((pin₀.transport m.groups.bars.symm).ρ 2
-        (m.groups.bars.thetaWord (KnotBar.ProductBar.Theta.edge t).1 *
-          (m.groups.bars.thetaWord (KnotBar.ProductBar.Theta.edge t).2)⁻¹)).val.trace ^ 2 - 2)) →
-    ∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ t, r t ^ e t)
 
-/-- A reduced C7 constructor for the explicit knot-bar pants model. The knot
-arguments are only the remaining geometric realizations and the existing
-independence conditions. The returned function accepts exactly the existing
-product-bar arguments of `ReducedDetectionPin.mk`, unchanged. The general
-input still allows arbitrary stabilized knot-bar genus (X l.1445–1522). -/
+/-- A reduced C7 constructor for the explicit genus-27 knot-bar pants model. The knot arguments
+are only the remaining geometric realizations carrying `Characters.independentKnotPantsWords`;
+generation, narrowness, and eigenvalue-ratio independence on all 52 faces are discharged
+automatically (X l.1445–1618). The general input still allows arbitrary stabilized genus. -/
 noncomputable def ReducedDetectionPin.ofKnotPantsRealizations {m : DetectionManifold}
     {pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
     {hmodel : (m.sphere.placedBar 2).marked.space =
       KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
     (R : ∀ i : Fin 2,
       KnotBar.KnotBarPantsRealization m.groups.bars (m.sphere.placedBar i.castSucc).marked)
-    (independent : ∀ i : Fin 2, (R i).toPlacedBarPantsMarking.Independent
-      ((pin₀.transport m.groups.bars.symm).ρ i.castSucc)) :=
-  @ReducedDetectionPin.mk m pin₀ hmodel
-    (fun i => (R i).toPlacedKnotBarNarrowMarking (independent i))
+    (hwords : ∀ i : Fin 2,
+      (R i).words = Characters.independentKnotPantsWords m.groups.bars pin₀ hmer i) :=
+  @ReducedDetectionPin.mk m pin₀ hmer hmodel
+    (fun i => (R i).toPlacedKnotBarGeometricMarking (hwords i))
 
-/-- Construct all product-bar combinatorial marking fields on the specified splitting
-(X l.1619–1629). Independence is the same assertion for each of the two faces. -/
+/-- Construct all knot-bar marking fields (`word`, `word_zero`, `generates`, `narrow`, and
+`independent`) on knot bar `i : Fin 2` from its zoned triangulation, splitting, and embedded pants
+(Proposition 3.4(2), X l.1481–1618). -/
+noncomputable def ReducedDetectionPin.knotBarMarking {m : DetectionManifold}
+    {pin₀ : MatchedPinData ℂ
+      (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
+    {hmodel : (m.sphere.placedBar 2).marked.space =
+      KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
+    (p : ReducedDetectionPin m pin₀ hmer hmodel) (i : Fin 2) :
+    PlacedBarNarrowMarking (k := ℂ) m i.castSucc
+      ((pin₀.transport m.groups.bars.symm).ρ i.castSucc) where
+  genus := (p.knotMarking i).triangulation.genus
+  two_le_genus := (p.knotMarking i).triangulation.two_le_genus
+  word v := m.groups.bars.group i.castSucc
+    (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation v)
+  word_zero := by rw [Characters.knotBarMarkingWord_zero, map_one]
+  generates := by
+    let T := (p.knotMarking i).triangulation
+    change Subgroup.closure (Set.range
+      ((m.groups.bars.group i.castSucc).toMonoidHom ∘
+        Characters.knotBarMarkingWord pin₀ hmer i T)) = ⊤
+    rw [Set.range_comp, ← MonoidHom.map_closure, Characters.knotBarMarkingWord_generates,
+      Subgroup.map_top_of_surjective _ (m.groups.bars.group i.castSucc).surjective]
+  edge := (p.knotMarking i).triangulation.edge
+  pants := (p.knotMarking i).triangulation.pants
+  triangle := (p.knotMarking i).triangulation.triangle
+  two_faces := (p.knotMarking i).triangulation.two_faces
+  splitting := (p.knotMarking i).splitting
+  embeddedPants := (p.knotMarking i).embeddedPants
+  cuffClass_eq e := by
+    rw [(p.knotMarking i).cuffClass_eq e, map_mul, map_inv]
+  narrow e := by
+    obtain ⟨j, x, hx⟩ := Characters.knotBarMarkingWord_narrow pin₀ hmer i
+      (p.knotMarking i).triangulation e
+    refine ⟨j, 1, m.groups.bars.piece i.castSucc j x, ?_⟩
+    rw [one_mul, inv_one, mul_one, ← m.groups.bars.incl_eq, hx, map_mul, map_inv]
+  independent P r hr := by
+    have hr' : ∀ t, r t ≠ 0 ∧ r t + (r t)⁻¹ = algebraMap ℂ (AlgebraicClosure ℂ)
+        ((pin₀.ρ i.castSucc
+          (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation
+            ((p.knotMarking i).triangulation.edge
+              ((p.knotMarking i).triangulation.pants P t)).1 *
+            (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation
+              ((p.knotMarking i).triangulation.edge
+                ((p.knotMarking i).triangulation.pants P t)).2)⁻¹)).val.trace ^ 2 - 2) := by
+      intro t
+      have ht := hr t
+      have hρ_eq :
+          (pin₀.transport m.groups.bars.symm).ρ i.castSucc
+            (m.groups.bars.group i.castSucc
+              (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation
+                ((p.knotMarking i).triangulation.edge
+                  ((p.knotMarking i).triangulation.pants P t)).1) *
+              (m.groups.bars.group i.castSucc
+                (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation
+                  ((p.knotMarking i).triangulation.edge
+                    ((p.knotMarking i).triangulation.pants P t)).2))⁻¹) =
+          pin₀.ρ i.castSucc
+            (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation
+              ((p.knotMarking i).triangulation.edge
+                ((p.knotMarking i).triangulation.pants P t)).1 *
+              (Characters.knotBarMarkingWord pin₀ hmer i (p.knotMarking i).triangulation
+                ((p.knotMarking i).triangulation.edge
+                  ((p.knotMarking i).triangulation.pants P t)).2)⁻¹) := by
+        rw [← map_inv, ← map_mul]
+        change pin₀.ρ i.castSucc ((m.groups.bars.group i.castSucc).symm
+          (m.groups.bars.group i.castSucc _)) = _
+        rw [MulEquiv.symm_apply_apply]
+      simpa only [hρ_eq] using ht
+    exact Characters.knotBarMarkingWord_independent pin₀ hmer i (p.knotMarking i).triangulation P
+      r hr'
+
+/-- Construct all product-bar combinatorial marking fields and eigenvalue-ratio independence on
+the specified splitting from algebraic independence of the four ordinary polygon traces
+(X l.1619–1629). -/
 noncomputable def ReducedDetectionPin.productMarking {m : DetectionManifold}
     {pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
     {hmodel : (m.sphere.placedBar 2).marked.space =
       KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
-    (p : ReducedDetectionPin m pin₀ hmodel) : PlacedBarNarrowMarking (k := ℂ) m 2
-      ((pin₀.transport m.groups.bars.symm).ρ 2) where
+    (p : ReducedDetectionPin m pin₀ hmer hmodel)
+    (hgen : AlgebraicIndependent ℚ ![pin₀.x, pin₀.y, pin₀.X, pin₀.Y]) :
+    PlacedBarNarrowMarking (k := ℂ) m 2 ((pin₀.transport m.groups.bars.symm).ρ 2) where
   genus := 2
   two_le_genus := le_refl 2
   word := m.groups.bars.thetaWord
@@ -509,26 +590,30 @@ noncomputable def ReducedDetectionPin.productMarking {m : DetectionManifold}
     ((m.sphere.placedBar 2).marked.space.productThetaPlacement_cuffClass hmodel r)).trans
       ((m.sphere.placedBar 2).marked.thetaCuffClass_eq m.groups.bars r)
   narrow := m.groups.bars.thetaWord_narrow
-  independent := fun _ ↦ p.productIndependent
+  independent := fun _ ↦ Characters.productBar_theta_eigenvalueRatios_independent
+    m.groups.bars (pin₀.transport m.groups.bars.symm) hgen
 
-/-- Assemble `DetectionPin (k := ℂ) m` from `ReducedDetectionPin` and `pin₀.AffineRigid`,
-discharging `MatchedPinData`, `AffineRigid`, `pin_bar`, and page-loop
-basing via `BasedPageLoops.ofMatchedPin` (X l.1998–2004). -/
+/-- Assemble `DetectionPin (k := ℂ) m` from `ReducedDetectionPin`, `pin₀.AffineRigid`, and
+algebraic independence of the four ordinary polygon traces, discharging `MatchedPinData`,
+`AffineRigid`, `pin_bar`, knot-bar and product-bar words, generation, narrowness, eigenvalue-ratio
+independence, and page-loop basing via `BasedPageLoops.ofMatchedPin`
+(X l.1481–1629, 1998–2004). -/
 noncomputable def ReducedDetectionPin.toDetectionPin {m : DetectionManifold}
     {pin₀ : MatchedPinData ℂ
       (KnotBar.Satellite.satelliteBarGroups m.p₁ m.p₂ m.groups.odd₁ m.groups.odd₂)}
+    {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
     {hmodel : (m.sphere.placedBar 2).marked.space =
       KnotBar.ProductBar.roundedCollaredGenusTwoEnd}
-    (p : ReducedDetectionPin m pin₀ hmodel) (hrigid : pin₀.AffineRigid) :
+    (p : ReducedDetectionPin m pin₀ hmer hmodel) (hrigid : pin₀.AffineRigid)
+    (hgen : AlgebraicIndependent ℚ ![pin₀.x, pin₀.y, pin₀.X, pin₀.Y]) :
     DetectionPin (k := ℂ) m where
   pin :=
     { toMatchedPinData := pin₀.transport m.groups.bars.symm
       affineRigid := hrigid.transport m.groups.bars.symm
-      marking := Fin.lastCases p.productMarking.toNarrowMarking
-        (fun i ↦ (p.knotMarking i).toPlacedBarNarrowMarking.toNarrowMarking) }
+      marking := Fin.lastCases (p.productMarking hgen).toNarrowMarking
+        (fun i ↦ (p.knotBarMarking i).toNarrowMarking) }
   pin_bar := Fin.lastCases rfl (fun _ ↦ by
-    simp only [Fin.lastCases_castSucc, PlacedBarNarrowMarking.toNarrowMarking,
-      PlacedKnotBarNarrowMarking.toPlacedBarNarrowMarking])
+    simp only [Fin.lastCases_castSucc, PlacedBarNarrowMarking.toNarrowMarking])
   loops := BasedPageLoops.ofMatchedPin _
 
 /-- Reduced C8 vacuum inputs on the scalar extension `G₀.baseChange ℂ` of a rational
@@ -757,12 +842,16 @@ below `Detection.lean`:
   and all twelve fields of `SphereGroupMarking` from the open exterior `W` of Euler characteristic
   `2`, a single-basepoint rank-four `FreeGroupBasis`, four polygon cap collars reading their
   meridians onto that basis, an orientation and separating cut, and three placed handle bars;
-* C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
-  constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
-  `MatchedPinData`, `AffineRigid`, and `pin_bar`; `BasedPageLoops.ofMatchedPin` supplies page
-  basing. `ReducedDetectionPin` constructs the product-bar genus-two words, incidence,
-  narrowness, splitting and smooth disjoint based cuffs, and proves knot-bar generation from
-  the prescribed constituent values; completing the pants and independence remain;
+* C7: `Characters.exists_two_prime_rigid_matchedPin_complex_indep` (`ComplexPinData.lean`)
+  constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ` with algebraically independent
+  ordinary polygon traces and transcendental shared meridian squared traces over `ℚ`, discharging
+  `MatchedPinData`, `AffineRigid`, `pin_bar`, and eigenvalue-ratio independence on all three bars;
+  `BasedPageLoops.ofMatchedPin` supplies page basing. `ReducedDetectionPin` constructs the
+  product-bar genus-two words, incidence, narrowness, splitting, smooth disjoint based cuffs, and
+  eigenvalue-ratio independence, and constructs the knot-bar words, generation, narrowness, and
+  eigenvalue-ratio independence from any combinatorial `ZonedTriangulation`
+  (`KnotBarMarkingIndependence.lean`, `KnotBarPantsIndependence.lean`); only the topological zoned
+  Heegaard splittings, embedded pants, and product-bar complement charts remain;
 * C8: `DerivedGluingTheory.baseChange` from `G₀ : DerivedGluingTheory ℚ` to `ℂ` discharges
   `ordinary : RationalFillingComparison` completely via `RationalFillingComparison.ofBaseChange`;
 * C9/C10: `CleavedPolygonPackage` discharges `afDomain`, `thm_10_6_N`, `word`, `skel`, and
@@ -774,16 +863,19 @@ structure ReducedDetectionInputs (G₀ : DerivedGluingTheory ℚ)
     (hp₁_p : p₁.Prime) (hp₂_p : p₂.Prime) (hne : p₁ ≠ p₂)
     (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂)
     (pin₀ : MatchedPinData ℂ (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂))
-    (haff : pin₀.AffineRigid) where
+    (haff : pin₀.AffineRigid)
+    (hgen : AlgebraicIndependent ℚ ![pin₀.x, pin₀.y, pin₀.X, pin₀.Y])
+    (hmer : Characters.SatellitePinMeridianTranscendental pin₀) where
   /-- Reduced C6 exterior, four-cap closure, cut, and placed-bar data on `(p₁, p₂)`. -/
   c6 : ReducedDetectionManifold p₁ p₂ hp₁ hp₂
-  /-- Reduced C7 knot-bar markings and product-bar theta pants, with independence
-  for the transported pin. Page basing and the product splitting are constructed. -/
-  c7 : ReducedDetectionPin (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂) pin₀
+  /-- Reduced C7 knot-bar zoned splittings/pants and product-bar theta pants complements for the
+  transported pin. Page basing, the product splitting, smooth product cuffs, words, generation,
+  narrowness, and eigenvalue-ratio independence on all three bars are constructed. -/
+  c7 : ReducedDetectionPin (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂) pin₀ hmer
     c6.productSpace
   /-- Reduced C8 vacuum sewing and page refinement (`ordinary` is discharged by base change). -/
   c8 : ReducedDetectionVacuum G₀ (c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂)
-    (c7.toDetectionPin haff)
+    (c7.toDetectionPin haff hgen)
   /-- Bundled C9/C10 cleaved polygon Koszul package. -/
   c10Cleaved : CleavedPolygonPackage c8.sewing
   /-- Sector splitting of `c10Cleaved.Rf` into `±1` volume eigensectors. -/
@@ -802,10 +894,12 @@ noncomputable def ReducedDetectionInputs.toDetectionInputs {G₀ : DerivedGluing
     {h5₁ : 5 ≤ p₁} {h5₂ : 5 ≤ p₂}
     {pin₀ : MatchedPinData ℂ (KnotBar.Satellite.satelliteBarGroups p₁ p₂ hp₁ hp₂)}
     {haff : pin₀.AffineRigid}
-    (inputs : ReducedDetectionInputs G₀ hp₁_p hp₂_p hne h5₁ h5₂ pin₀ haff) :
+    {hgen : AlgebraicIndependent ℚ ![pin₀.x, pin₀.y, pin₀.X, pin₀.Y]}
+    {hmer : Characters.SatellitePinMeridianTranscendental pin₀}
+    (inputs : ReducedDetectionInputs G₀ hp₁_p hp₂_p hne h5₁ h5₂ pin₀ haff hgen hmer) :
     DetectionInputs (G₀.baseChange ℂ) where
   c6 := inputs.c6.toDetectionManifold hp₁_p hp₂_p hne h5₁ h5₂
-  c7 := inputs.c7.toDetectionPin haff
+  c7 := inputs.c7.toDetectionPin haff hgen
   c8 := inputs.c8.toDetectionVacuum
   c9 := inputs.c10Cleaved.annular
   c9Comparison := inputs.c10Cleaved.annularTie
@@ -818,23 +912,27 @@ noncomputable def ReducedDetectionInputs.toDetectionInputs {G₀ : DerivedGluing
 /-- **Construct nodes C3, C6–C11** (F Sections 1–2; X Sections 2–13):
 one local theory over `ℂ` has the named, compatible detection inputs.
 
-The conditional assembly, the rational-to-complex base change discharging `c8.ordinary`, and the
+The conditional assembly, the rational-to-complex base change discharging `c8.ordinary`, the
 existence of distinct odd primes `5 ≤ p₁ < p₂` with an affine-rigid complex matched pin `pin₀` on
-`satelliteBarGroups p₁ p₂` are proved above; the remaining admission is joint existence of
-`ReducedDetectionInputs` on the scalar-extended rational theory `G₀.baseChange ℂ` obtained from C3
-and the primes and complex pin constructed by
-`Characters.exists_two_prime_rigid_matchedPin_complex_rat`. Local C3 data alone do not construct the
-chosen evaluation or the nonvanishing comparisons (review `blueprint/astra-skeleton-review.md`,
+`satelliteBarGroups p₁ p₂` whose ordinary polygon traces are algebraically independent over `ℚ`
+and whose shared meridian squared traces are transcendental over `ℚ`, and eigenvalue-ratio
+independence on all three bars are proved above; the remaining admission is joint existence of
+`ReducedDetectionInputs` on the scalar-extended rational theory `G₀.baseChange ℂ` obtained from
+C3 and the primes and complex pin constructed by
+`Characters.exists_two_prime_rigid_matchedPin_complex_indep`. Local C3 data alone do not construct
+the chosen evaluation or the nonvanishing comparisons (review `blueprint/astra-skeleton-review.md`,
 item 4). This scaffolding does not establish their geometric existence or certify a numerical good
 prime. The field is `ℂ` because C7 needs eigenvalue ratios multiplicatively independent modulo
 algebraic constants (Proposition 3.4(2), X 1464–1468). -/
 theorem exists_detectionSetup :
     ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G) := by
   obtain ⟨G₀⟩ := exists_derivedGluingTheory ℚ
-  obtain ⟨p₁, p₂, hp₁, hp₂, pin₀, hp₁_p, hp₂_p, _, hp₁5, hp12, -, haff, -, -⟩ :=
-    Characters.exists_two_prime_rigid_matchedPin_complex_rat 5 1 one_ne_zero
+  obtain ⟨p₁, p₂, hp₁, hp₂, pin₀, hp₁_p, hp₂_p, _, hp₁5, hp12, -, haff, -, -, hgen,
+    hc, hgl0, hC, hgl1⟩ :=
+    Characters.exists_two_prime_rigid_matchedPin_complex_indep 5 1 one_ne_zero
+  have hmer : Characters.SatellitePinMeridianTranscendental pin₀ := ⟨hc, hgl0, hC, hgl1⟩
   obtain ⟨inputs⟩ : Nonempty (ReducedDetectionInputs G₀ hp₁_p hp₂_p
-    (Nat.ne_of_lt hp12) hp₁5 (le_trans hp₁5 (le_of_lt hp12)) pin₀ haff) := by sorry
+    (Nat.ne_of_lt hp12) hp₁5 (le_trans hp₁5 (le_of_lt hp12)) pin₀ haff hgen hmer) := by sorry
   exact ⟨G₀.baseChange ℂ,
     exists_detectionSetup_of_inputs (G₀.baseChange ℂ) inputs.toDetectionInputs⟩
 

@@ -96,20 +96,20 @@ theorem IsPeripheralPoint.map {A K : Type*} [Field A] [Field K] (φ : A →+* K)
   have hx : x.point = z := Prod.ext hu rfl
   simpa only [PeripheralRepresentation.map_point, hx] using (x.map φ).isPeripheralPoint
 
-/-- **I.19, two primes** (X, lines 1103–1116). Every nonempty principal open of
-the `(c,C,h,H')`-space contains simultaneous peripheral points at distinct,
-arbitrarily large primes. The twist signs and the nonzero longitude powers can
-be prescribed independently at each prime. -/
-theorem exists_two_prime_genericRepresentations [CharZero k] [IsAlgClosed k] (N : ℕ)
+/-- **I.19, two primes in tower form** (X, lines 1103–1116, 1190–1194): retains the first
+representation over `A = SpecializationField k` and the transcendence of the second over `A`. -/
+theorem exists_two_prime_genericRepresentations_tower [CharZero k] [IsAlgClosed k] (N : ℕ)
     (twist power : ℕ → ℤ) (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
     (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0)
     (P : MvPolynomial (Fin 4) k) (hP : P ≠ 0) :
-    let K := SpecializationField (SpecializationField k)
+    let A := SpecializationField k
+    let K := SpecializationField A
     ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < q ∧
-      ∃ (x : PeripheralRepresentation K (twist p) (power p))
+      ∃ (x : PeripheralRepresentation A (twist p) (power p))
         (y : PeripheralRepresentation K (twist q) (power q)),
-        Transcendental k (SL2.tr (w x.u x.v)) ∧ Transcendental k (SL2.tr (w y.u y.v)) ∧
-        MvPolynomial.aeval ![x.point.1, y.point.1, x.point.2, y.point.2] P ≠ 0 := by
+        Transcendental k (SL2.tr (w x.u x.v)) ∧ Transcendental A (SL2.tr (w y.u y.v)) ∧
+        MvPolynomial.aeval ![algebraMap A K x.point.1, y.point.1,
+          algebraMap A K x.point.2, y.point.2] P ≠ 0 := by
   obtain ⟨v, hv⟩ : ∃ v : Fin 4 → k, MvPolynomial.aeval v P ≠ 0 := by
     by_contra! h
     apply hP
@@ -145,12 +145,33 @@ theorem exists_two_prime_genericRepresentations [CharZero k] [IsAlgClosed k] (N 
     exact he.symm
   obtain ⟨q, hq, hpq, _, y, hys, hzS⟩ := exists_prime_genericRepresentation (p+1)
     twist power htwist hpower S hS
+  refine ⟨p, q, hp, hq, hpN, hp5, hpq, x, y, hxs, hys, ?_⟩
+  exact (eval_secondPair z.1 z.2 P y.point.1 y.point.2) ▸ hzS
+
+/-- **I.19, two primes** (X, lines 1103–1116). Every nonempty principal open of
+the `(c,C,h,H')`-space contains simultaneous peripheral points at distinct,
+arbitrarily large primes. The twist signs and the nonzero longitude powers can
+be prescribed independently at each prime. -/
+theorem exists_two_prime_genericRepresentations [CharZero k] [IsAlgClosed k] (N : ℕ)
+    (twist power : ℕ → ℤ) (htwist : ∀ p : ℕ, twist p = 2 * p ∨ twist p = -(2 * p))
+    (hpower : ∀ p : ℕ, p.Prime → 5 ≤ p → power p ≠ 0)
+    (P : MvPolynomial (Fin 4) k) (hP : P ≠ 0) :
+    let K := SpecializationField (SpecializationField k)
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N ≤ p ∧ 5 ≤ p ∧ p < q ∧
+      ∃ (x : PeripheralRepresentation K (twist p) (power p))
+        (y : PeripheralRepresentation K (twist q) (power q)),
+        Transcendental k (SL2.tr (w x.u x.v)) ∧ Transcendental k (SL2.tr (w y.u y.v)) ∧
+        MvPolynomial.aeval ![x.point.1, y.point.1, x.point.2, y.point.2] P ≠ 0 := by
+  let A := SpecializationField k
+  let K := SpecializationField A
+  obtain ⟨p, q, hp, hq, hpN, hp5, hpq, x, y, hxs, hys, hPxy⟩ :=
+    exists_two_prime_genericRepresentations_tower N twist power htwist hpower P hP
   refine ⟨p, q, hp, hq, hpN, hp5, hpq, x.map (algebraMap A K), y, ?_, ?_, ?_⟩
   · rw [PeripheralRepresentation.map_wordTrace]
     exact (transcendental_algebraMap_iff (algebraMap A K).injective).mpr hxs
   · exact hys.restrictScalars (algebraMap k A).injective
   · rw [PeripheralRepresentation.map_point]
-    exact (eval_secondPair z.1 z.2 P y.point.1 y.point.2) ▸ hzS
+    exact hPxy
 
 /-- Two arbitrarily large prime twists meet any prescribed joint peripheral open. -/
 theorem exists_two_prime_peripheralPoints [CharZero k] [IsAlgClosed k] (N : ℕ)

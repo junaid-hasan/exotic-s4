@@ -1,11 +1,13 @@
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Algebra.Field.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Module
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Algebra.Field.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Module
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The Galois step of Proposition 3.4 (splitting types to multiplicative independence)
@@ -28,6 +30,8 @@ homology" (paper lines 1598–1606):
 Not formalised here: that `Δ_e Δ_e'` is not a square in `F_geom` (lines 1589–1597), which gives
 the distinctness of the characters, and the reduction from characteristic zero (lines 1606–1611).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 

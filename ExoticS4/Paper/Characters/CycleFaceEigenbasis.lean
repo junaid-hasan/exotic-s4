@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.DistinctFieldSpecialization
-import TauCeti.LinearAlgebra.Matrix.Charpoly.Separable
+module
+
+public import ExoticS4.Paper.Characters.DistinctFieldSpecialization
+public import TauCeti.LinearAlgebra.Matrix.Charpoly.Separable
 
 /-!
 # Meridian eigenbases over the cycle-face test fields
@@ -8,6 +10,8 @@ The opened pin retains a unit eigenvalue of each common meridian. At a test
 where its square differs from one, this eigenvalue orders a determinant-one
 eigenbasis over the test field itself (X l.1523–1536, 1567–1577).
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 

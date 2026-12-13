@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.PinAffinePlaces
-import ExoticS4.Paper.Characters.PinSliceModel
-import ExoticS4.Paper.Characters.PinSliceTests
+module
+
+public import ExoticS4.Paper.Characters.PinAffinePlaces
+public import ExoticS4.Paper.Characters.PinSliceModel
+public import ExoticS4.Paper.Characters.PinSliceTests
 
 /-!
 # The lower estimate consumed by the pin-point tests
@@ -8,6 +10,8 @@ import ExoticS4.Paper.Characters.PinSliceTests
 Translate a one-sided asymptotic estimate on the function field into the affine
 inequality at X l.1537–1545, including the finitely many small field sizes.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 

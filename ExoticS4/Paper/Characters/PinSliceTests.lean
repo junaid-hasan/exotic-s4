@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Characters.PinTraceCharts
-import ExoticS4.Paper.Characters.PinCurveCount
-import ExoticS4.Paper.Characters.MarkingTestFields
-import ExoticS4.Paper.Characters.PinLargeOrderTests
-import TauCeti.RingTheory.FiniteType.AlgHom
+module
+
+public import ExoticS4.Paper.Characters.PinTraceCharts
+public import ExoticS4.Paper.Characters.PinCurveCount
+public import ExoticS4.Paper.Characters.MarkingTestFields
+public import ExoticS4.Paper.Characters.PinLargeOrderTests
+public import TauCeti.RingTheory.FiniteType.AlgHom
 
 /-!
 # Test points of the full pin slice
@@ -10,6 +12,8 @@ import TauCeti.RingTheory.FiniteType.AlgHom
 The finite charts supply all six fiber estimates in X l.1537–1545. The analytic
 input is only the lower count on the chosen common open over its finite constants.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 
@@ -68,11 +72,10 @@ def PinSliceHasseWeilLowerBound (B U : Type) [Field B] [CommRing U] [Algebra B U
   ∀ (E : Type) [Field E] [Fintype E] [Algebra B E],
     (Fintype.card E : ℝ) + 1 ≤ Nat.card (U →ₐ[B] E) + R + 2 * g * Real.sqrt (Fintype.card E)
 
-/-- I.24, X l.1537–1545. On a slice with the six trace charts, the named lower
-bound gives `q/2+1` usable points once the extension degree is sufficiently large.
-The points are evaluations of the whole slice open, so they retain the matrix
-and cycle coordinates of the original pin under the specialization map. -/
-theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP B 41]
+/-- I.24, X l.1537–1545 (for any prime `p`). On a slice with the six trace charts, the named lower
+bound gives `q/2+1` usable points once the extension degree is sufficiently large. -/
+theorem card_pin_tests_of_trace_charts_of_prime {p : ℕ} [Fact p.Prime] {B A : Type}
+    [Field B] [Finite B] [CharP B p]
     [CommRing A] [Algebra B A] (s : A) (trace : Fin 6 → A)
     (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i)) (g R : ℕ)
     (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R) :
@@ -94,7 +97,8 @@ theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP 
     let : Finite (U →ₐ[B] E) := finitePoints E
     let : Fintype (U →ₐ[B] E) := Fintype.ofFinite (U →ₐ[B] E)
     simp [points, Nat.card_eq_fintype_card]
-  obtain ⟨d₀, hd₀⟩ := card_pin_tests_of_curve_count z (fun i ↦ (chart i).degree) g R points
+  obtain ⟨d₀, hd₀⟩ := card_pin_tests_of_curve_count_of_prime (p := p) z (fun i ↦ (chart i).degree)
+    g R points
     (fun E _ _ _ i a ↦ (chart i).card_fiber_le (points E) a)
     (fun E _ _ _ ↦ by simpa only [hcard] using hcount E)
   refine ⟨d₀, fun E _ _ _ hd ↦ ?_⟩
@@ -102,12 +106,26 @@ theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP 
   let : Fintype (U →ₐ[B] E) := Fintype.ofFinite (U →ₐ[B] E)
   simpa [points, Nat.card_eq_fintype_card, Fintype.card_subtype, z] using hd₀ E hd
 
+/-- I.24, X l.1537–1545. On a slice with the six trace charts, the named lower
+bound gives `q/2+1` usable points once the extension degree is sufficiently large.
+The points are evaluations of the whole slice open, so they retain the matrix
+and cycle coordinates of the original pin under the specialization map. -/
+theorem card_pin_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP B 41]
+    [CommRing A] [Algebra B A] (s : A) (trace : Fin 6 → A)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i)) (g R : ℕ)
+    (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R) :
+    ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
+      (Fintype.card E : ℝ) / 2 + 1 ≤
+        (Nat.card {x : Localization.Away s →ₐ[B] E //
+          ∀ i, Subfield.closure {x (algebraMap A (Localization.Away s) (trace i))} = ⊤} : ℝ) := by
+  have : Fact (Nat.Prime 41) := ⟨by decide⟩
+  exact card_pin_tests_of_trace_charts_of_prime (p := 41) s trace chart g R hcount
 
-/-- I.24, X l.1537–1551. The original six trace charts and four shared split
-meridian trace charts retain at least `q/4 + 1` usable points, with each
-meridian ratio of order greater than `√q + 1`. The lower estimate is on the
-same common open and is uniform in the extension, including odd degrees. -/
-theorem card_pin_large_order_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP B 41]
+/-- I.24, X l.1537–1551 (for any prime `p`). The original six trace charts and four shared split
+meridian trace charts retain at least `q/4 + 1` usable points, with each meridian ratio of order
+greater than `√q + 1`. -/
+theorem card_pin_large_order_tests_of_trace_charts_of_prime {p : ℕ} [Fact p.Prime] {B A : Type}
+    [Field B] [Finite B] [CharP B p]
     [CommRing A] [Algebra B A] (s : A) (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
     (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
     (meridianChart : ∀ i, PinTraceChart.{0, 0, 0} B s
@@ -134,7 +152,7 @@ theorem card_pin_large_order_tests_of_trace_charts {B A : Type} [Field B] [Finit
     let : Finite (U →ₐ[B] E) := (chart 0).finite_points
     let : Fintype (U →ₐ[B] E) := Fintype.ofFinite _
     simp [points, Nat.card_eq_fintype_card]
-  obtain ⟨d₀, hd₀⟩ := card_pin_large_order_tests_of_curve_count z eta
+  obtain ⟨d₀, hd₀⟩ := card_pin_large_order_tests_of_curve_count_of_prime (p := p) z eta
     (fun i ↦ (chart i).degree) (fun i ↦ (meridianChart i).degree) g R points
     (fun E _ _ _ i a ↦ (chart i).card_fiber_le (points E) a)
     (fun E _ _ _ i a ↦ by
@@ -145,5 +163,27 @@ theorem card_pin_large_order_tests_of_trace_charts {B A : Type} [Field B] [Finit
   let : Fintype (U →ₐ[B] E) := Fintype.ofFinite _
   simpa [points, Nat.card_eq_fintype_card, Fintype.card_subtype, z, eta]
     using hd₀ E hd
+
+/-- I.24, X l.1537–1551. The original six trace charts and four shared split
+meridian trace charts retain at least `q/4 + 1` usable points, with each
+meridian ratio of order greater than `√q + 1`. The lower estimate is on the
+same common open and is uniform in the extension, including odd degrees. -/
+theorem card_pin_large_order_tests_of_trace_charts {B A : Type} [Field B] [Finite B] [CharP B 41]
+    [CommRing A] [Algebra B A] (s : A) (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
+    (meridianChart : ∀ i, PinTraceChart.{0, 0, 0} B s
+      (((eigenvalue i : A) + (↑(eigenvalue i)⁻¹ : A)) ^ 2)) (g R : ℕ)
+    (hcount : PinSliceHasseWeilLowerBound B (Localization.Away s) g R) :
+    ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
+      (Fintype.card E : ℝ) / 4 + 1 ≤
+        (Nat.card {x : Localization.Away s →ₐ[B] E //
+          (∀ i, Subfield.closure {x (algebraMap A (Localization.Away s) (trace i))} = ⊤) ∧
+          ∀ i, (Fintype.card E).sqrt + 1 < orderOf
+            (Units.map x.toRingHom.toMonoidHom
+              (Units.map (algebraMap A (Localization.Away s)).toMonoidHom
+                (eigenvalue i)) ^ 2)} : ℝ) := by
+  have : Fact (Nat.Prime 41) := ⟨by decide⟩
+  exact card_pin_large_order_tests_of_trace_charts_of_prime (p := 41) s trace eigenvalue chart
+    meridianChart g R hcount
 
 end ExoticS4.Characters.Marking

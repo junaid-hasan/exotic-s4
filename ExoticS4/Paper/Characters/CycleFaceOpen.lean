@@ -1,8 +1,10 @@
-import ExoticS4.Paper.Characters.Marking
-import ExoticS4.Paper.Characters.Trace
-import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import ExoticS4.Paper.Characters.Marking
+public import ExoticS4.Paper.Characters.Trace
+public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Algebraic.Basic
 
 /-! # Open conditions on a face meeting a marking cycle
 
@@ -10,6 +12,8 @@ X 1471–1473, 1567–1594. In a meridian eigenbasis the two free trace coordina
 are the trace of a word matrix and its trace after multiplication by the cycle
 element. We vary the word at the generic residue pin.
 -/
+
+@[expose] public section
 
 open Matrix MvPolynomial
 open scoped Polynomial

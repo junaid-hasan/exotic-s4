@@ -1,10 +1,12 @@
-import ExoticS4.Paper.Characters.DistinctFieldPrescriptions
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-import Mathlib.RingTheory.Localization.AtPrime.Basic
-import TauCeti.Algebra.Polynomial.QuadraticDiscriminant
-import TauCeti.FieldTheory.Finite.GaloisZHat
-import TauCeti.FieldTheory.FunctionField.ConstantExtension.TensorProduct
-import TauCeti.FieldTheory.Galois.SemilinearDescent
+module
+
+public import ExoticS4.Paper.Characters.DistinctFieldPrescriptions
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import TauCeti.Algebra.Polynomial.QuadraticDiscriminant
+public import TauCeti.FieldTheory.Finite.GaloisZHat
+public import TauCeti.FieldTheory.FunctionField.ConstantExtension.TensorProduct
+public import TauCeti.FieldTheory.Galois.SemilinearDescent
 
 /-! # Specialization of the two free edges of a cycle pants face
 
@@ -12,6 +14,8 @@ X 1559–1577 and 1595–1603. Two tests over fields of odd degree over a
 single finite base field compare the same constant square class. The face
 has the normalized labels of `exists_word_on_cycleFace_open`.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 

@@ -1,7 +1,10 @@
-import ExoticS4.Lib.Algebra.PeripheralTrace
-import ExoticS4.Paper.Characters.FiniteProjectiveImage
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+module
+
+public import ExoticS4.Lib.Algebra.PeripheralTrace
+public import ExoticS4.Paper.Characters.FiniteProjectiveImage
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic
 
 /-! # The two side faces of a preassigned bar-03 vertex
 
@@ -9,6 +12,8 @@ For X 1559–1594 a fixed difference in a neighboring triangle may be regular
 nonsplit at the chosen finite point. A nonsingular binary quadratic still
 allows both remaining traces to be prescribed over the same odd finite field.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 

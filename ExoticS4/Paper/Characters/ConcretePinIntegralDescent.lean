@@ -1,6 +1,8 @@
-import ExoticS4.Paper.Characters.ConcreteMatchedPin
-import ExoticS4.Paper.Characters.RetainedIntegralRealization
-import ExoticS4.Paper.Characters.UnconditionalPinTests
+module
+
+public import ExoticS4.Paper.Characters.ConcreteMatchedPin
+public import ExoticS4.Paper.Characters.RetainedIntegralRealization
+public import ExoticS4.Paper.Characters.UnconditionalPinTests
 
 /-!
 # Common integral domain descent and mod-41 specialization of the concrete matched pin
@@ -30,6 +32,8 @@ and odd-degree projective test prescriptions (`UnconditionalPinTests`)
    `IntegralMatchedPin.exists_projective_prescriptions_mod_prime` specialize this directly to
    the six constituent zones and four shared meridians of an integral matched pin.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters
 
@@ -689,7 +693,7 @@ def IntegralMatchedPin.sharedMeridian {R : Type} [CommRing R] {B : BarGroups}
   ![M.ρ 0 (B.selfA 0 * B.selfB 0), M.ρ 0 (B.gluingMeridian 0),
     M.ρ 1 (B.selfA 1 * B.selfB 1), M.ρ 1 (B.gluingMeridian 1)]
 
-private theorem exists_zone_shared_words (B : BarGroups) :
+theorem exists_zone_shared_words (B : BarGroups) :
     ∃ (word : ∀ i : Fin 6, pinZoneGroup B i) (shared : Fin 6 → Fin 4),
       ∀ {R : Type} [CommRing R] (M : IntegralMatchedPin R B) (i : Fin 6),
         M.zoneRep i (word i) = M.sharedMeridian (shared i) := by

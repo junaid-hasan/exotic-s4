@@ -1,13 +1,19 @@
-import ExoticS4.Paper.DetectionComparison
-import ExoticS4.Paper.Characters.PeripheralSpecialization
-import ExoticS4.Paper.Characters.PresentedSatelliteDensity
-import ExoticS4.Paper.Characters.SatelliteRealization
-import ExoticS4.Lib.Algebra.IntegralMeridian
-import TauCeti.GroupTheory.Coprod.Finiteness
-import TauCeti.GroupTheory.PresentedGroup
+module
+
+public import ExoticS4.Paper.DetectionComparison
+public import ExoticS4.Paper.Characters.PeripheralSpecialization
+public import ExoticS4.Paper.Characters.PresentedSatelliteDensity
+public import ExoticS4.Paper.Characters.SatelliteRealization
+public import ExoticS4.Lib.Algebra.IntegralMeridian
+public import TauCeti.GroupTheory.Coprod.Finiteness
+public import TauCeti.GroupTheory.PresentedGroup
+import all ExoticS4.Paper.Characters.PeripheralSpecialization
+import all ExoticS4.Paper.Characters.SatelliteRealization
 
 /-! # One coefficient domain for the retained bar representations
 (X l.1195–1207, 1397–1405, 1624–1629). -/
+
+@[expose] public section
 
 open Matrix
 namespace ExoticS4.Characters

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.ConcretePinIntegralDescent
-import ExoticS4.Paper.Characters.UnconditionalCycleFace
+module
+
+public import ExoticS4.Paper.Characters.ConcretePinIntegralDescent
+public import ExoticS4.Paper.Characters.UnconditionalCycleFace
 
 /-!
 # Integral matched pins, principal-open localization, and cycle-face tests
@@ -29,6 +31,8 @@ lines 1397–1405, 1523–1603):
    theorems directly to the six constituent zone representations (`M.zoneRep`) and four shared
    meridians (`M.sharedMeridian`) of an integral matched pin.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 
@@ -102,7 +106,8 @@ theorem isFractionRing_localizationAway {A C : Type*} [CommRing A]
   exact IsFractionRing.isFractionRing_of_isLocalization (Submonoid.powers d)
     (Localization.Away d) C (powers_le_nonZeroDivisors hd)
 
-private noncomputable def liftAwayAlgHom {B A E : Type*} [CommRing B] [CommRing A] [Algebra B A]
+/-- Lift a `B`-algebra homomorphism `f : A →ₐ[B] E` inverting `s` to `Localization.Away s`. -/
+noncomputable def liftAwayAlgHom {B A E : Type*} [CommRing B] [CommRing A] [Algebra B A]
     [CommRing E] [Algebra B E] (s : A) (f : A →ₐ[B] E) (hs : IsUnit (f s)) :
     Localization.Away s →ₐ[B] E where
   toRingHom := IsLocalization.Away.lift s (g := f.toRingHom) hs

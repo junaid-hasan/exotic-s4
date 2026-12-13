@@ -1,11 +1,13 @@
-import Mathlib.GroupTheory.Goursat
-import Mathlib.GroupTheory.Subgroup.Simple
-import Mathlib.GroupTheory.Commutator.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.GroupTheory.Goursat
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # Group theory in the marking argument (Proposition 3.4 of the paper)
@@ -34,6 +36,8 @@ This file proves that group-theoretic statement.
 `PinProjectiveTests.lean` chooses such fields and uses the large-order tests to obtain
 the individual surjections.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 

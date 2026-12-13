@@ -1,16 +1,26 @@
-import ExoticS4.Paper.Characters.BombieriAuxiliary
-import ExoticS4.Paper.Characters.BombieriDescent
-import ExoticS4.Paper.Characters.BombieriTwists
-import ExoticS4.Paper.Characters.PinAffineLowerBound
-import Mathlib.FieldTheory.Finite.Extension
-import TauCeti.FieldTheory.Finite.Frobenius
-import TauCeti.FieldTheory.FunctionField.ConstantExtension.Fibre
-import TauCeti.FieldTheory.FunctionField.ConstantExtension.Genus.Basic
-import TauCeti.FieldTheory.FunctionField.ConstantExtension.TensorProduct
-import TauCeti.FieldTheory.FunctionField.Different.Divisor
-import TauCeti.FieldTheory.FunctionField.Place.Extension.Inertia
-import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
-import TauCeti.FieldTheory.FunctionField.SeparablyGenerated
+module
+
+public import ExoticS4.Paper.Characters.BombieriAuxiliary
+public import ExoticS4.Paper.Characters.BombieriDescent
+public import ExoticS4.Paper.Characters.BombieriTwists
+public import ExoticS4.Paper.Characters.PinAffineLowerBound
+public import Mathlib.FieldTheory.Finite.Extension
+public import TauCeti.FieldTheory.Finite.Frobenius
+public import TauCeti.FieldTheory.FunctionField.ConstantExtension.Fibre
+public import TauCeti.FieldTheory.FunctionField.ConstantExtension.Genus.Basic
+public import TauCeti.FieldTheory.FunctionField.ConstantExtension.TensorProduct
+public import TauCeti.FieldTheory.FunctionField.Different.Divisor
+public import TauCeti.FieldTheory.FunctionField.Place.Extension.Inertia
+public import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
+public import TauCeti.FieldTheory.FunctionField.SeparablyGenerated
+import all ExoticS4.Paper.Characters.BombieriTwists
+import all TauCeti.FieldTheory.FunctionField.Place.Basic
+import all TauCeti.FieldTheory.FunctionField.Place.Degree
+import all TauCeti.FieldTheory.FunctionField.Place.Map
+import all TauCeti.FieldTheory.FunctionField.Place.Equiv
+import all TauCeti.FieldTheory.FunctionField.Place.ConstantField
+import all TauCeti.FieldTheory.FunctionField.Place.Extension.Basic
+import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # Bombieri's Hasse–Weil lower bound for curves over finite fields
@@ -23,6 +33,8 @@ geometrically integral algebraic function field over a finite field, and deduce
 
 Reference: E. Bombieri, *Counting points on curves over finite fields*, §II–III.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Bombieri
 
@@ -805,7 +817,8 @@ private theorem card_twistPairs_le_mul_card_image [Finite L]
     have hconj₀ : u₀⁻¹ * σ i₀ * u₀ = γ := (Finset.mem_filter.mp h₀).2
     have hDcard : Nat.card ((Q i₀).integers.decompositionSubgroup K) = orderOf γ := by
       rw [← hσzpow i₀, Nat.card_zpowers]
-      exact (isConj_iff.mpr ⟨u₀⁻¹, by simpa using hconj₀⟩).orderOf_eq
+      simpa only [← hconj₀, MulAut.conj_apply, inv_inv] using
+        ((MulAut.conj u₀⁻¹).orderOf_eq (σ i₀)).symm
     let fib := Aγ.filter fun x ↦ toQL x = toQL (i₀, u₀)
     have hfib_le : fib.card ≤ Nat.card ((Q i₀).integers.decompositionSubgroup K) := by
       let Dset : Finset (M ≃ₐ[K] M) := ((Q i₀).integers.decompositionSubgroup K : Set _).toFinset
@@ -953,7 +966,9 @@ private theorem twistCount_le_of_constRestrict_eq_frobenius [Fintype E] [Finite 
     have hconj : u⁻¹ * σ i * u = γ := (Finset.mem_filter.mp hmem).2
     have hdegQ : (u⁻¹ • Q i).degree = n := by
       rw [Place.degree_smul, ← hσord i]
-      exact (isConj_iff.mpr ⟨u⁻¹, by simpa using hconj⟩).orderOf_eq
+      change orderOf (σ i) = orderOf γ
+      simpa only [← hconj, MulAut.conj_apply, inv_inv] using
+        ((MulAut.conj u⁻¹).orderOf_eq (σ i)).symm
     have hdegQL : (toQL (i, u)).degree = r := by
       have hm := degree_constantsEquiv_mul (E := E) (L := L) hM (u⁻¹ • Q i)
       rw [hdegQ, ← hmr] at hm

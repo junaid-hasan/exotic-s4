@@ -1,9 +1,11 @@
-import ExoticS4.Paper.Characters.ConcretePinIntegralCycleFace
-import ExoticS4.Paper.Characters.Galois
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.RingTheory.Ideal.GoingUp
-import Mathlib.RingTheory.Polynomial.Content
+module
+
+public import ExoticS4.Paper.Characters.ConcretePinIntegralCycleFace
+public import ExoticS4.Paper.Characters.Galois
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.Polynomial.Content
 
 /-!
 # Multiquadratic Galois independence, three-test cycle faces, and characteristic-zero reduction
@@ -44,6 +46,8 @@ wiring `ExoticS4.Characters.Galois.eq_zero_of_distinct_characters` and
    discriminants with transcendental squared traces) implies the exact `NarrowMarking.independent`
    condition `∀ e : Fin 3 → ℤ, e ≠ 0 → ¬ IsAlgebraic ℚ (∏ i, r i ^ e i)`.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 open scoped MatrixGroups IntermediateField

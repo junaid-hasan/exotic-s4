@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Paper.Characters.ConcreteMatchedPin
 public import ExoticS4.Paper.Characters.ConcretePinExternalRigidity
+public import ExoticS4.Paper.Characters.PolygonTraceIndependence
 
 /-!
 # Arbitrarily large two-prime rigid matched pins (I.19 and Proposition 3.2)
@@ -99,34 +100,66 @@ theorem exists_jInvariant_deg36_poly_over (k : Type) [Field k] [CharZero k] :
 private theorem exists_two_prime_knot_data_in_open (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     let k₀ := AlgebraicClosure ℚ
-    let K₀ := DoubleTwist.SpecializationField (DoubleTwist.SpecializationField k₀)
+    let A := DoubleTwist.SpecializationField k₀
+    let K₀ := DoubleTwist.SpecializationField A
     ∃ (p₁ p₂ : ℕ), p₁.Prime ∧ p₂.Prime ∧ N ≤ p₁ ∧ 5 ≤ p₁ ∧ p₁ < p₂ ∧
-      ∃ (rep₁ : DoubleTwist.PeripheralRepresentation K₀ (-(2 * p₁ : ℕ)) 1)
-        (rep₂ : DoubleTwist.PeripheralRepresentation K₀ (-(2 * p₂ : ℕ)) 1) (q Q : K₀),
+      ∃ (rep₁ : DoubleTwist.PeripheralRepresentation A (-(2 * p₁ : ℕ)) 1)
+        (rep₂ : DoubleTwist.PeripheralRepresentation K₀ (-(2 * p₂ : ℕ)) 1)
+        (q₁ : A) (Q : K₀),
         Transcendental k₀ (tr (DoubleTwist.w rep₁.u rep₁.v)) ∧
-        Transcendental k₀ (tr (DoubleTwist.w rep₂.u rep₂.v)) ∧
-        q ≠ 0 ∧ q ^ 2 ≠ 1 ∧ q + q⁻¹ = rep₁.point.1 ∧
+        Transcendental A (tr (DoubleTwist.w rep₂.u rep₂.v)) ∧
+        q₁ ≠ 0 ∧ q₁ ^ 2 ≠ 1 ∧ q₁ + q₁⁻¹ = rep₁.point.1 ∧
         Q ≠ 0 ∧ Q ^ 2 ≠ 1 ∧ Q + Q⁻¹ = rep₂.point.1 ∧
         rep₁.point.1 ≠ 0 ∧ rep₂.point.1 ≠ 0 ∧
         rep₁.point.1 ^ 2 ≠ 4 ∧ rep₂.point.1 ^ 2 ≠ 4 ∧
-        max (External.jInvariant q Q rep₁.h rep₂.h).num.natDegree
-          (External.jInvariant q Q rep₁.h rep₂.h).denom.natDegree = 36 ∧
-        MvPolynomial.aeval ![rep₁.point.1, rep₂.point.1, rep₁.h, rep₂.h] P ≠ 0 := by
+        rep₁.h * (rep₁.point.1 ^ 2 - 4) + 1 ≠ 0 ∧
+        max (External.jInvariant (algebraMap A K₀ q₁) Q
+            (algebraMap A K₀ rep₁.h) rep₂.h).num.natDegree
+          (External.jInvariant (algebraMap A K₀ q₁) Q
+            (algebraMap A K₀ rep₁.h) rep₂.h).denom.natDegree = 36 ∧
+        MvPolynomial.aeval ![algebraMap A K₀ rep₁.point.1, rep₂.point.1,
+          algebraMap A K₀ rep₁.h, rep₂.h] P ≠ 0 := by
   let k₀ := AlgebraicClosure ℚ
+  let A := DoubleTwist.SpecializationField k₀
+  let K₀ := DoubleTwist.SpecializationField A
   obtain ⟨P₀, hP₀, hopen⟩ := exists_jInvariant_deg36_poly_over k₀
+  let P₁ : MvPolynomial (Fin 4) k₀ :=
+    MvPolynomial.X 2 * (MvPolynomial.X 0 ^ 2 - 4) + 1
+  have hP₁ : P₁ ≠ 0 := by
+    intro h0
+    have h1 := congrArg (MvPolynomial.aeval (0 : Fin 4 → k₀)) h0
+    simp [P₁] at h1
   obtain ⟨p₁, p₂, hp₁, hp₂, hN, hp₁5, hp12, rep₁, rep₂, hW₁, hW₂, hprod⟩ :=
-    DoubleTwist.exists_two_prime_genericRepresentations (k := k₀) N (fun p => -(2 * p : ℕ))
-      (fun _ => 1) (fun p => Or.inr (by simp)) (fun _ _ _ => one_ne_zero)
-      (P * P₀) (mul_ne_zero hP hP₀)
-  let K₀ := DoubleTwist.SpecializationField (DoubleTwist.SpecializationField k₀)
+    DoubleTwist.exists_two_prime_genericRepresentations_tower (k := k₀) N
+      (fun p => -(2 * p : ℕ)) (fun _ => 1) (fun p => Or.inr (by simp))
+      (fun _ _ _ => one_ne_zero) ((P * P₀) * P₁) (mul_ne_zero (mul_ne_zero hP hP₀) hP₁)
+  have : CharZero A := charZero_of_injective_algebraMap (algebraMap k₀ A).injective
   have : CharZero K₀ := charZero_of_injective_algebraMap (algebraMap k₀ K₀).injective
-  rw [map_mul] at hprod
-  obtain ⟨hc_ne, hC_ne, hc4, hC4, _, _, hj⟩ :=
-    hopen K₀ rep₁.point.1 rep₂.point.1 rep₁.h rep₂.h (right_ne_zero_of_mul hprod)
-  obtain ⟨q, hq, hq1, hqc⟩ := DoubleTwist.exists_eigenvalue_of_trace hc4
+  rw [map_mul, map_mul] at hprod
+  have hP_ne := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
+  have hP₀_ne := right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
+  have hP₁_ne := right_ne_zero_of_mul hprod
+  obtain ⟨hc_neK, hC_ne, hc4K, hC4, _, _, hj⟩ :=
+    hopen K₀ (algebraMap A K₀ rep₁.point.1) rep₂.point.1 (algebraMap A K₀ rep₁.h) rep₂.h hP₀_ne
+  have hc_ne : rep₁.point.1 ≠ 0 := fun h0 => hc_neK (by rw [h0, map_zero])
+  have hc4 : rep₁.point.1 ^ 2 ≠ 4 := fun h0 => hc4K (by rw [← map_pow, h0, map_ofNat])
+  have hhc : rep₁.h * (rep₁.point.1 ^ 2 - 4) + 1 ≠ 0 := by
+    intro h0
+    apply hP₁_ne
+    have hval : MvPolynomial.aeval ![algebraMap A K₀ rep₁.point.1, rep₂.point.1,
+        algebraMap A K₀ rep₁.h, rep₂.h] P₁ =
+        algebraMap A K₀ (rep₁.h * (rep₁.point.1 ^ 2 - 4) + 1) := by
+      simp [P₁, map_ofNat]
+    change MvPolynomial.aeval ![algebraMap A K₀ rep₁.point.1, rep₂.point.1,
+      algebraMap A K₀ rep₁.h, rep₂.h] P₁ = 0
+    rw [hval, h0, map_zero]
+  obtain ⟨q₁, hq₁, hq₁1, hq₁c⟩ := DoubleTwist.exists_eigenvalue_of_trace hc4
   obtain ⟨Q, hQ, hQ1, hQC⟩ := DoubleTwist.exists_eigenvalue_of_trace hC4
-  exact ⟨p₁, p₂, hp₁, hp₂, hN, hp₁5, hp12, rep₁, rep₂, q, Q, hW₁, hW₂, hq, hq1, hqc, hQ, hQ1,
-    hQC, hc_ne, hC_ne, hc4, hC4, (hj q Q hq hQ hqc hQC).2.2, left_ne_zero_of_mul hprod⟩
+  have hqK : algebraMap A K₀ q₁ ≠ 0 := (map_ne_zero (algebraMap A K₀)).mpr hq₁
+  have hqKc : algebraMap A K₀ q₁ + (algebraMap A K₀ q₁)⁻¹ = algebraMap A K₀ rep₁.point.1 := by
+    rw [← map_inv₀, ← map_add, hq₁c]
+  exact ⟨p₁, p₂, hp₁, hp₂, hN, hp₁5, hp12, rep₁, rep₂, q₁, Q, hW₁, hW₂, hq₁, hq₁1, hq₁c,
+    hQ, hQ1, hQC, hc_ne, hC_ne, hc4, hC4, hhc, (hj _ Q hqK hQ hqKc hQC).2.2, hP_ne⟩
 
 end Degree36Open
 
@@ -544,7 +577,11 @@ private theorem cert_second_conic_identities {K : Type*} [Field K] {q Q h H' T U
 
 private structure GenericConicPoint (K₀ K : Type) [Field K₀] [Field K] [Algebra K₀ K]
     (q Q h H' : K₀) where
-  (x y X Y Z : K)
+  (x y X Y Z T : K)
+  T_trans : Transcendental K₀ T
+  x_cert : x = Certificate.x (algebraMap K₀ K q) (algebraMap K₀ K h) T
+  y_cert : y = Certificate.y (algebraMap K₀ K q) (algebraMap K₀ K h) T
+  X_trans_T : Transcendental (IntermediateField.adjoin K₀ ({T} : Set K)) X
   eqs : MatchingEquations (algebraMap K₀ K (Certificate.tr q)) (algebraMap K₀ K h)
     (algebraMap K₀ K (Certificate.tr Q)) (algebraMap K₀ K H') x y X Y Z
   trans : ∀ i : Fin 4, Transcendental K₀ (![x, y, X, Y] i)
@@ -658,8 +695,34 @@ private theorem exists_generic_conic_point {K₀ : Type} [Field K₀] [CharZero 
     rw [← ha₄_map, ← ha₃_map, ← ha₂_map, ← ha₁_map, ← ha₀_map]; exact hUZ.symm
   have htr_q : ι₀ (Certificate.tr q) = Certificate.tr qK := by simp [Certificate.tr, qK]
   have htr_Q : ι₀ (Certificate.tr Q) = Certificate.tr QK := by simp [Certificate.tr, QK]
-  refine ⟨⟨x, y, X, Y, Z, by rw [htr_q, htr_Q]; exact ⟨hmatched.first, hmatched.second,
-      hmatched.third⟩, fun i => by
+  have hX_trans_T : Transcendental (IntermediateField.adjoin K₀ ({T} : Set K)) X := by
+    let L₁ := IntermediateField.adjoin K₀ ({T} : Set K)
+    have hL₁_le : L₁ ≤ (IsScalarTower.toAlgHom K₀ K₁ K).fieldRange :=
+      IntermediateField.adjoin_le_iff.mpr (by
+        intro z hz; rw [Set.mem_singleton_iff.mp hz]; exact ⟨T₁, rfl⟩)
+    let eK₁ : K₁ ≃ₐ[K₀] (IsScalarTower.toAlgHom K₀ K₁ K).fieldRange :=
+      AlgEquiv.ofInjectiveField (IsScalarTower.toAlgHom K₀ K₁ K)
+    let lift : L₁ →+* K₁ := eK₁.symm.toRingHom.comp
+      { toFun := fun z => ⟨z.val, hL₁_le z.property⟩
+        map_one' := rfl
+        map_mul' := fun _ _ => rfl
+        map_zero' := rfl
+        map_add' := fun _ _ => rfl }
+    have hlift_inj : Function.Injective lift :=
+      eK₁.symm.injective.comp fun _ _ h =>
+        Subtype.ext (congrArg (Subtype.val : (IsScalarTower.toAlgHom K₀ K₁ K).fieldRange → K) h)
+    have hlift_eq (z : L₁) : ι₁ (lift z) = z.val := by
+      have := congrArg Subtype.val (eK₁.apply_symm_apply ⟨z.val, hL₁_le z.property⟩)
+      exact this
+    rintro ⟨p, hp0, hp⟩
+    refine hX_trans₁ ⟨p.map lift, (Polynomial.map_ne_zero_iff hlift_inj).mpr hp0, ?_⟩
+    rw [Polynomial.aeval_def, Polynomial.eval₂_map]
+    have hcomp : ι₁.comp lift = algebraMap L₁ K := RingHom.ext hlift_eq
+    change Polynomial.eval₂ (ι₁.comp lift) X p = 0
+    rw [hcomp]
+    exact hp
+  refine ⟨⟨x, y, X, Y, Z, T, hT_trans, rfl, rfl, hX_trans_T,
+      by rw [htr_q, htr_Q]; exact ⟨hmatched.first, hmatched.second, hmatched.third⟩, fun i => by
     fin_cases i
     · exact hx_trans
     · exact hy_trans
@@ -824,7 +887,12 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
       (companionAxis p₂ * companionB p₂ * (companionAxis p₂)⁻¹ * (companionB p₂)⁻¹))) ≠ 2) :
     ∃ pin : MatchedPinData K (satelliteBarGroups p₁ p₂ hp₁ hp₂), pin.Rigid ∧
       pin.c = algebraMap K₀ K (Certificate.tr q) ∧ pin.C = algebraMap K₀ K (Certificate.tr Q) ∧
-      pin.h = algebraMap K₀ K h₀ ∧ pin.H' = algebraMap K₀ K H₀ := by
+      pin.h = algebraMap K₀ K h₀ ∧ pin.H' = algebraMap K₀ K H₀ ∧
+      pin.x = pt.x ∧ pin.y = pt.y ∧ pin.X = pt.X ∧ pin.Y = pt.Y ∧
+      tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) =
+        tr (σ₁ (satelliteGluingMeridian p₁)) ∧
+      tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) =
+        tr (σ₂ (satelliteGluingMeridian p₂)) := by
   have h2K : (2 : K) ≠ 0 := by norm_num
   let c := algebraMap K₀ K (Certificate.tr q); let C := algebraMap K₀ K (Certificate.tr Q)
   let h := algebraMap K₀ K h₀; let H' := algebraMap K₀ K H₀
@@ -940,7 +1008,8 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
     (MatchedPoint.satelliteBarGroups_handle_external p₁ p₂ hp₁ hp₂)
     hq hQ hdeg36 ⟨rfl, rfl, rfl, rfl⟩ pt.indep
     ⟨(pt.trans 0).ne_zero, (pt.trans 1).ne_zero, (pt.trans 2).ne_zero, (pt.trans 3).ne_zero,
-      hc_ne, hC_ne⟩ ?_ ?_, rfl, rfl, rfl, rfl⟩
+      hc_ne, hC_ne⟩ ?_ ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    congrArg tr (hρ₀_knot _), congrArg tr (hρ₁_knot _)⟩
   · intro i; fin_cases i
     · change tr (ρ₀ (QuotientGroup.mk (Monoid.Coprod.inr (satelliteLinkHom p₁ _)))) ≠ 2
       rw [hρ₀_knot]; exact hσ₁_link
@@ -952,26 +1021,138 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
     · change tr (ρ₁ (QuotientGroup.mk (Monoid.Coprod.inr (satelliteCompanionHom p₂ _)))) ≠ 2
       rw [hρ₁_knot]; exact hσ₂_comp
 
-/-- Core two-prime rigid matched pin construction in the explicit tower `TwoPrimePinField`. -/
+private theorem twoPrimePin_polygon_indep
+    {p₁ p₂ : ℕ}
+    (rep₁A : DoubleTwist.PeripheralRepresentation
+      (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) (-(2 * p₁ : ℕ)) 1)
+    (rep₂ : DoubleTwist.PeripheralRepresentation TwoPrimeKnotField (-(2 * p₂ : ℕ)) 1)
+    {q₁ : DoubleTwist.SpecializationField (AlgebraicClosure ℚ)} {Q : TwoPrimeKnotField}
+    (hq₁ : q₁ ≠ 0) (hq₁1 : q₁ ^ 2 ≠ 1)
+    (hcA_trans : Transcendental (AlgebraicClosure ℚ) rep₁A.point.1)
+    (hcA4 : rep₁A.point.1 ^ 2 ≠ 4) (hhcA : rep₁A.h * (rep₁A.point.1 ^ 2 - 4) + 1 ≠ 0)
+    (hCK_trans : Transcendental (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) rep₂.point.1)
+    (hC₀4 : rep₂.point.1 ^ 2 ≠ 4)
+    (hqc : algebraMap (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) TwoPrimeKnotField q₁ +
+      (algebraMap (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) TwoPrimeKnotField q₁)⁻¹ =
+      algebraMap (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) TwoPrimeKnotField
+        rep₁A.point.1)
+    (hQC : Q + Q⁻¹ = rep₂.point.1)
+    (pt : GenericConicPoint TwoPrimeKnotField TwoPrimePinField
+      (algebraMap (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) TwoPrimeKnotField q₁) Q
+      (algebraMap (DoubleTwist.SpecializationField (AlgebraicClosure ℚ)) TwoPrimeKnotField rep₁A.h)
+      rep₂.h) :
+    AlgebraicIndependent (AlgebraicClosure ℚ) ![pt.x, pt.y, pt.X, pt.Y] := by
+  let k₀ := AlgebraicClosure ℚ
+  let A := DoubleTwist.SpecializationField k₀
+  let K₀ := TwoPrimeKnotField
+  let K := TwoPrimePinField
+  let ι₀ : K₀ →+* K := algebraMap K₀ K
+  have : CharZero A := charZero_of_injective_algebraMap (algebraMap k₀ A).injective
+  have : CharZero K₀ := charZero_of_injective_algebraMap (algebraMap k₀ K₀).injective
+  have : CharZero K := charZero_of_injective_algebraMap (RingHom.injective ι₀)
+  have : IsScalarTower A K₀ (RatFunc K₀) := isScalarTower_ratFunc
+  have : IsScalarTower A K₀ (RatFunc (RatFunc K₀)) :=
+    ⟨fun a b c => c.induction_on' fun p q _ => by
+      rw [← RatFunc.mk_smul, ← RatFunc.mk_smul, ← RatFunc.mk_smul, smul_assoc]⟩
+  have : IsScalarTower A K₀ K := isScalarTower_algClosure
+  have : IsScalarTower k₀ A K := IsScalarTower.of_algebraMap_eq fun a => by
+    rw [IsScalarTower.algebraMap_apply k₀ K₀ K, IsScalarTower.algebraMap_apply k₀ A K₀,
+      ← IsScalarTower.algebraMap_apply A K₀ K]
+  let M := IntermediateField.adjoin A ({pt.T} : Set K)
+  let TM : M := ⟨pt.T, IntermediateField.mem_adjoin_simple_self A pt.T⟩
+  let qM : M := algebraMap A M q₁
+  let hM : M := algebraMap A M rep₁A.h
+  have hqM : qM ≠ 0 := (map_ne_zero (algebraMap A M)).mpr hq₁
+  have hqM1 : qM ^ 2 ≠ 1 := fun e => hq₁1 ((algebraMap A M).injective (by
+    simpa [qM, map_pow, map_one] using e))
+  have hqeqM : M.val qM = ι₀ (algebraMap A K₀ q₁) :=
+    IsScalarTower.algebraMap_apply A K₀ K q₁
+  have hheqM : M.val hM = ι₀ (algebraMap A K₀ rep₁A.h) :=
+    IsScalarTower.algebraMap_apply A K₀ K rep₁A.h
+  have hx_mem : pt.x ∈ M := by
+    let xM : M := Certificate.x qM hM TM
+    have hx_eqM : (xM : K) = pt.x := by
+      change M.val.toRingHom (Certificate.x qM hM TM) = pt.x
+      rw [← cert_map_x M.val.toRingHom hqM hqM1, pt.x_cert]
+      exact congrArg (fun a => Certificate.x a _ _) hqeqM |>.trans
+        (congrArg (fun b => Certificate.x _ b _) hheqM)
+    rw [← hx_eqM]
+    exact xM.property
+  have hy_mem : pt.y ∈ M := by
+    let yM : M := Certificate.y qM hM TM
+    have hy_eqM : (yM : K) = pt.y := by
+      change M.val.toRingHom (Certificate.y qM hM TM) = pt.y
+      rw [← cert_map_y M.val.toRingHom hqM hqM1, pt.y_cert]
+      exact congrArg (fun a => Certificate.y a _ _) hqeqM |>.trans
+        (congrArg (fun b => Certificate.y _ b _) hheqM)
+    rw [← hy_eqM]
+    exact yM.property
+  have hheqK : algebraMap A K rep₁A.h = ι₀ (algebraMap A K₀ rep₁A.h) := hheqM
+  have hceqK : algebraMap A K rep₁A.point.1 =
+      ι₀ (Certificate.tr (algebraMap A K₀ q₁)) := by
+    rw [show Certificate.tr (algebraMap A K₀ q₁) = algebraMap A K₀ rep₁A.point.1 from hqc]
+    exact IsScalarTower.algebraMap_apply A K₀ K rep₁A.point.1
+  have hCeqK : ι₀ rep₂.point.1 = ι₀ (Certificate.tr Q) := (congrArg ι₀ hQC).symm
+  exact algebraicIndependent_of_matched_conics_tower (F := k₀) (A := A) (K₀ := K₀) (K := K)
+    (by norm_num : (2 : A) ≠ 0) hcA_trans hcA4 rep₁A.nonzero hhcA hCK_trans hC₀4 rep₂.nonzero
+    pt.T_trans hx_mem hy_mem (pt.trans 0) (pt.trans 1) pt.X_trans_T
+    (by rw [hheqK, hceqK]; exact pt.eqs.first)
+    (by rw [hCeqK]; exact pt.eqs.second)
+
+/-- Core two-prime rigid matched pin construction in the explicit tower `TwoPrimePinField`,
+together with algebraic independence of the four ordinary polygon traces `![x, y, X, Y]` over `ℚ`
+(Proposition 3.2(1), paper X lines 1158–1159, 1190–1194) and transcendence of all four shared
+meridian squared traces over `ℚ`. -/
 theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
       (_ : CharZero TwoPrimePinField) (_ : Algebra (AlgebraicClosure ℚ) TwoPrimePinField)
       (pin : MatchedPinData TwoPrimePinField (satelliteBarGroups p₁ p₂ hp₁ hp₂)),
       p₁.Prime ∧ p₂.Prime ∧ N ≤ p₁ ∧ 5 ≤ p₁ ∧ p₁ < p₂ ∧
-      pin.Rigid ∧ MvPolynomial.aeval ![pin.c, pin.C, pin.h, pin.H'] P ≠ 0 := by
+      pin.Rigid ∧ MvPolynomial.aeval ![pin.c, pin.C, pin.h, pin.H'] P ≠ 0 ∧
+      AlgebraicIndependent ℚ ![pin.x, pin.y, pin.X, pin.Y] ∧
+      Transcendental ℚ (pin.c ^ 2) ∧
+      Transcendental ℚ
+        (tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) ^ 2) ∧
+      Transcendental ℚ (pin.C ^ 2) ∧
+      Transcendental ℚ
+        (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) := by
   let k₀ := AlgebraicClosure ℚ
-  let K₀ := DoubleTwist.SpecializationField (DoubleTwist.SpecializationField k₀)
+  let A := DoubleTwist.SpecializationField k₀
+  let K₀ := DoubleTwist.SpecializationField A
+  have : CharZero A := charZero_of_injective_algebraMap (algebraMap k₀ A).injective
   have : CharZero K₀ := charZero_of_injective_algebraMap (algebraMap k₀ K₀).injective
-  obtain ⟨p₁, p₂, hp₁_p, hp₂_p, hN, hp₁5, hp12, rep₁, rep₂, q, Q,
-    hW₁₀, hW₂₀, hq, hq1, hqc, hQ, hQ1, hQC, hc₀_ne, hC₀_ne, hc₀4, hC₀4, hdeg36, hP₀⟩ :=
+  obtain ⟨p₁, p₂, hp₁_p, hp₂_p, hN, hp₁5, hp12, rep₁A, rep₂, q₁, Q,
+    hW₁A, hW₂A, hq₁, hq₁1, hq₁c, hQ, hQ1, hQC, hcA_ne, hC₀_ne, hcA4, hC₀4, hhcA, hdeg36, hP₀⟩ :=
     exists_two_prime_knot_data_in_open N P hP
   have hp₁ : Odd p₁ := hp₁_p.odd_of_ne_two (by omega)
   have hp₂ : Odd p₂ := hp₂_p.odd_of_ne_two (by omega)
+  let rep₁ := rep₁A.map (algebraMap A K₀)
+  let q : K₀ := algebraMap A K₀ q₁
+  have hq : q ≠ 0 := (map_ne_zero (algebraMap A K₀)).mpr hq₁
+  have hq1 : q ^ 2 ≠ 1 := fun e => hq₁1 ((algebraMap A K₀).injective (by
+    simpa [q, map_pow, map_one] using e))
+  have hqc : q + q⁻¹ = rep₁.point.1 := by
+    rw [DoubleTwist.PeripheralRepresentation.map_point]
+    simpa [q, map_add, map_inv₀] using congrArg (algebraMap A K₀) hq₁c
+  have hc₀_ne : rep₁.point.1 ≠ 0 := by
+    rw [DoubleTwist.PeripheralRepresentation.map_point]
+    exact (map_ne_zero (algebraMap A K₀)).mpr hcA_ne
+  have hc₀4 : rep₁.point.1 ^ 2 ≠ 4 := by
+    rw [DoubleTwist.PeripheralRepresentation.map_point]
+    exact fun e => hcA4 ((algebraMap A K₀).injective (by simpa [map_pow, map_ofNat] using e))
+  have hW₁₀ : Transcendental k₀ (tr (DoubleTwist.w rep₁.u rep₁.v)) := by
+    rw [DoubleTwist.PeripheralRepresentation.map_wordTrace]
+    exact (transcendental_algebraMap_iff (algebraMap A K₀).injective).mpr hW₁A
+  have hW₂₀ : Transcendental k₀ (tr (DoubleTwist.w rep₂.u rep₂.v)) :=
+    hW₂A.restrictScalars (algebraMap k₀ A).injective
   let K := AlgebraicClosure (RatFunc (RatFunc K₀))
   let ι₀ : K₀ →+* K := algebraMap K₀ K
   have hι₀_inj : Function.Injective ι₀ := RingHom.injective ι₀
   have : CharZero K := charZero_of_injective_algebraMap hι₀_inj
+  have hrep₁_hA : rep₁.h = algebraMap A K₀ rep₁A.h := by
+    simpa [DoubleTwist.PeripheralRepresentation.point, rep₁] using
+      congrArg Prod.snd (rep₁A.map_point (algebraMap A K₀))
   obtain ⟨pt⟩ := exists_generic_conic_point hq hq1 hQ hQ1 rep₁.nonzero rep₂.nonzero
   let rep₁K := rep₁.map ι₀; let rep₂K := rep₂.map ι₀
   have hW₁ : Transcendental k₀ (tr (DoubleTwist.w rep₁K.u rep₁K.v)) := by
@@ -998,48 +1179,116 @@ theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
       congrArg Prod.snd (rep₂.map_point ι₀)
   have hc_tr : ι₀ (Certificate.tr q) = ι₀ rep₁.point.1 := congrArg ι₀ hqc
   have hC_tr : ι₀ (Certificate.tr Q) = ι₀ rep₂.point.1 := congrArg ι₀ hQC
-  obtain ⟨pin, hrigid, hpc, hpC, hph, hpH⟩ := exists_rigid_pin_of_satellites hp₁ hp₂ hp₁5 hp12 hq hQ
-    (by change ι₀ (Certificate.tr q) ≠ 0; rw [hc_tr]; exact (map_ne_zero ι₀).mpr hc₀_ne)
-    (by change ι₀ (Certificate.tr Q) ≠ 0; rw [hC_tr]; exact (map_ne_zero ι₀).mpr hC₀_ne)
-    (by change ι₀ (Certificate.tr q) ^ 2 ≠ 4; rw [hc_tr]; exact fun e =>
-        hc₀4 (ι₀.injective (by simpa [map_pow, map_ofNat] using e)))
-    (by change ι₀ (Certificate.tr Q) ^ 2 ≠ 4; rw [hC_tr]; exact fun e =>
-        hC₀4 (ι₀.injective (by simpa [map_pow, map_ofNat] using e)))
-    ((map_ne_zero ι₀).mpr rep₁.nonzero) ((map_ne_zero ι₀).mpr rep₂.nonzero)
-    hdeg36 pt σ₁ σ₂
-    (by rw [hσ₁_mer]; exact hrep₁_tr) (by rw [hσ₂_mer]; exact hrep₂_tr)
-    (by change ι₀ rep₁.h * (ι₀ (Certificate.tr q) ^ 2 - 4) = _;
-        rw [← hrep₁_h, ← hrep₁_tr]; exact hσ₁_h)
-    (by change ι₀ rep₂.h * (ι₀ (Certificate.tr Q) ^ 2 - 4) = _;
-        rw [← hrep₂_h, ← hrep₂_tr]; exact hσ₂_h)
-    (by rw [hσ₁_gl]; exact fun e =>
-        hW₁ (IsAlgebraic.of_pow (by decide : 0 < 2) (by rw [e]; exact isAlgebraic_natCast 4)))
-    (by rw [hσ₂_gl]; exact fun e =>
-        hW₂ (IsAlgebraic.of_pow (by decide : 0 < 2) (by rw [e]; exact isAlgebraic_natCast 4)))
-    hσ₁_Ld hσ₂_Ld hσ₁_Td hσ₂_Td
-    (by simp only [map_mul, map_inv]
-        change tr (σ₁ (satelliteMeridian p₁) * σ₁ (satelliteLinkHom p₁ LinkGroup.v) *
-          (σ₁ (satelliteMeridian p₁))⁻¹ * (σ₁ (satelliteLinkHom p₁ LinkGroup.v))⁻¹) ≠ 2
-        rw [hσ₁_mer, hσ₁_v]; exact rep₁K.irreducible)
-    (by simp only [map_mul, map_inv]
-        change tr (σ₂ (satelliteMeridian p₂) * σ₂ (satelliteLinkHom p₂ LinkGroup.v) *
-          (σ₂ (satelliteMeridian p₂))⁻¹ * (σ₂ (satelliteLinkHom p₂ LinkGroup.v))⁻¹) ≠ 2
-        rw [hσ₂_mer, hσ₂_v]; exact rep₂K.irreducible)
-    hσ₁_comp hσ₂_comp
+  obtain ⟨pin, hrigid, hpc, hpC, hph, hpH, hpx, hpy, hpX, hpY, hpgl0, hpgl1⟩ :=
+    exists_rigid_pin_of_satellites hp₁ hp₂ hp₁5 hp12 hq hQ
+      (by change ι₀ (Certificate.tr q) ≠ 0; rw [hc_tr]; exact (map_ne_zero ι₀).mpr hc₀_ne)
+      (by change ι₀ (Certificate.tr Q) ≠ 0; rw [hC_tr]; exact (map_ne_zero ι₀).mpr hC₀_ne)
+      (by change ι₀ (Certificate.tr q) ^ 2 ≠ 4; rw [hc_tr]; exact fun e =>
+          hc₀4 (ι₀.injective (by simpa [map_pow, map_ofNat] using e)))
+      (by change ι₀ (Certificate.tr Q) ^ 2 ≠ 4; rw [hC_tr]; exact fun e =>
+          hC₀4 (ι₀.injective (by simpa [map_pow, map_ofNat] using e)))
+      ((map_ne_zero ι₀).mpr rep₁.nonzero) ((map_ne_zero ι₀).mpr rep₂.nonzero)
+      (by simpa [q, hrep₁_hA] using hdeg36) pt σ₁ σ₂
+      (by rw [hσ₁_mer]; exact hrep₁_tr) (by rw [hσ₂_mer]; exact hrep₂_tr)
+      (by change ι₀ rep₁.h * (ι₀ (Certificate.tr q) ^ 2 - 4) = _;
+          rw [← hrep₁_h, ← hrep₁_tr]; exact hσ₁_h)
+      (by change ι₀ rep₂.h * (ι₀ (Certificate.tr Q) ^ 2 - 4) = _;
+          rw [← hrep₂_h, ← hrep₂_tr]; exact hσ₂_h)
+      (by rw [hσ₁_gl]; exact fun e =>
+          hW₁ (IsAlgebraic.of_pow (by decide : 0 < 2) (by rw [e]; exact isAlgebraic_natCast 4)))
+      (by rw [hσ₂_gl]; exact fun e =>
+          hW₂ (IsAlgebraic.of_pow (by decide : 0 < 2) (by rw [e]; exact isAlgebraic_natCast 4)))
+      hσ₁_Ld hσ₂_Ld hσ₁_Td hσ₂_Td
+      (by simp only [map_mul, map_inv]
+          change tr (σ₁ (satelliteMeridian p₁) * σ₁ (satelliteLinkHom p₁ LinkGroup.v) *
+            (σ₁ (satelliteMeridian p₁))⁻¹ * (σ₁ (satelliteLinkHom p₁ LinkGroup.v))⁻¹) ≠ 2
+          rw [hσ₁_mer, hσ₁_v]; exact rep₁K.irreducible)
+      (by simp only [map_mul, map_inv]
+          change tr (σ₂ (satelliteMeridian p₂) * σ₂ (satelliteLinkHom p₂ LinkGroup.v) *
+            (σ₂ (satelliteMeridian p₂))⁻¹ * (σ₂ (satelliteLinkHom p₂ LinkGroup.v))⁻¹) ≠ 2
+          rw [hσ₂_mer, hσ₂_v]; exact rep₂K.irreducible)
+      hσ₁_comp hσ₂_comp
   have hP_pin : MvPolynomial.aeval ![pin.c, pin.C, pin.h, pin.H'] P ≠ 0 := by
     let φ : K₀ →ₐ[k₀] K := IsScalarTower.toAlgHom k₀ K₀ K
     have hcomp : (MvPolynomial.aeval ![pin.c, pin.C, pin.h, pin.H'] :
         MvPolynomial (Fin 4) k₀ →ₐ[k₀] K) =
-        φ.comp (MvPolynomial.aeval ![rep₁.point.1, rep₂.point.1, rep₁.h, rep₂.h]) := by
+        φ.comp (MvPolynomial.aeval ![algebraMap A K₀ rep₁A.point.1, rep₂.point.1,
+          algebraMap A K₀ rep₁A.h, rep₂.h]) := by
       ext i; fin_cases i
-      · simpa [φ] using hpc.trans hc_tr
+      · have h1 : rep₁.point.1 = algebraMap A K₀ rep₁A.point.1 :=
+          congrArg Prod.fst (rep₁A.map_point (algebraMap A K₀))
+        simpa [φ, h1] using hpc.trans hc_tr
       · simpa [φ] using hpC.trans hC_tr
-      · simpa [φ] using hph
+      · simpa [φ, hrep₁_hA] using hph
       · simpa [φ] using hpH
     rw [DFunLike.congr_fun hcomp P]
     exact (map_ne_zero φ).mpr hP₀
+  -- Meridian trace transcendences over `k₀` and `A` via `DoubleTwist.generic_peripheral_traces`.
+  have hcA_sq_trans : Transcendental k₀ (rep₁A.point.1 ^ 2) :=
+    (DoubleTwist.generic_peripheral_traces (k := k₀) (by omega) rep₁A.equalTrace
+      rep₁A.relator hW₁A).1
+  have hCK_sq_trans : Transcendental A (rep₂.point.1 ^ 2) :=
+    (DoubleTwist.generic_peripheral_traces (k := A) (by omega) rep₂.equalTrace
+      rep₂.relator hW₂A).1
+  have hcA_trans : Transcendental k₀ rep₁A.point.1 := fun ha =>
+    hcA_sq_trans (ha.pow 2)
+  have hCK_trans : Transcendental A rep₂.point.1 := fun ha =>
+    hCK_sq_trans (ha.pow 2)
+  -- Algebraic independence of `![pin.x, pin.y, pin.X, pin.Y]` over `ℚ`.
+  have hpoly_indep : AlgebraicIndependent ℚ ![pin.x, pin.y, pin.X, pin.Y] := by
+    have hqc' : algebraMap A K₀ q₁ + (algebraMap A K₀ q₁)⁻¹ = algebraMap A K₀ rep₁A.point.1 := by
+      have h1 : rep₁.point.1 = algebraMap A K₀ rep₁A.point.1 :=
+        congrArg Prod.fst (rep₁A.map_point (algebraMap A K₀))
+      rwa [← h1]
+    have hind_k₀ := twoPrimePin_polygon_indep rep₁A rep₂ hq₁ hq₁1 hcA_trans hcA4 hhcA
+      hCK_trans hC₀4 hqc' hQC (hrep₁_hA ▸ pt)
+    have hvec : (![pin.x, pin.y, pin.X, pin.Y] : Fin 4 → K) =
+        ![(hrep₁_hA ▸ pt).x, (hrep₁_hA ▸ pt).y, (hrep₁_hA ▸ pt).X, (hrep₁_hA ▸ pt).Y] := by
+      cases hrep₁_hA
+      funext i; fin_cases i <;> assumption
+    rw [hvec, algebraicIndependent_iff_injective_aeval]
+    intro P₁ P₂ hPeq
+    apply MvPolynomial.map_injective (algebraMap ℚ k₀) (algebraMap ℚ k₀).injective
+    apply (algebraicIndependent_iff_injective_aeval.mp hind_k₀)
+    have hqeq : (algebraMap k₀ TwoPrimePinField).comp (algebraMap ℚ k₀) =
+        algebraMap ℚ TwoPrimePinField := Subsingleton.elim _ _
+    rw [MvPolynomial.aeval_def, MvPolynomial.aeval_def, MvPolynomial.eval₂_map,
+      MvPolynomial.eval₂_map, hqeq]
+    exact hPeq
+  -- Shared meridian squared-trace transcendences over `ℚ`.
+  have htr_c2 : Transcendental ℚ (pin.c ^ 2) := by
+    have hc_eq : pin.c ^ 2 = ι₀ (algebraMap A K₀ (rep₁A.point.1 ^ 2)) := by
+      have h1 : rep₁.point.1 = algebraMap A K₀ rep₁A.point.1 :=
+        congrArg Prod.fst (rep₁A.map_point (algebraMap A K₀))
+      rw [hpc, hc_tr, h1, map_pow, map_pow]
+    rw [hc_eq]
+    have h0 : Transcendental k₀ (algebraMap A K₀ (rep₁A.point.1 ^ 2)) :=
+      (transcendental_algebraMap_iff (algebraMap A K₀).injective).mpr hcA_sq_trans
+    have h1 : Transcendental k₀ (ι₀ (algebraMap A K₀ (rep₁A.point.1 ^ 2))) :=
+      (transcendental_algebraMap_iff hι₀_inj).mpr h0
+    exact h1.restrictScalars (algebraMap ℚ k₀).injective
+  have htr_gl0 : Transcendental ℚ
+      (tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) ^ 2) := by
+    rw [hpgl0, hσ₁_gl]
+    have hsq : Transcendental k₀ (tr (DoubleTwist.w rep₁K.u rep₁K.v) ^ 2) := fun ha =>
+      hW₁ (IsAlgebraic.of_pow (by decide : 0 < 2) ha)
+    exact hsq.restrictScalars (algebraMap ℚ k₀).injective
+  have htr_C2 : Transcendental ℚ (pin.C ^ 2) := by
+    have hC_eq : pin.C ^ 2 = ι₀ (rep₂.point.1 ^ 2) := by rw [hpC, hC_tr, map_pow]
+    rw [hC_eq]
+    have h1 : Transcendental k₀ (rep₂.point.1 ^ 2) :=
+      hCK_sq_trans.restrictScalars (algebraMap k₀ A).injective
+    have h2 : Transcendental k₀ (ι₀ (rep₂.point.1 ^ 2)) :=
+      (transcendental_algebraMap_iff hι₀_inj).mpr h1
+    exact h2.restrictScalars (algebraMap ℚ k₀).injective
+  have htr_gl1 : Transcendental ℚ
+      (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) := by
+    rw [hpgl1, hσ₂_gl]
+    have hsq : Transcendental k₀ (tr (DoubleTwist.w rep₂K.u rep₂K.v) ^ 2) := fun ha =>
+      hW₂ (IsAlgebraic.of_pow (by decide : 0 < 2) ha)
+    exact hsq.restrictScalars (algebraMap ℚ k₀).injective
   exact ⟨p₁, p₂, hp₁, hp₂, inferInstance, inferInstance, pin,
-    hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin⟩
+    hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin, hpoly_indep, htr_c2, htr_gl0, htr_C2, htr_gl1⟩
 
 /-- **Arbitrarily large two-prime rigid matched pin in any prescribed peripheral open**
 (paper X, lines 1103–1116, Proposition 3.2(1)–(3), lines 1153–1313, 2130–2219;
@@ -1079,8 +1328,8 @@ theorem exists_two_prime_rigid_matchedPin (N : ℕ)
             (∀ j n, n < d → (A j).coeff n = 0) ∧
             (∀ z : ExternalAlgebra (satelliteBarGroups p₁ p₂ hp₁ hp₂) R,
               φ z ∈ (integralSeries O).range)) := by
-  obtain ⟨p₁, p₂, hp₁, hp₂, _, _, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin⟩ :=
-    exists_two_prime_rigid_matchedPin_core N P hP
+  obtain ⟨p₁, p₂, hp₁, hp₂, _, _, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin,
+    -, -, -, -, -⟩ := exists_two_prime_rigid_matchedPin_core N P hP
   exact ⟨p₁, p₂, hp₁, hp₂, TwoPrimePinField, inferInstance, inferInstance, inferInstance,
     inferInstance, pin,
     hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, satellitePin_affineRigid pin hrigid,

@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.MarkingTestFields
-import ExoticS4.Paper.Characters.PinLargeOrderCount
+module
+
+public import ExoticS4.Paper.Characters.MarkingTestFields
+public import ExoticS4.Paper.Characters.PinLargeOrderCount
 
 /-!
 # Test points with four large-order meridians
@@ -8,16 +10,18 @@ The large-order test of X l.1537–1551 keeps the six primitive zone traces and
 removes the points where one of the four split meridians has short order.
 -/
 
+@[expose] public section
+
 namespace ExoticS4.Characters.Marking
 
 open Finset
 
 open scoped Classical in
-/-- I.24, X l.1537–1551. The six zone trace charts and four meridian trace
-charts, together with the point lower bound, give at least `q/4 + 1`
-simultaneously usable evaluations in every sufficiently large extension.
-The order thresholds are integer floors of `√q + 1`. -/
-theorem card_pin_large_order_tests_of_curve_count {B A : Type} [Field B] [Finite B] [CharP B 41]
+/-- I.24, X l.1537–1551 (for any prime `p`). The six zone trace charts and four meridian trace
+charts, together with the point lower bound, give at least `q/4 + 1` simultaneously usable
+evaluations in every sufficiently large extension. -/
+theorem card_pin_large_order_tests_of_curve_count_of_prime {p : ℕ} [Fact p.Prime] {B A : Type}
+    [Field B] [Finite B] [CharP B p]
     [CommRing A] [Algebra B A] (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
     (zoneDegree : Fin 6 → ℕ) (meridianDegree : Fin 4 → ℕ) (g R : ℕ)
     (points : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], Finset (A →ₐ[B] E))
@@ -34,7 +38,8 @@ theorem card_pin_large_order_tests_of_curve_count {B A : Type} [Field B] [Finite
         ∀ i, (Fintype.card E).sqrt + 1 <
           orderOf (Units.map x.toRingHom.toMonoidHom (eigenvalue i) ^ 2)).card : ℝ) := by
   classical
-  obtain ⟨d₁, hd₁⟩ := card_pin_tests_of_curve_count trace zoneDegree g R points hfiber hcurve
+  obtain ⟨d₁, hd₁⟩ :=
+    card_pin_tests_of_curve_count_of_prime (p := p) trace zoneDegree g R points hfiber hcurve
   let C : ℝ := (∑ i, (meridianDegree i : ℝ)) * (2 * 4 ^ 16)
   obtain ⟨d₂, hd₂⟩ := exists_nat_gt ((4 * C) ^ 4)
   refine ⟨max d₁ d₂, fun E _ _ _ hd ↦ ?_⟩
@@ -72,5 +77,30 @@ theorem card_pin_large_order_tests_of_curve_count {B A : Type} [Field B] [Finite
   rw [← filter_filter]
   change (q : ℝ) / 4 + 1 ≤ ((primitive.filter good).card : ℝ)
   linarith only [hprim, hshort, hloss, hpartition]
+
+open scoped Classical in
+/-- I.24, X l.1537–1551. The six zone trace charts and four meridian trace
+charts, together with the point lower bound, give at least `q/4 + 1`
+simultaneously usable evaluations in every sufficiently large extension.
+The order thresholds are integer floors of `√q + 1`. -/
+theorem card_pin_large_order_tests_of_curve_count {B A : Type} [Field B] [Finite B] [CharP B 41]
+    [CommRing A] [Algebra B A] (trace : Fin 6 → A) (eigenvalue : Fin 4 → Aˣ)
+    (zoneDegree : Fin 6 → ℕ) (meridianDegree : Fin 4 → ℕ) (g R : ℕ)
+    (points : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], Finset (A →ₐ[B] E))
+    (hfiber : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] (i : Fin 6) (a : E),
+      ((points E).filter fun x ↦ x (trace i) = a).card ≤ zoneDegree i)
+    (hmeridian : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] (i : Fin 4) (a : E),
+      ((points E).filter fun x ↦ x (((eigenvalue i : A) + (↑(eigenvalue i)⁻¹ : A)) ^ 2) = a).card
+        ≤ meridianDegree i)
+    (hcurve : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E],
+      (Fintype.card E : ℝ) + 1 ≤ (points E).card + R + 2 * g * Real.sqrt (Fintype.card E)) :
+    ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
+      (Fintype.card E : ℝ) / 4 + 1 ≤ (((points E).filter fun x ↦
+        (∀ i, Subfield.closure {x (trace i)} = ⊤) ∧
+        ∀ i, (Fintype.card E).sqrt + 1 <
+          orderOf (Units.map x.toRingHom.toMonoidHom (eigenvalue i) ^ 2)).card : ℝ) := by
+  have : Fact (Nat.Prime 41) := ⟨by decide⟩
+  exact card_pin_large_order_tests_of_curve_count_of_prime (p := 41) trace eigenvalue zoneDegree
+    meridianDegree g R points hfiber hmeridian hcurve
 
 end ExoticS4.Characters.Marking

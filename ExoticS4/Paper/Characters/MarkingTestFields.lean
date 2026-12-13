@@ -1,9 +1,11 @@
-import ExoticS4.Paper.Characters.Marking
-import ExoticS4.Paper.Characters.PinCurveCount
-import TauCeti.FieldTheory.Finite.EulerCriterion
-import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Card
-import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic
-import TauCeti.LinearAlgebra.Projectivization.PSL.Simple
+module
+
+public import ExoticS4.Paper.Characters.Marking
+public import ExoticS4.Paper.Characters.PinCurveCount
+public import TauCeti.FieldTheory.Finite.EulerCriterion
+public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Card
+public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic
+public import TauCeti.LinearAlgebra.Projectivization.PSL.Simple
 
 /-!
 # Independent projective prescriptions over distinct finite fields
@@ -15,9 +17,37 @@ Odd extension degrees over the field of definition preserve the constant square 
 compared in X l.1595–1603.
 -/
 
+@[expose] public section
+
 namespace ExoticS4.Characters.Marking
 
 open Matrix
+
+open scoped Classical in
+/-- I.24, X l.1523–1545 (for any prime `p`). The points supplied to this theorem are evaluations of
+the full residue algebra, so their images retain all cycle coordinates. -/
+theorem card_pin_tests_of_curve_count_of_prime {p : ℕ} [Fact p.Prime] {B A : Type}
+    [Field B] [Finite B] [CharP B p]
+    [CommRing A] [Algebra B A] (zoneTrace : Fin 6 → A) (degree : Fin 6 → ℕ) (g R : ℕ)
+    (points : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], Finset (A →ₐ[B] E))
+    (hfiber : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] (i : Fin 6) (a : E),
+      ((points E).filter fun x ↦ x (zoneTrace i) = a).card ≤ degree i)
+    (hcurve : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E],
+      (Fintype.card E : ℝ) + 1 ≤ (points E).card + R + 2 * g * Real.sqrt (Fintype.card E)) :
+    ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
+      (Fintype.card E : ℝ) / 2 + 1 ≤
+        (((points E).filter fun x ↦ ∀ i, Subfield.closure {x (zoneTrace i)} = ⊤).card : ℝ) := by
+  obtain ⟨d₀, hd₀⟩ := exists_nat_gt
+    (max (16 * (2 * (g : ℝ) + 2 * ∑ i, (degree i : ℝ)) ^ 2) (4 * (R : ℝ)))
+  refine ⟨d₀, fun E _ _ _ hd ↦ ?_⟩
+  let : Fintype B := Fintype.ofFinite B
+  have : CharP E p := charP_of_injective_algebraMap (algebraMap B E).injective p
+  have hcard : Module.finrank B E ≤ Fintype.card E := by
+    rw [Module.card_eq_pow_finrank (K := B)]
+    exact Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left Fintype.one_lt_card _)
+  have hsize := hd₀.le.trans (show (d₀ : ℝ) ≤ Fintype.card E by exact_mod_cast hd.trans hcard)
+  exact card_usable_pin_points_of_prime (p := p) (points E) (fun i x ↦ x (zoneTrace i)) degree g R
+    (hfiber E) (hcurve E) ((le_max_left _ _).trans hsize) ((le_max_right _ _).trans hsize)
 
 open scoped Classical in
 /-- I.24, X l.1523–1545. The points supplied to this theorem are evaluations of the
@@ -34,17 +64,8 @@ theorem card_pin_tests_of_curve_count {B A : Type} [Field B] [Finite B] [CharP B
     ∃ d₀ : ℕ, ∀ (E : Type) [Field E] [Fintype E] [Algebra B E], d₀ ≤ Module.finrank B E →
       (Fintype.card E : ℝ) / 2 + 1 ≤
         (((points E).filter fun x ↦ ∀ i, Subfield.closure {x (zoneTrace i)} = ⊤).card : ℝ) := by
-  obtain ⟨d₀, hd₀⟩ := exists_nat_gt
-    (max (16 * (2 * (g : ℝ) + 2 * ∑ i, (degree i : ℝ)) ^ 2) (4 * (R : ℝ)))
-  refine ⟨d₀, fun E _ _ _ hd ↦ ?_⟩
-  let : Fintype B := Fintype.ofFinite B
-  have : CharP E 41 := charP_of_injective_algebraMap (algebraMap B E).injective 41
-  have hcard : Module.finrank B E ≤ Fintype.card E := by
-    rw [Module.card_eq_pow_finrank (K := B)]
-    exact Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left Fintype.one_lt_card _)
-  have hsize := hd₀.le.trans (show (d₀ : ℝ) ≤ Fintype.card E by exact_mod_cast hd.trans hcard)
-  exact card_usable_pin_points (points E) (fun i x ↦ x (zoneTrace i)) degree g R
-    (hfiber E) (hcurve E) ((le_max_left _ _).trans hsize) ((le_max_right _ _).trans hsize)
+  have : Fact (Nat.Prime 41) := ⟨by decide⟩
+  exact card_pin_tests_of_curve_count_of_prime (p := 41) zoneTrace degree g R points hfiber hcurve
 
 
 private theorem twice_card_projective (F : Type*) [Field F] [NeZero (2 : F)] :

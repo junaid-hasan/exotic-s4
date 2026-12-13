@@ -1,9 +1,11 @@
-import ExoticS4.Paper.Characters.BombieriLowerBound
-import ExoticS4.Paper.Characters.PinProjectiveTests
-import ExoticS4.Paper.Characters.PinResidueModel
-import ExoticS4.Paper.Characters.PinSliceModel
-import ExoticS4.Paper.Characters.ProjectiveOrbitTraceTest
-import Mathlib.RingTheory.NoetherNormalization
+module
+
+public import ExoticS4.Paper.Characters.BombieriLowerBound
+public import ExoticS4.Paper.Characters.PinProjectiveTests
+public import ExoticS4.Paper.Characters.PinResidueModel
+public import ExoticS4.Paper.Characters.PinSliceModel
+public import ExoticS4.Paper.Characters.ProjectiveOrbitTraceTest
+public import Mathlib.RingTheory.NoetherNormalization
 
 /-!
 # Pin-slice test points and projective prescriptions via Bombieri's lower bound
@@ -21,6 +23,8 @@ unit squared-word defects, producing simultaneous primitive trace generation, la
 orders, and projective surjectivity in all six zones over distinct odd-degree extensions of a
 common finite field of constants.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 
@@ -190,6 +194,45 @@ theorem card_pin_projective_tests_of_unit_word_defects_of_functionField {B C F :
   exact card_pin_projective_tests_of_unit_word_defects s trace eigenvalue chart meridian
     meridianChart ρ word shared hEigen hWord u v htest g R hcount
 
+/-- I.24, X l.1537–1558 and l.1591–1603 (for any prime `p ≥ 41`). Version of
+`exists_pin_projective_prescriptions_with_meridian_orders_of_prime` on a normalized curve model `C`
+over its exact finite field of constants `B` of characteristic `p`. -/
+theorem exists_pin_projective_prescriptions_with_meridian_orders_of_functionField_of_prime
+    {p : ℕ} [Fact p.Prime] (hp : 41 ≤ p) {B C F : Type}
+    [Field B] [Finite B] [CharP B p]
+    [CommRing C] [Algebra B C] [Algebra.FiniteType B C] [IsIntegrallyClosed C]
+    [Field F] [Algebra B F] [Algebra C F] [IsScalarTower B C F] [IsFractionRing C F]
+    (hF : IsFunctionField B F) (hex : IsIntegrallyClosedIn B F)
+    {Γ : Fin 6 → Type} [∀ i, Group (Γ i)] (s : C) (hs : s ≠ 0)
+    (trace : Fin 6 → C) (eigenvalue : Fin 4 → Cˣ)
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (trace i))
+    (meridian : Fin 4 → SL(2, C))
+    (meridianChart : ∀ i, PinTraceChart.{0, 0, 0} B s ((meridian i).val.trace ^ 2))
+    (ρ : ∀ i, Γ i →* SL(2, Localization.Away s))
+    (word : ∀ i, Γ i) (shared : Fin 6 → Fin 4)
+    (hEigen : ∀ j, (meridian j).val.charpoly.IsRoot (eigenvalue j : C))
+    (hWord : ∀ i, ρ i (word i) =
+      Matrix.SpecialLinearGroup.map (algebraMap C (Localization.Away s)) (meridian (shared i)))
+    (hOpen : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] [CharP E p]
+      (x : Localization.Away s →ₐ[B] E) (i : Fin 6) (y : QuadraticLine E p),
+      2 < Nat.card (MulAction.orbit
+        (((projectiveQuotient E).comp (Matrix.SpecialLinearGroup.map x.toRingHom)).comp
+          (ρ i)).range y))
+    (m minDegree : ℕ) :
+    ∃ d : ℕ, minDegree ≤ d ∧
+      let E (j : Fin m) := FiniteField.Extension B p (2 * (d + j.val) + 1)
+      ∃ x : ∀ j, Localization.Away s →ₐ[B] E j,
+        (∀ j i, Subfield.closure {x j (algebraMap C (Localization.Away s) (trace i))} = ⊤) ∧
+        (∀ j k, (Nat.card (E j)).sqrt + 1 < orderOf
+          (Units.map (x j).toRingHom.toMonoidHom
+            (Units.map (algebraMap C (Localization.Away s)).toMonoidHom (eigenvalue k)) ^ 2)) ∧
+        ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
+          (Matrix.SpecialLinearGroup.map (x j).toRingHom (ρ i w)) := by
+  have : IsDomain C := (IsFractionRing.injective C F).isDomain (algebraMap C F)
+  obtain ⟨g, R, hcount⟩ := exists_pinSliceHasseWeilLowerBound_of_functionField hF hex hs
+  exact exists_pin_projective_prescriptions_with_meridian_orders_of_prime (p := p) hp s trace
+    eigenvalue chart meridian meridianChart ρ word shared hEigen hWord hOpen g R hcount m minDegree
+
 /-- I.24, X l.1537–1558 and l.1591–1603. Version of
 `exists_pin_projective_prescriptions_with_meridian_orders` on a normalized curve model `C` over
 its exact finite field of constants `B` of characteristic 41 (discharging
@@ -223,11 +266,10 @@ theorem exists_pin_projective_prescriptions_with_meridian_orders_of_functionFiel
           (Units.map (x j).toRingHom.toMonoidHom
             (Units.map (algebraMap C (Localization.Away s)).toMonoidHom (eigenvalue k)) ^ 2)) ∧
         ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
-          (Matrix.SpecialLinearGroup.map (x j).toRingHom (ρ i w)) := by
-  have : IsDomain C := (IsFractionRing.injective C F).isDomain (algebraMap C F)
-  obtain ⟨g, R, hcount⟩ := exists_pinSliceHasseWeilLowerBound_of_functionField hF hex hs
-  exact exists_pin_projective_prescriptions_with_meridian_orders s trace eigenvalue chart meridian
-    meridianChart ρ word shared hEigen hWord hOpen g R hcount m minDegree
+          (Matrix.SpecialLinearGroup.map (x j).toRingHom (ρ i w)) :=
+  exists_pin_projective_prescriptions_with_meridian_orders_of_functionField_of_prime (p := 41)
+    le_rfl hF hex s hs trace eigenvalue chart meridian meridianChart ρ word shared hEigen hWord
+    hOpen m minDegree
 
 /-- I.24, X l.1537–1558 and l.1591–1603. Version of `exists_pin_projective_prescriptions` on a
 normalized curve model `C` over its exact finite field of constants `B` of characteristic 41
@@ -509,6 +551,187 @@ theorem exists_pin_projective_prescriptions_of_pinResidueAlgebra
     exact hEigen j
   exact exists_pin_projective_prescriptions_of_finiteType trace htrace meridianA hmeridianA
     eigenvalueA hEigenA ρ word shared hWord u v htest
+
+private theorem exists_pin_slice_prescriptions_of_model_of_prime
+    {p : ℕ} [Fact p.Prime] (hp : 41 ≤ p)
+    {A B C F : Type} [CommRing A]
+    [Field B] [Finite B] [CharP B p]
+    [Field F] [Algebra B F]
+    [CommRing C] [Algebra B C] [Algebra C F]
+    (hCtype : Algebra.FiniteType B C) (hCnormal : IsIntegrallyClosed C)
+    (hCfrac : IsFractionRing C F)
+    (htower : ∀ b : B, algebraMap B F b = algebraMap C F (algebraMap B C b))
+    (hF : IsFunctionField B F) (hex : IsIntegrallyClosedIn B F)
+    (σ : A →+* C) (s : C) (hs : s ≠ 0)
+    {Γ : Fin 6 → Type} [∀ i, Group (Γ i)]
+    (trace : Fin 6 → A) (meridian : Fin 4 → SL(2, A)) (eigenvalue : Fin 4 → Aˣ)
+    (hEigen : ∀ j, (meridian j).val.charpoly.IsRoot (eigenvalue j : A))
+    (chart : ∀ i, PinTraceChart.{0, 0, 0} B s (σ (trace i)))
+    (meridianChart : ∀ j, PinTraceChart.{0, 0, 0} B s (σ ((meridian j).val.trace ^ 2)))
+    (ρ : ∀ i, Γ i →* SL(2, A)) (word : ∀ i, Γ i) (shared : Fin 6 → Fin 4)
+    (hWord : ∀ i, ρ i (word i) = meridian (shared i))
+    (u v : ∀ i, Γ i) (htest : ∀ i, IsUnit (squareWordDefect (ρ i (u i)) (ρ i (v i))))
+    (m minDegree : ℕ) :
+    ∃ d : ℕ, minDegree ≤ d ∧
+      let E (j : Fin m) := FiniteField.Extension B p (2 * (d + j.val) + 1)
+      ∃ xU : ∀ j, Localization.Away s →ₐ[B] E j,
+        let x (j : Fin m) : A →+* E j :=
+          (xU j).toRingHom.comp ((algebraMap C (Localization.Away s)).comp σ)
+        (∀ j k, (Nat.card (E j)).sqrt + 1 <
+          orderOf (Units.map (x j).toMonoidHom (eigenvalue k) ^ 2)) ∧
+        ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
+          (Matrix.SpecialLinearGroup.map (x j) (ρ i w)) := by
+  have : Algebra.FiniteType B C := hCtype
+  have : IsIntegrallyClosed C := hCnormal
+  have : IsFractionRing C F := hCfrac
+  have : IsScalarTower B C F := .of_algebraMap_eq htower
+  let U := Localization.Away s
+  let traceC (i : Fin 6) : C := σ (trace i)
+  let meridianC (k : Fin 4) : SL(2, C) := Matrix.SpecialLinearGroup.map σ (meridian k)
+  let eigenvalueC (k : Fin 4) : Cˣ := Units.map σ.toMonoidHom (eigenvalue k)
+  let meridianChart' (k : Fin 4) : PinTraceChart.{0, 0, 0} B s ((meridianC k).val.trace ^ 2) := by
+    rw [map_trace_sq σ (meridian k)]
+    exact meridianChart k
+  have hEigenC (k : Fin 4) : (meridianC k).val.charpoly.IsRoot (eigenvalueC k : C) := by
+    change (((meridian k).val.map σ).charpoly).IsRoot (σ (eigenvalue k : A))
+    rw [Matrix.charpoly_map]
+    exact (hEigen k).map σ
+  let ιU : A →+* U := (algebraMap C U).comp σ
+  let ρU (i : Fin 6) : Γ i →* SL(2, U) := (Matrix.SpecialLinearGroup.map ιU).comp (ρ i)
+  have hWordU (i : Fin 6) : ρU i (word i) =
+      Matrix.SpecialLinearGroup.map (algebraMap C U) (meridianC (shared i)) := by
+    ext a b
+    simp [ρU, ιU, meridianC, hWord i]
+  have htestU (i : Fin 6) : IsUnit (squareWordDefect (ρU i (u i)) (ρU i (v i))) := by
+    change IsUnit (squareWordDefect (Matrix.SpecialLinearGroup.map ιU (ρ i (u i)))
+      (Matrix.SpecialLinearGroup.map ιU (ρ i (v i))))
+    rw [← map_squareWordDefect]
+    exact (htest i).map ιU
+  have hOpen : ∀ (E : Type) [Field E] [Fintype E] [Algebra B E] [CharP E p]
+      (x : U →ₐ[B] E) (i : Fin 6) (y : QuadraticLine E p),
+      2 < Nat.card (MulAction.orbit
+        (((projectiveQuotient E).comp (Matrix.SpecialLinearGroup.map x.toRingHom)).comp
+          (ρU i)).range y) := fun E _ _ _ _ x i y ↦
+    two_lt_card_orbit_of_isUnit_squareWordDefect p (ρU i) (u i) (v i) (htestU i) x.toRingHom y
+  obtain ⟨d, hd, xU, _, hord, hsurj⟩ :=
+    exists_pin_projective_prescriptions_with_meridian_orders_of_functionField_of_prime (p := p) hp
+      (B := B) (C := C) (F := F) hF hex s hs traceC eigenvalueC chart meridianC meridianChart'
+      ρU word shared hEigenC hWordU hOpen m minDegree
+  let E (j : Fin m) := FiniteField.Extension B p (2 * (d + j.val) + 1)
+  refine ⟨d, hd, xU, fun j k ↦ ?_, fun i ↦ ?_⟩
+  · have hu : Units.map ((xU j).toRingHom.comp ιU).toMonoidHom (eigenvalue k) =
+        Units.map (xU j).toRingHom.toMonoidHom
+          (Units.map (algebraMap C U).toMonoidHom (eigenvalueC k)) :=
+      Units.ext rfl
+    rw [hu]
+    exact hord j k
+  · have hmap : (fun w j ↦ projectiveQuotient (E j)
+        (Matrix.SpecialLinearGroup.map ((xU j).toRingHom.comp ιU) (ρ i w))) =
+        (fun w j ↦ projectiveQuotient (E j)
+          (Matrix.SpecialLinearGroup.map (xU j).toRingHom (ρU i w))) := by
+      funext w j
+      congr 1
+    rw [hmap]
+    exact hsurj i
+
+private theorem exists_pin_slice_geometric_prescriptions_of_model_of_prime'
+    {p : ℕ} [Fact p.Prime] (hp : 41 ≤ p)
+    {A B C F : Type} [CommRing A]
+    [Field B] [Finite B] [CharP B p]
+    [Field F] [Algebra B F]
+    {instC : CommRing C} {instBC : @Algebra B C _ instC.toSemiring}
+    {instCF : @Algebra C F instC.toCommSemiring _}
+    (hCnormal : @IsIntegrallyClosed C instC)
+    (hCtype : @Algebra.FiniteType B C _ instC.toSemiring instBC)
+    (hCfrac : @IsFractionRing C instC.toCommSemiring F _ instCF)
+    (htower : ∀ b : B, algebraMap B F b = @algebraMap C F instC.toCommSemiring _ instCF
+      (@algebraMap B C _ instC.toSemiring instBC b))
+    (hF : IsFunctionField B F) (hex : IsIntegrallyClosedIn B F)
+    (σ : @RingHom A C _ instC.toNonAssocSemiring) (s : C)
+    (hs : s ≠ @OfNat.ofNat C 0 (@Zero.toOfNat0 C instC.toZero))
+    {Γ : Fin 6 → Type} [∀ i, Group (Γ i)]
+    (trace : Fin 6 → A) (meridian : Fin 4 → SL(2, A)) (eigenvalue : Fin 4 → Aˣ)
+    (hEigen : ∀ j, (meridian j).val.charpoly.IsRoot (eigenvalue j : A))
+    (htrans : ∀ j, @Transcendental B C _ instC.toRing instBC (σ ((meridian j).val.trace ^ 2)))
+    (chart : ∀ i, @PinTraceChart.{0, 0, 0} B C _ instC instBC s (σ (trace i)))
+    (meridianChart : ∀ j,
+      @PinTraceChart.{0, 0, 0} B C _ instC instBC s (σ ((meridian j).val.trace ^ 2)))
+    (ρ : ∀ i, Γ i →* SL(2, A)) (word : ∀ i, Γ i) (shared : Fin 6 → Fin 4)
+    (hWord : ∀ i, ρ i (word i) = meridian (shared i))
+    (u v : ∀ i, Γ i) (htest : ∀ i, IsUnit (squareWordDefect (ρ i (u i)) (ρ i (v i)))) :
+    ∃ (B' C' F' : Type) (_ : Field B') (_ : Finite B') (_ : CharP B' p)
+      (_ : CommRing C') (_ : IsDomain C') (_ : Algebra B' C') (_ : IsIntegrallyClosed C')
+      (_ : Field F') (_ : Algebra B' F') (_ : Algebra C' F') (_ : IsScalarTower B' C' F')
+      (_ : IsFractionRing C' F'),
+      IsFunctionField B' F' ∧ IsIntegrallyClosedIn B' F' ∧
+      ∃ (σ' : A →+* C') (s' : C'), s' ≠ 0 ∧
+        (∀ j, Transcendental B' (σ' ((meridian j).val.trace ^ 2))) ∧
+        ∀ (m minDegree : ℕ), ∃ d : ℕ, minDegree ≤ d ∧
+          let E (j : Fin m) := FiniteField.Extension B' p (2 * (d + j.val) + 1)
+          ∃ xU : ∀ j, Localization.Away s' →ₐ[B'] E j,
+            let x (j : Fin m) : A →+* E j :=
+              (xU j).toRingHom.comp ((algebraMap C' (Localization.Away s')).comp σ')
+            (∀ j k, (Nat.card (E j)).sqrt + 1 <
+              orderOf (Units.map (x j).toMonoidHom (eigenvalue k) ^ 2)) ∧
+            ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
+              (Matrix.SpecialLinearGroup.map (x j) (ρ i w)) := by
+  let : CommRing C := instC
+  let : Algebra B C := instBC
+  let : Algebra C F := instCF
+  have : IsFractionRing C F := hCfrac
+  have : IsDomain C := (IsFractionRing.injective C F).isDomain (algebraMap C F)
+  exact ⟨B, C, F, inferInstance, inferInstance, inferInstance, instC, inferInstance, instBC,
+    hCnormal, inferInstance, inferInstance, instCF, .of_algebraMap_eq htower, hCfrac, hF, hex,
+    σ, s, hs, htrans, fun m minDegree =>
+      @exists_pin_slice_prescriptions_of_model_of_prime p _ hp A B C F _ _ _ _ _ _
+        instC instBC instCF hCtype hCnormal hCfrac htower hF hex σ s hs Γ _
+        trace meridian eigenvalue hEigen chart meridianChart ρ word shared hWord u v htest
+        m minDegree⟩
+
+/-- Prime-generalized (`p ≥ 41`) normalized curve slice and simultaneous projective prescriptions
+over distinct odd-degree extensions of the exact constant field `B`, exposing the normal affine
+coordinate ring `C`, localization element `s ≠ 0`, function field `F`, and evaluation maps
+`xU : ∀ j, Localization.Away s →ₐ[B] E j` for geometric-square testing. -/
+theorem exists_pin_slice_geometric_prescriptions_of_prime {p : ℕ} [Fact p.Prime] (hp : 41 ≤ p)
+    {A : Type} [CommRing A] [IsDomain A] [Algebra (ZMod p) A] [Algebra.FiniteType (ZMod p) A]
+    {Γ : Fin 6 → Type} [∀ i, Group (Γ i)]
+    (trace : Fin 6 → A) (htrace : ∀ i, Transcendental (ZMod p) (trace i))
+    (meridian : Fin 4 → SL(2, A))
+    (hmeridian : ∀ j, Transcendental (ZMod p) ((meridian j).val.trace ^ 2))
+    (eigenvalue : Fin 4 → Aˣ)
+    (hEigen : ∀ j, (meridian j).val.charpoly.IsRoot (eigenvalue j : A))
+    (ρ : ∀ i, Γ i →* SL(2, A)) (word : ∀ i, Γ i) (shared : Fin 6 → Fin 4)
+    (hWord : ∀ i, ρ i (word i) = meridian (shared i))
+    (u v : ∀ i, Γ i) (htest : ∀ i, IsUnit (squareWordDefect (ρ i (u i)) (ρ i (v i)))) :
+    ∃ (B C F : Type) (_ : Field B) (_ : Finite B) (_ : CharP B p)
+      (_ : CommRing C) (_ : IsDomain C) (_ : Algebra B C) (_ : IsIntegrallyClosed C)
+      (_ : Field F) (_ : Algebra B F) (_ : Algebra C F) (_ : IsScalarTower B C F)
+      (_ : IsFractionRing C F),
+      IsFunctionField B F ∧ IsIntegrallyClosedIn B F ∧
+      ∃ (σ : A →+* C) (s : C), s ≠ 0 ∧
+        (∀ j, Transcendental B (σ ((meridian j).val.trace ^ 2))) ∧
+        ∀ (m minDegree : ℕ), ∃ d : ℕ, minDegree ≤ d ∧
+          let E (j : Fin m) := FiniteField.Extension B p (2 * (d + j.val) + 1)
+          ∃ xU : ∀ j, Localization.Away s →ₐ[B] E j,
+            let x (j : Fin m) : A →+* E j :=
+              (xU j).toRingHom.comp ((algebraMap C (Localization.Away s)).comp σ)
+            (∀ j k, (Nat.card (E j)).sqrt + 1 <
+              orderOf (Units.map (x j).toMonoidHom (eigenvalue k) ^ 2)) ∧
+            ∀ i, Function.Surjective fun w j ↦ projectiveQuotient (E j)
+              (Matrix.SpecialLinearGroup.map (x j) (ρ i w)) := by
+  let f : Fin 6 ⊕ Fin 4 → A := Sum.elim trace fun j ↦ (meridian j).val.trace ^ 2
+  have hf : ∀ i, Transcendental (ZMod p) (f i) := Sum.rec htrace hmeridian
+  obtain ⟨Q, hQ, j, -, -, hB, hF, hex, hCtype, hCfrac, hCnormal, σ, s, hs, htrans, hcharts⟩ :=
+    exists_normalized_pin_slice.{0, 0, 0, 0} f hf
+  let F := FractionRing (A ⧸ Q)
+  let B := algebraicClosure (ZMod p) F
+  have : Finite B := hB
+  have : CharP B p := charP_of_injective_algebraMap (algebraMap (ZMod p) B).injective p
+  exact exists_pin_slice_geometric_prescriptions_of_model_of_prime' (p := p) hp (B := B) (F := F)
+    hCnormal hCtype hCfrac (fun _ => rfl) hF hex σ.toRingHom s hs
+    trace meridian eigenvalue hEigen (fun k => htrans (Sum.inr k))
+    (fun i => (hcharts (Sum.inl i)).some) (fun k => (hcharts (Sum.inr k)).some)
+    ρ word shared hWord u v htest
 
 end EndToEndPinSlice
 

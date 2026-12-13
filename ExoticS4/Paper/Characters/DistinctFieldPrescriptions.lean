@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.FixedEdgeTrace
-import ExoticS4.Paper.Characters.MarkingTestFields
+module
+
+public import ExoticS4.Paper.Characters.FixedEdgeTrace
+public import ExoticS4.Paper.Characters.MarkingTestFields
 
 /-! # One word on the cycle pants face at distinct test fields
 
@@ -7,6 +9,8 @@ X 1552–1577, 1591–1594. Give the pants face vertex labels `1, μ, w`, with `
 the regular split cycle word. The two edges meeting the free vertex have
 words `w⁻¹` and `μ * w⁻¹`.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.Marking
 

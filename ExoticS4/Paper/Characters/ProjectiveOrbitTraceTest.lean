@@ -1,5 +1,7 @@
-import ExoticS4.Paper.Characters.PinProjectiveTests
-import ExoticS4.Paper.Characters.Recovery
+module
+
+public import ExoticS4.Paper.Characters.PinProjectiveTests
+public import ExoticS4.Paper.Characters.Recovery
 
 /-!
 # Excluding short projective orbits by a trace test
@@ -9,6 +11,8 @@ whose squares have commutator trace different from two exclude such an orbit,
 also after extending the coefficient field. This gives a test on the opened
 six-zone residue model at X 1537–1552.
 -/
+
+@[expose] public section
 
 namespace ExoticS4.Characters.ProjectiveLine
 
