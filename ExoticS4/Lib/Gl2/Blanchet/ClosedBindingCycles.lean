@@ -17,7 +17,7 @@ F l.1213–1219).
 namespace ExoticS4.Gl2.Blanchet.PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- A newly closed binding has no external vertex (BHPW l.458–487, 597–627). -/
 theorem closedBinding_ne_external (c : ClosedContinuedBinding F G ι κ)
@@ -58,16 +58,18 @@ theorem next_next_common_left (h : Compatible F G ι κ) (red : Bool)
       .inr (.inl (G.intervals.intervalAt (κ.vertex v), s)) := by
   cases red
   · obtain ⟨e, he, he'⟩ := h v s
-    simp only [WebPrefoam.blueEdgeAt, ← terminalAt_common F G ι κ v, ht,
-      Bool.not_false, ite_true] at he he'
+    simp only [WebPrefoam.blueEdgeAt, terminalAt_common_right F G ι κ v, ht,
+      Bool.not_false, Bool.not_true, Bool.false_eq_true, ite_false, ite_true] at he he'
     exact next_next_side_after F G ι κ false _ _ e he he'
   · cases s
     apply next_next_side_after F G ι κ true _ _ (W.redEdgeAt v)
-    all_goals simp only [FacetCorners.red_edgeAfter, ι.redEdgeAt, κ.redEdgeAt]
-    · exact congrArg V.redEdgeAt (by simpa only [ht, Bool.not_true] using
+    · simp only [FacetCorners.red_edgeAfter, ι.redEdgeAt]
+      exact congrArg V.redEdgeAt (by simpa only [ht, Bool.not_true] using
         (F.intervals.endpoint_at (ι.vertex v)))
-    · exact congrArg U.redEdgeAt (by simpa only [← terminalAt_common F G ι κ v,
-        ht, Bool.not_true] using (G.intervals.endpoint_at (κ.vertex v)))
+    · simp only [FacetCorners.red_edgeBefore]
+      exact (congrArg U.redEdgeAt (by simpa only [terminalAt_common_right F G ι κ v,
+        ht, Bool.not_true, Bool.not_false] using
+          (G.intervals.endpoint_at (κ.vertex v)))).trans (κ.redEdgeAt v).symm
 
 /-- At a common initial corner the next two boundary steps reach the
 same ordered binding side on the other prefoam (BHPW Figure 1, l.478–487). -/
@@ -79,16 +81,18 @@ theorem next_next_common_right (h : Compatible F G ι κ) (red : Bool)
       .inl (.inl (F.intervals.intervalAt (ι.vertex v), s)) := by
   cases red
   · obtain ⟨e, he, he'⟩ := h v s
-    simp only [WebPrefoam.blueEdgeAt, ← terminalAt_common F G ι κ v, ht,
-      Bool.false_eq_true, ite_false] at he he'
+    simp only [WebPrefoam.blueEdgeAt, terminalAt_common_right F G ι κ v, ht,
+      Bool.false_eq_true, Bool.not_false, ite_false, ite_true] at he he'
     exact next_next_side_before F G ι κ false _ _ e he he'
   · cases s
     apply next_next_side_before F G ι κ true _ _ (W.redEdgeAt v)
-    all_goals simp only [FacetCorners.red_edgeBefore, ι.redEdgeAt, κ.redEdgeAt]
-    · exact congrArg V.redEdgeAt (by simpa only [ht] using
+    · simp only [FacetCorners.red_edgeBefore, ι.redEdgeAt]
+      exact congrArg V.redEdgeAt (by simpa only [ht] using
         (F.intervals.endpoint_at (ι.vertex v)))
-    · exact congrArg U.redEdgeAt (by simpa only [← terminalAt_common F G ι κ v,
-        ht] using (G.intervals.endpoint_at (κ.vertex v)))
+    · simp only [FacetCorners.red_edgeAfter]
+      exact (congrArg U.redEdgeAt (by simpa only [terminalAt_common_right F G ι κ v,
+        ht, Bool.not_true] using
+          (G.intervals.endpoint_at (κ.vertex v)))).trans (κ.redEdgeAt v).symm
 
 /-- Each marked original segment records its continued binding and its
 ordered side (BHPW Figure 1, l.478–487). -/
@@ -122,11 +126,11 @@ theorem closed_next_next_right (h : Compatible F G ι κ) (red : Bool)
     ∃ v : W.Vertex, G.intervals.intervalAt (κ.vertex v) = i ∧
       next F G ι κ red (next F G ι κ red (.inr (.inl (i, s)))) =
         .inl (.inl (F.intervals.intervalAt (ι.vertex v), s)) := by
-  obtain ⟨v, hv⟩ := closed_endpoint_selected_right F G ι κ ⟨_, hc⟩ i rfl red
+  obtain ⟨v, hv⟩ := closed_endpoint_selected_right F G ι κ ⟨_, hc⟩ i rfl (!red)
   have hi : G.intervals.intervalAt (κ.vertex v) = i := by
     simp only [hv, BindingIntervals.intervalAt_endpoint]
   exact ⟨v, hi, by simpa only [hi] using (next_next_common_right F G ι κ h red v s
-    (by rw [terminalAt_common F G ι κ v, hv, BindingIntervals.terminalAt_endpoint]))⟩
+    (by rw [terminalAt_common F G ι κ v, hv, BindingIntervals.terminalAt_endpoint, Bool.not_not]))⟩
 
 /-- On a newly closed binding, the reduced successor preserves both the
 actual binding component and the ordered side (BHPW Figure 1, l.478–487). -/

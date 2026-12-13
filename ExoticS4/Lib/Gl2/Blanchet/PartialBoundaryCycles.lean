@@ -43,7 +43,7 @@ end ExoticS4.Gl2.Blanchet.FacetCorners
 namespace ExoticS4.Gl2.Blanchet.PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- Original boundary segments are finite (BHPW l.458–487). -/
 local instance boundarySegmentFintype {A : BicoloredWeb} (P : WebPrefoam A) (red : Bool) :
@@ -78,7 +78,7 @@ theorem exchange_binding_left (red : Bool) (s : F.intervals.Interval × FacetSid
   refine @Equiv.Perm.viaFintypeEmbedding_apply_notMem_range _ _ _ _ _ _ _ ?_
   simp [Function.Embedding.sumMap, WebPrefoam.partialEdge]
 
-/-- Reflected binding sides also remain fixed by the sewing exchange
+/-- Second-side binding sides also remain fixed by the sewing exchange
 (BHPW Figure 1, l.478–487). -/
 theorem exchange_binding_right (red : Bool) (s : G.intervals.Interval × FacetSide red) :
     PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red) (.inr (.inl s)) =
@@ -95,56 +95,56 @@ theorem next_binding_left (red : Bool) (s : F.intervals.Interval × FacetSide re
   simp only [next, PartialSewing.next, Equiv.trans_apply, exchange_binding_left,
     Equiv.sumCongr_apply, Sum.map_inl]
 
-/-- On a reflected binding segment the old corner step is reversed
+/-- On a second-side binding segment the old corner step is retained
 (BHPW l.458–487, 597–627). -/
 theorem next_binding_right (red : Bool) (s : G.intervals.Interval × FacetSide red) :
-    next F G ι κ red (.inr (.inl s)) = .inr ((G.corners red).next.symm (.inl s)) := by
+    next F G ι κ red (.inr (.inl s)) = .inr ((G.corners red).next (.inl s)) := by
   simp only [next, PartialSewing.next, Equiv.trans_apply, exchange_binding_right,
     Equiv.sumCongr_apply, Sum.map_inr]
 
-/-- A sewn regular edge crosses to the reflected boundary
+/-- A sewn regular edge crosses to the second boundary
 (BHPW l.458–487, 597–627). -/
 theorem next_edge_left (red : Bool) (e : {e : W.Edge // W.redEdge e = red}) :
     next F G ι κ red (.inl (.inr (ι.edgeOf red e))) =
-      .inr ((G.corners red).next.symm (.inr (κ.edgeOf red e))) := by
-  change (Equiv.sumCongr (F.corners red).next (G.corners red).next.symm)
+      .inr ((G.corners red).next (.inr (κ.edgeOf red e))) := by
+  change (Equiv.sumCongr (F.corners red).next (G.corners red).next)
     (PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red)
       (.inl (F.partialEdge ι red e))) = _
   simp only [PartialSewing.exchange_left, Equiv.sumCongr_apply, Sum.map_inr]
   rfl
 
-/-- The reflected sewn regular edge returns to the first boundary
+/-- The second sewn regular edge returns to the first boundary
 (BHPW l.458–487, 597–627). -/
 theorem next_edge_right (red : Bool) (e : {e : W.Edge // W.redEdge e = red}) :
     next F G ι κ red (.inr (.inr (κ.edgeOf red e))) =
       .inl ((F.corners red).next (.inr (ι.edgeOf red e))) := by
-  change (Equiv.sumCongr (F.corners red).next (G.corners red).next.symm)
+  change (Equiv.sumCongr (F.corners red).next (G.corners red).next)
     (PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red)
       (.inr (G.partialEdge κ red e))) = _
   simp only [PartialSewing.exchange_right, Equiv.sumCongr_apply, Sum.map_inl]
   rfl
 
-/-- Matching terminal corners join the actual boundary cycles on the
+/-- Opposite induced corners join the actual boundary cycles on the
 same prescribed side (BHPW Figure 1, l.478–487, 597–627). -/
 theorem next_next_side_after (red : Bool)
     (a : F.intervals.Interval × FacetSide red) (b : G.intervals.Interval × FacetSide red)
     (e : {e : W.Edge // W.redEdge e = red})
     (ha : (F.corners red).edgeAfter a = ι.edgeOf red e)
-    (hb : (G.corners red).edgeAfter b = κ.edgeOf red e) :
+    (hb : (G.corners red).edgeBefore b = κ.edgeOf red e) :
     next F G ι κ red (next F G ι κ red (.inl (.inl a))) = .inr (.inl b) := by
   simp only [next_binding_left, (F.corners red).next_edgeAfter, ha, next_edge_left,
-    ← hb, ← (G.corners red).next_edgeAfter b, Equiv.symm_apply_apply]
+    ← hb, (G.corners red).next_edgeBefore b]
 
-/-- Matching initial corners give the analogous reversed traversal
+/-- The other opposite induced corners give the reverse traversal
 (BHPW Figure 1, l.478–487, 597–627). -/
 theorem next_next_side_before (red : Bool)
     (a : F.intervals.Interval × FacetSide red) (b : G.intervals.Interval × FacetSide red)
     (e : {e : W.Edge // W.redEdge e = red})
     (ha : (F.corners red).edgeBefore a = ι.edgeOf red e)
-    (hb : (G.corners red).edgeBefore b = κ.edgeOf red e) :
+    (hb : (G.corners red).edgeAfter b = κ.edgeOf red e) :
     next F G ι κ red (next F G ι κ red (.inr (.inl b))) = .inl (.inl a) := by
-  rw [next_binding_right, ← (G.corners red).next_edgeBefore b,
-    Equiv.symm_apply_apply, hb, next_edge_right, ← ha, (F.corners red).next_edgeBefore]
+  rw [next_binding_right, (G.corners red).next_edgeAfter, hb, next_edge_right,
+    ← ha, (F.corners red).next_edgeBefore]
 
 /-- Two subdivision steps remain on the same actual boundary circle
 (BHPW l.458–487, 597–627). -/
@@ -160,7 +160,7 @@ theorem segmentCycle_side_after (red : Bool)
     (a : F.intervals.Interval × FacetSide red) (b : G.intervals.Interval × FacetSide red)
     (e : {e : W.Edge // W.redEdge e = red})
     (ha : (F.corners red).edgeAfter a = ι.edgeOf red e)
-    (hb : (G.corners red).edgeAfter b = κ.edgeOf red e) :
+    (hb : (G.corners red).edgeBefore b = κ.edgeOf red e) :
     segmentCycle F G ι κ red (.inl (.inl a)) =
       segmentCycle F G ι κ red (.inr (.inl b)) :=
   ((congrArg (segmentCycle F G ι κ red)
@@ -173,7 +173,7 @@ theorem segmentCycle_side_before (red : Bool)
     (a : F.intervals.Interval × FacetSide red) (b : G.intervals.Interval × FacetSide red)
     (e : {e : W.Edge // W.redEdge e = red})
     (ha : (F.corners red).edgeBefore a = ι.edgeOf red e)
-    (hb : (G.corners red).edgeBefore b = κ.edgeOf red e) :
+    (hb : (G.corners red).edgeAfter b = κ.edgeOf red e) :
     segmentCycle F G ι κ red (.inl (.inl a)) =
       segmentCycle F G ι κ red (.inr (.inl b)) :=
   (congrArg (segmentCycle F G ι κ red)
@@ -187,8 +187,8 @@ theorem segmentCycle_blue_common (h : Compatible F G ι κ) (v : W.Vertex) (s : 
       segmentCycle F G ι κ false (.inr (.inl (G.intervals.intervalAt (κ.vertex v), s))) := by
   obtain ⟨e, he, he'⟩ := h v s
   cases ht : F.intervals.terminalAt (ι.vertex v)
-  all_goals simp only [WebPrefoam.blueEdgeAt, ← terminalAt_common F G ι κ v, ht,
-    Bool.false_eq_true, ite_false, ite_true] at he he'
+  all_goals simp only [WebPrefoam.blueEdgeAt, terminalAt_common_right F G ι κ v, ht,
+    Bool.false_eq_true, Bool.not_false, Bool.not_true, ite_false, ite_true] at he he'
   all_goals first
     | exact segmentCycle_side_before F G ι κ false _ _ e he he'
     | exact segmentCycle_side_after F G ι κ false _ _ e he he'
@@ -201,13 +201,18 @@ theorem segmentCycle_red_common (v : W.Vertex) :
       segmentCycle F G ι κ true (.inr (.inl (G.intervals.intervalAt (κ.vertex v), ()))) := by
   cases ht : F.intervals.terminalAt (ι.vertex v)
   · apply segmentCycle_side_after F G ι κ true _ _ (W.redEdgeAt v)
-    all_goals simp only [FacetCorners.red_edgeAfter, ι.redEdgeAt, κ.redEdgeAt,
-      ← ht, BindingIntervals.endpoint_at]
-    rw [terminalAt_common F G ι κ v, G.intervals.endpoint_at]
+    · simp only [FacetCorners.red_edgeAfter, ι.redEdgeAt, ← ht,
+        BindingIntervals.endpoint_at]
+    · simpa only [FacetCorners.red_edgeBefore, BicoloredWeb.reverse_redEdgeAt] using
+        (congrArg U.redEdgeAt (by simpa only [terminalAt_common_right F G ι κ v,
+          ht, Bool.not_false] using G.intervals.endpoint_at (κ.vertex v))).trans
+            (κ.redEdgeAt v).symm
   · apply segmentCycle_side_before F G ι κ true _ _ (W.redEdgeAt v)
-    all_goals simp only [FacetCorners.red_edgeBefore, ι.redEdgeAt, κ.redEdgeAt,
-      ← ht, BindingIntervals.endpoint_at]
-    rw [terminalAt_common F G ι κ v, G.intervals.endpoint_at]
+    · simp only [FacetCorners.red_edgeBefore, ι.redEdgeAt, ← ht,
+        BindingIntervals.endpoint_at]
+    · simpa only [FacetCorners.red_edgeAfter, BicoloredWeb.reverse_redEdgeAt] using
+        (congrArg U.redEdgeAt (by simpa only [terminalAt_common_right F G ι κ v,
+          ht, Bool.not_true] using G.intervals.endpoint_at (κ.vertex v))).trans (κ.redEdgeAt v).symm
 
 /-- The actual cut-boundary circle containing a side of an original
 interval (BHPW Figure 1, l.478–487, 597–627). -/

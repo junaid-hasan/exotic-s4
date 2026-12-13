@@ -5,8 +5,8 @@ public import ExoticS4.Lib.Gl2.Blanchet.BindingGluing
 /-!
 # Oriented bindings continued through common open-web vertices
 
-The common vertex matching preserves original orientations. Reflection of
-the second prefoam then makes each continued interval have exactly one
+The common vertex matching reverses induced boundary orientations.
+Each continued interval therefore has exactly one
 initial and one terminal external endpoint. This generalizes the closed-web
 construction using the same finite trace, including newly closed bindings
 (BHPW Figure 1, l.458–487, (2.18)–(2.20), l.597–627;
@@ -19,7 +19,7 @@ namespace ExoticS4.Gl2.Blanchet.BindingGluing
 
 variable {W V : BicoloredWeb.{0}} (I : BindingIntervals W) (J : BindingIntervals V)
   {K : Type} [Finite K] (ι : K ↪ W.Vertex) (κ : K ↪ V.Vertex)
-  (hcommon : ∀ v, I.terminalAt (ι v) = J.terminalAt (κ v))
+  (hcommon : ∀ v, I.terminalAt (ι v) = !J.terminalAt (κ v))
 
 open Classical in
 /-- Separate a selected finite boundary subset from its complement.
@@ -37,15 +37,15 @@ def vertexPartition : ExternalVertex ι κ ⊕ (K ⊕ K) ≃ W.Vertex ⊕ V.Vert
     (Equiv.sumCongr (complementPartition ι) (complementPartition κ))
 
 /-- The original binding orientation on the first boundary and the
-reflected orientation on the second boundary (BHPW l.458–487, 597–627). -/
+original orientation on the second boundary (BHPW l.458–487, 597–627). -/
 def endpointOrientation : W.Vertex ⊕ V.Vertex → Bool :=
-  Sum.elim I.terminalAt (fun v => !J.terminalAt v)
+  Sum.elim I.terminalAt J.terminalAt
 
 /-- The orientation of each retained external vertex.
 (BHPW l.458–487, 597–627). -/
 def externalOrientation : ExternalVertex ι κ → Bool :=
   Sum.elim (fun v => I.terminalAt v.val)
-    (fun v => !J.terminalAt v.val)
+    (fun v => J.terminalAt v.val)
 
 /-- Follow the original binding interval on either boundary.
 (BHPW l.458–487, 597–627). -/
@@ -53,7 +53,7 @@ def originalPairing : Equiv.Perm (W.Vertex ⊕ V.Vertex) :=
   Equiv.sumCongr I.pairing J.pairing
 
 /-- Following an original binding reverses its endpoint orientation,
-including on the reflected side (BHPW Figure 1, l.478–487). -/
+on either input (BHPW Figure 1, l.478–487). -/
 theorem orientation_originalPairing (a : W.Vertex ⊕ V.Vertex) :
     endpointOrientation I J (originalPairing I J a) = !endpointOrientation I J a := by
   cases a <;> simp [endpointOrientation, originalPairing, BindingIntervals.terminalAt_pairing]
@@ -105,7 +105,7 @@ def externalPairing : Equiv.Perm (ExternalVertex ι κ) := (bindingStep I J ι �
 
 omit [Finite K] in
 /-- The orientation induced at external vertices agrees with its
-original or reflected boundary orientation.
+original boundary orientation.
 (BHPW l.458–487, 597–627). -/
 theorem orientation_partition_external (a : ExternalVertex ι κ) :
     endpointOrientation I J (vertexPartition ι κ (.inl a)) = externalOrientation I J ι κ a := by
@@ -189,7 +189,7 @@ theorem card_endpointFiber (c : OpenContinuedBinding I J ι κ) :
 
 include hcommon in
 /-- Each continued interval has an initial and a terminal endpoint,
-with the second boundary reflected (BHPW Figure 1, l.478–487, 597–627). -/
+with both original boundary orientations retained (BHPW Figure 1, l.478–487, 597–627). -/
 theorem externalOrientation_surjective (c : OpenContinuedBinding I J ι κ) :
     Function.Surjective (fun a : EndpointFiber I J ι κ c => externalOrientation I J ι κ a.val) := by
   have hn : Nonempty (EndpointFiber I J ι κ c) :=
@@ -214,7 +214,7 @@ theorem externalOrientation_bijective (c : OpenContinuedBinding I J ι κ) :
 
 include hcommon in
 /-- The initial and terminal endpoints of an actual continued interval
-are uniquely determined by the reflected boundary orientations.
+are uniquely determined by the original boundary orientations.
 (BHPW l.458–487, 597–627). -/
 def orientedEndpointEquiv (c : OpenContinuedBinding I J ι κ) :
     Bool ≃ EndpointFiber I J ι κ c :=

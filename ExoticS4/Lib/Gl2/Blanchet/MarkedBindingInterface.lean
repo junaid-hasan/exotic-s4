@@ -108,8 +108,7 @@ def remainingLeft (x : RegularPiece F red D.circleLeft D.marksLeft)
     · exact h ⟨e, Subtype.ext (Sum.inl.inj he)⟩
     · cases he⟩
 
-/-- Include an actual unselected second-side regular piece before
-reflection (BHPW (2.19)–(2.20), l.616–627). -/
+/-- Include an actual unselected second-side regular piece (BHPW (2.19)–(2.20), l.616–627). -/
 def remainingRight (x : RegularPiece G red D.circleRight D.marksRight)
     (h : x ∉ Set.range D.intervalRight) : D.RemainingSegment :=
   ⟨.inr x.val, by
@@ -197,10 +196,10 @@ theorem remainingNext_of_sewnNext {x y : D.RemainingSegment}
   simpa only [D.partition_next, partition_inl] using h
 
 /-- The sewn successor of an unselected piece is its original successor,
-with the second input reflected (BHPW (2.19)–(2.20), l.616–627). -/
+with both original boundary orientations retained (BHPW (2.19)–(2.20), l.616–627). -/
 theorem sewnNext_remaining (x : D.RemainingSegment) :
     D.sewnNext x.val = (Equiv.sumCongr (next F red D.circleLeft D.marksLeft)
-      (next G red D.circleRight D.marksRight).symm) x.val := by
+      (next G red D.circleRight D.marksRight)) x.val := by
   change (Equiv.sumCongr _ _) (PartialSewing.exchange _ _ x.val) = _
   rw [D.exchange_remaining x]
 
@@ -237,7 +236,7 @@ theorem selectedLeft_iff {x : RegularPiece F red (D.sewing red).circleLeft
     exact D.endpointLeft_external red x hn b e hx hv
 
 /-- The selected-piece criterion retains the same incidence before
-reflecting the second boundary (BHPW Figure 1, l.458–487, 616–627). -/
+sewing the oppositely oriented second endpoint (BHPW Figure 1, l.458–487, 616–627). -/
 theorem selectedRight_iff {x : RegularPiece G red (D.sewing red).circleRight
     (D.sewing red).marksRight} {b : Bool} {e : V.Edge × Bool}
     (hx : endpoint G red (D.sewing red).circleRight (D.sewing red).marksRight x b = some e) :
@@ -246,16 +245,16 @@ theorem selectedRight_iff {x : RegularPiece G red (D.sewing red).circleRight
   classical
   constructor
   · rintro ⟨a, rfl⟩
-    have hp : (⟨red, (a, b)⟩ : D.End) ∈ Set.range D.ends :=
+    have hp : (⟨red, (a, !b)⟩ : D.End) ∈ Set.range D.ends :=
       (D.endpointRight_ne_none_iff _).mp (by
-        rw [endpointRight, MarkedSewing.endpointRight, hx]
+        simp only [endpointRight, MarkedSewing.endpointRight, Bool.not_not, hx]
         simp)
     obtain ⟨⟨v, k⟩, hk⟩ := hp
     have he : V.ends (D.vertexRight v, k) = e := Option.some.inj
       ((D.ends_right v k).symm.trans (by
         change D.endpointRight (D.ends (v, k)) = some e
         rw [hk]
-        exact hx))
+        simpa only [endpointRight, MarkedSewing.endpointRight, Bool.not_not] using hx))
     exact ⟨v, by rw [← he, V.toClosedWeb.incident_ends]⟩
   · intro hv
     by_contra hn

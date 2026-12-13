@@ -69,18 +69,18 @@ theorem bindingSide_label_next {X : Type} (h : D.Compatible)
         ((D.sewing red).originalBindingPiece (.inl (i, s))) = _ at hx
       rw [hx, D.bindingSideClass_original]
       exact hl x
-  · by_cases hv : G.intervals.endpoint (j, red) ∈ Set.range D.vertexRight
+  · by_cases hv : G.intervals.endpoint (j, !red) ∈ Set.range D.vertexRight
     · obtain ⟨v, hv⟩ := hv
       have hj : G.intervals.intervalAt (D.vertexRight v) = j := by
         rw [hv, BindingIntervals.intervalAt_endpoint]
       have ht : F.intervals.terminalAt (D.vertexLeft v) = red := by
-        rw [D.terminalAt_common, hv, BindingIntervals.terminalAt_endpoint]
+        rw [D.terminalAt_common, hv, BindingIntervals.terminalAt_endpoint, Bool.not_not]
       rw [← hj, D.bindingNext_common_right red h v s ht, D.bindingSideClass_original]
       change l (D.bindingClass (.inl (F.intervals.intervalAt (D.vertexLeft v))), s) =
         l (D.bindingClass (.inr (G.intervals.intervalAt (D.vertexRight v))), s)
       rw [D.bindingClass_common]
     · let x : D.ExternalOriginalSide red true := .inr ⟨(j, s), by
-        simpa only [Bool.not_true, Bool.false_xor] using hv⟩
+        simpa only [Bool.true_xor] using hv⟩
       have hx := D.bindingNext_regularExternalEndpoints red x
       change (D.sewing red).bindingNext
         ((D.sewing red).originalBindingPiece (.inr (j, s))) = _ at hx

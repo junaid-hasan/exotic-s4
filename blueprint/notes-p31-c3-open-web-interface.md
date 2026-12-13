@@ -25,9 +25,11 @@ unrecorded end of a regular interval. `RegularInterface` then supplies
 the exhaustive bijections `regularInitialEquiv` and
 `regularTerminalEquiv`, without an assumed interface condition.
 
-The initial bijection uses first-side `(i,s)` with endpoint `(i,!red)`
-external, and reflected second-side `(j,s)` with endpoint `(j,red)`
-external. The terminal bijection uses `(i,red)` and `(j,!red)`.
+After the incoming/outgoing correction in
+[the p38 note](notes-p38-c3-composition-orientation.md), the initial bijection
+uses `(i,!red)` and `(j,!red)` on the two original inputs. The terminal
+bijection uses `(i,red)` and `(j,red)`. Common induced endpoint directions
+are opposite, and both external orientations are retained.
 `regularExternalEndpoints` joins these actual external interfaces through
 the directed maximal regular paths. Its path and sewn facet are proved.
 `bindingNext_regularExternalEndpoints` proves that contraction of that
@@ -56,8 +58,8 @@ injectivity, exhaustiveness, or a proposed corner comparison.
 their colors, directions, and cyclic positions. `MarkedOutputWeb.outputWeb`
 has those external vertices, actual regular intervals as edges, and actual
 closed regular cycles as vertex-free circles. Its endpoint bijection
-reverses the second input's directions and preserves all external flag
-positions. `outputIntervals` uses #2066's actual oriented continued binding
+preserves both original inputs' external directions and all flag positions
+after the incoming/outgoing correction recorded in the p38 note. `outputIntervals` uses #2066's actual oriented continued binding
 endpoint bijection. `outputCorners` alternates those continued ordered
 sides with their actual adjacent regular intervals.
 

@@ -18,7 +18,7 @@ F l.1213–1219).
 namespace ExoticS4.Gl2.Blanchet.PartialComposition
 
 variable {W V U : BicoloredWeb.{0}} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- Continued binding components form a finite type (BHPW l.458–487). -/
 local instance partialContinuedBindingFintype

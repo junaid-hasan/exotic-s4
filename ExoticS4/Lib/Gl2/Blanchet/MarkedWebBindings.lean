@@ -121,7 +121,7 @@ newly closed continued components (BHPW l.458–487, 728–740). -/
 abbrev CompositeBindingCircle :=
   F.BindingCircle ⊕ (G.BindingCircle ⊕ D.ClosedContinuedBinding)
 
-/-- External endpoint orientations with the second boundary reflected
+/-- Original external endpoint orientations on both inputs
 (BHPW Figure 1, l.478–487, (2.20), l.623–627). -/
 def externalOrientation : D.ExternalVertex → Bool :=
   BindingGluing.externalOrientation F.intervals G.intervals D.vertexLeft D.vertexRight
@@ -144,7 +144,7 @@ theorem binding_intervalEndpoints (c : D.OpenContinuedBinding) (b : Bool) :
   BindingGluing.binding_intervalEndpoints F.intervals G.intervals D.vertexLeft D.vertexRight
     D.terminalAt_common c b
 
-/-- The endpoint parametrization retains the reflected orientation
+/-- The endpoint parametrization retains the original orientation
 (BHPW Figure 1, l.478–487, (2.20), l.623–627). -/
 theorem orientation_intervalEndpoints (c : D.OpenContinuedBinding) (b : Bool) :
     D.externalOrientation (D.intervalEndpoints (c, b)) = b :=

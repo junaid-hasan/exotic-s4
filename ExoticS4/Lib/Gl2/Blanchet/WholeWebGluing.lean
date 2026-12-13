@@ -91,15 +91,15 @@ namespace PartialComposition
 
 /-- Whole-boundary sewing has no external vertices (BHPW l.597–627). -/
 instance wholeExternalVertexIsEmpty (W : BicoloredWeb) :
-    IsEmpty (externalWeb (.refl W) (.refl W)).Vertex :=
+    IsEmpty (externalWeb (.refl W) (.refl W.reverse)).Vertex :=
   inferInstanceAs (IsEmpty ((BicoloredWeb.Embedding.refl W).complementWeb.Vertex ⊕
-    (BicoloredWeb.Embedding.refl W).complementWeb.Vertex))
+    (BicoloredWeb.Embedding.refl W.reverse).complementWeb.Vertex))
 
 /-- Whole-boundary sewing has no external regular circles (BHPW l.597–627). -/
 instance wholeExternalCircleIsEmpty (W : BicoloredWeb) :
-    IsEmpty (externalWeb (.refl W) (.refl W)).Circle :=
+    IsEmpty (externalWeb (.refl W) (.refl W.reverse)).Circle :=
   inferInstanceAs (IsEmpty ((BicoloredWeb.Embedding.refl W).complementWeb.Circle ⊕
-    (BicoloredWeb.Embedding.refl W).complementWeb.Circle))
+    (BicoloredWeb.Embedding.refl W.reverse).complementWeb.Circle))
 
 end PartialComposition
 
@@ -112,35 +112,37 @@ second piece. All newly closed bindings, ordered sides, facet genera and
 dots are those of the actual partial-boundary construction. No genus or
 evaluation compatibility is assumed (BHPW l.458–487, 597–627, 728–747). -/
 def closedWebComposite (h : F.BlueCornersCompatible G) : ClosedPrefoam :=
-  (PartialComposition.webPrefoam F G (.refl W) (.refl W)
+  (PartialComposition.webPrefoam F G.reverse (.refl W) (.refl W.reverse)
     ((PartialComposition.compatible_whole_iff F G).mpr h)).closeEmptyBoundary
 
 /-- The closed composite satisfies the actual interval Euler formula
 on every blue facet (BHPW (2.18), l.597–613). -/
 theorem closedWebComposite_blue_eulerChar (h : F.BlueCornersCompatible G)
-    (K : PartialComposition.Facet F G (.refl W) (.refl W) false) :
+    (K : PartialComposition.Facet F G.reverse (.refl W) (.refl W.reverse) false) :
     (F.closedWebComposite G h).blue.toNilPreFoam.eulerChar K =
-      PartialComposition.eulerChar F G (.refl W) (.refl W) false K :=
-  (closeEmptyBoundary_blue_eulerChar (PartialComposition.webPrefoam F G (.refl W) (.refl W)
+      PartialComposition.eulerChar F G.reverse (.refl W) (.refl W.reverse) false K :=
+  (closeEmptyBoundary_blue_eulerChar (PartialComposition.webPrefoam F G.reverse (.refl W)
+    (.refl W.reverse)
     ((PartialComposition.compatible_whole_iff F G).mpr h)) K).trans
-    (PartialComposition.webPrefoam_eulerChar F G (.refl W) (.refl W) _ false K)
+    (PartialComposition.webPrefoam_eulerChar F G.reverse (.refl W) (.refl W.reverse) _ false K)
 
 /-- The closed composite satisfies the actual interval Euler formula
 on every red facet (BHPW (2.18), l.597–613). -/
 theorem closedWebComposite_red_eulerChar (h : F.BlueCornersCompatible G)
-    (K : PartialComposition.Facet F G (.refl W) (.refl W) true) :
+    (K : PartialComposition.Facet F G.reverse (.refl W) (.refl W.reverse) true) :
     (F.closedWebComposite G h).red.toNilPreFoam.eulerChar K =
-      PartialComposition.eulerChar F G (.refl W) (.refl W) true K :=
-  (closeEmptyBoundary_red_eulerChar (PartialComposition.webPrefoam F G (.refl W) (.refl W)
+      PartialComposition.eulerChar F G.reverse (.refl W) (.refl W.reverse) true K :=
+  (closeEmptyBoundary_red_eulerChar (PartialComposition.webPrefoam F G.reverse (.refl W)
+    (.refl W.reverse)
     ((PartialComposition.compatible_whole_iff F G).mpr h)) K).trans
-    (PartialComposition.webPrefoam_eulerChar F G (.refl W) (.refl W) _ true K)
+    (PartialComposition.webPrefoam_eulerChar F G.reverse (.refl W) (.refl W.reverse) _ true K)
 
 /-- All blue dots survive whole-web sewing on their actual facets
 (BHPW l.458–464, 597–613). -/
 theorem closedWebComposite_dots (h : F.BlueCornersCompatible G)
-    (K : PartialComposition.Facet F G (.refl W) (.refl W) false) :
+    (K : PartialComposition.Facet F G.reverse (.refl W) (.refl W.reverse) false) :
     (F.closedWebComposite G h).dots K =
-      PartialComposition.dots F G (.refl W) (.refl W) K := rfl
+      PartialComposition.dots F G.reverse (.refl W) (.refl W.reverse) K := rfl
 
 end WebPrefoam
 end ExoticS4.Gl2.Blanchet

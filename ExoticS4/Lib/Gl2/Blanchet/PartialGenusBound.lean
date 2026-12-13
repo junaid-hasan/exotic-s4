@@ -84,7 +84,7 @@ theorem originalSegment_rotation (a : X ⊕ Y) :
   | .inl x => congrArg (fun c => Sum.inl (S.boundary (.inr (.inr c))))
       (Quotient.sound (Equiv.Perm.SameCycle.rfl.apply_left (f := p) (x := x)))
   | .inr y => congrArg (fun c => Sum.inr (T.boundary (.inr (.inr c))))
-      (Quotient.sound (Equiv.Perm.SameCycle.rfl.symm_apply_left (f := q) (x := y)))
+      (Quotient.sound (Equiv.Perm.SameCycle.rfl.apply_left (f := q) (x := y)))
 
 omit [Fintype E] in
 /-- The restricted original rotation preserves its original facet. -/

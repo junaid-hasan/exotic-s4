@@ -84,10 +84,10 @@ variable {W V : BicoloredWeb} {F : WebPrefoam W} {G : WebPrefoam V} {red : Bool}
 def endpointLeft (e : D.Interval) (b : Bool) : Option (W.Edge × Bool) :=
   WebPrefoam.MarkedBoundary.endpoint F red D.circleLeft D.marksLeft (D.intervalLeft e) b
 
-/-- Original web ends reached by the second occurrence, before reflection
+/-- Original web ends reached by the oppositely oriented second occurrence
 (BHPW (2.18)–(2.20), l.597–627). -/
 def endpointRight (e : D.Interval) (b : Bool) : Option (V.Edge × Bool) :=
-  WebPrefoam.MarkedBoundary.endpoint G red D.circleRight D.marksRight (D.intervalRight e) b
+  WebPrefoam.MarkedBoundary.endpoint G red D.circleRight D.marksRight (D.intervalRight e) (!b)
 
 /-- First-side endpoint incidence retains the actual edge color and
 orientation (BHPW Figure 1, l.458–487). -/
@@ -95,10 +95,10 @@ theorem endpointLeft_color {e : D.Interval} {b : Bool} {a : W.Edge × Bool}
     (h : D.endpointLeft e b = some a) : W.redEdge a.1 = red ∧ a.2 = b :=
   WebPrefoam.MarkedBoundary.endpoint_color F red D.circleLeft D.marksLeft h
 
-/-- The same incidence holds on the second boundary before reflection
+/-- The second endpoint has the opposite induced boundary direction
 (BHPW Figure 1, l.458–487). -/
 theorem endpointRight_color {e : D.Interval} {b : Bool} {a : V.Edge × Bool}
-    (h : D.endpointRight e b = some a) : V.redEdge a.1 = red ∧ a.2 = b :=
+    (h : D.endpointRight e b = some a) : V.redEdge a.1 = red ∧ a.2 = !b :=
   WebPrefoam.MarkedBoundary.endpoint_color G red D.circleRight D.marksRight h
 
 end MarkedSewing
@@ -125,7 +125,7 @@ structure MarkedWebSewing {W V : BicoloredWeb} (F : WebPrefoam W) (G : WebPrefoa
   ends_left : ∀ v k,
     (sewing (ends (v, k)).1).endpointLeft (ends (v, k)).2.1 (ends (v, k)).2.2 =
       some (W.ends (vertexLeft v, k))
-  /-- The same original incidence before reflecting the second side. -/
+  /-- Second-side incidence at the opposite induced endpoint. -/
   ends_right : ∀ v k,
     (sewing (ends (v, k)).1).endpointRight (ends (v, k)).2.1 (ends (v, k)).2.2 =
       some (V.ends (vertexRight v, k))
@@ -161,7 +161,7 @@ instance : Finite D.Port := inferInstance
 (BHPW Figure 1, l.458–487, (2.19), l.616–620). -/
 def endpointLeft (p : D.End) := (D.sewing p.1).endpointLeft p.2.1 p.2.2
 
-/-- The second-side original endpoint, before reflection
+/-- The second-side original endpoint in the common flag coordinates
 (BHPW Figure 1, l.458–487, (2.19), l.616–620). -/
 def endpointRight (p : D.End) := (D.sewing p.1).endpointRight p.2.1 p.2.2
 
@@ -173,18 +173,25 @@ theorem ends_color (v : D.Vertex) (k : Fin 3) :
   ((D.sewing (D.ends (v, k)).1).endpointLeft_color (D.ends_left v k)).1.symm.trans
     (W.red_ends (D.vertexLeft v) k)
 
-/-- Common flags have the same oriented incidence on the two boundaries
-before reflection (BHPW Figure 1, l.478–487). -/
+/-- Common flags have opposite induced orientations on the two boundaries (BHPW Figure 1,
+l.478–487). -/
 theorem ends_orientation (v : D.Vertex) (k : Fin 3) :
-    (W.ends (D.vertexLeft v, k)).2 = (V.ends (D.vertexRight v, k)).2 :=
-  ((D.sewing (D.ends (v, k)).1).endpointLeft_color (D.ends_left v k)).2.trans
-    ((D.sewing (D.ends (v, k)).1).endpointRight_color (D.ends_right v k)).2.symm
+    (W.ends (D.vertexLeft v, k)).2 = !(V.ends (D.vertexRight v, k)).2 := by
+  have hl := ((D.sewing (D.ends (v, k)).1).endpointLeft_color (D.ends_left v k)).2
+  have hr := ((D.sewing (D.ends (v, k)).1).endpointRight_color (D.ends_right v k)).2
+  rw [hl, hr, Bool.not_not]
 
-/-- The common vertex matching preserves the binding endpoint orientation
-before reflection (BHPW Figure 1, l.478–487). -/
+/-- The common vertex matching reverses the induced binding endpoint orientation (BHPW Figure 1,
+l.478–487). -/
 theorem terminalAt_common (v : D.Vertex) :
-    F.intervals.terminalAt (D.vertexLeft v) = G.intervals.terminalAt (D.vertexRight v) := by
+    F.intervals.terminalAt (D.vertexLeft v) = !G.intervals.terminalAt (D.vertexRight v) := by
   simpa only [BindingIntervals.terminalAt_eq_orientation] using D.ends_orientation v 0
+
+/-- The second common endpoint has the opposite induced direction
+(BHPW l.601–603). -/
+theorem terminalAt_common_right (v : D.Vertex) :
+    G.intervals.terminalAt (D.vertexRight v) = !F.intervals.terminalAt (D.vertexLeft v) := by
+  simpa only [Bool.not_not] using (congrArg Bool.not (D.terminalAt_common v)).symm
 
 /-- A common flag, with its color made explicit, retains its interval
 and endpoint orientation (BHPW Figure 1, l.458–487). -/
@@ -201,7 +208,7 @@ theorem endpointLeft_flagAt (red : Bool) (v : D.Vertex) (k : Fin 3)
   exact D.ends_left v k
 
 /-- The second occurrence of a color-indexed flag has the same common
-vertex incidence before reflection (BHPW Figure 1, l.458–487). -/
+vertex incidence with opposite induced endpoint orientation (BHPW Figure 1, l.458–487). -/
 theorem endpointRight_flagAt (red : Bool) (v : D.Vertex) (k : Fin 3)
     (hc : (D.ends (v, k)).1 = red) :
     (D.sewing red).endpointRight (D.flagAt red v k hc).1 (D.flagAt red v k hc).2 =

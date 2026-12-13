@@ -38,6 +38,14 @@ namespace BicoloredWeb
 
 variable (W : BicoloredWeb)
 
+/-- Reverse edge orientations, retaining colors and cyclic orders
+(BHPW l.597–627). -/
+abbrev reverse (W : BicoloredWeb) : BicoloredWeb where
+  toClosedWeb := W.toClosedWeb.reverse
+  redEdge := W.redEdge
+  redCircle := W.redCircle
+  red_ends := W.red_ends
+
 /-- Blue interval edges (BHPW l.393–403). -/
 abbrev BlueEdge := {e : W.Edge // W.redEdge e = false}
 

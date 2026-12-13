@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Gl2.Blanchet.RegularInterface
 # Exhaustive external interfaces of regular continuation
 
 Initial and terminal regular pieces correspond to the actual external
-ordered binding sides, with the second input reflected. The proof uses
+ordered binding sides, retaining both original boundary orientations. The proof uses
 selected-piece incidence, so no external-interface bijection is assumed
 (BHPW Figure 1, l.458–487, (2.19)–(2.20), l.616–627;
 F l.1213–1219, 1272–1283).
@@ -23,12 +23,12 @@ variable {W V : BicoloredWeb} {F : WebPrefoam W} {G : WebPrefoam V}
   (D : MarkedWebSewing F G) (red : Bool)
 
 /-- Original ordered binding sides at external vertices, with the
-second boundary reflected (BHPW Figure 1, l.478–487, 616–627). -/
+both original boundary orientations retained (BHPW Figure 1, l.478–487, 616–627). -/
 abbrev ExternalOriginalSide (terminal : Bool) :=
   {s : F.intervals.Interval × FacetSide red //
     F.intervals.endpoint (s.1, terminal ^^ red) ∉ Set.range D.vertexLeft} ⊕
   {s : G.intervals.Interval × FacetSide red //
-    G.intervals.endpoint (s.1, (!terminal) ^^ red) ∉ Set.range D.vertexRight}
+    G.intervals.endpoint (s.1, terminal ^^ red) ∉ Set.range D.vertexRight}
 
 /-- At a first-side terminal corner, the outgoing first piece is
 unselected precisely when the original binding endpoint is external
@@ -45,18 +45,18 @@ theorem afterBindingLeft_unselected (s : F.intervals.Interval × FacetSide red) 
   rw [hv] at h
   exact not_congr h
 
-/-- At a reflected second-side initial corner, the outgoing last piece
+/-- At a second-side terminal corner, the outgoing first piece
 is unselected exactly at an external binding endpoint
 (BHPW Figure 1, l.478–487, 616–627). -/
-theorem beforeBindingRight_unselected (s : G.intervals.Interval × FacetSide red) :
-    beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∉
+theorem afterBindingRight_unselected (s : G.intervals.Interval × FacetSide red) :
+    afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∉
       Set.range (D.sewing red).intervalRight ↔
-    G.intervals.endpoint (s.1, red) ∉ Set.range D.vertexRight := by
-  have h := D.selectedRight_iff red (endpoint_beforeBinding G red
+    G.intervals.endpoint (s.1, !red) ∉ Set.range D.vertexRight := by
+  have h := D.selectedRight_iff red (endpoint_afterBinding G red
     (D.sewing red).circleRight (D.sewing red).marksRight s)
-  have hv : V.toClosedWeb.incident (((G.corners red).edgeBefore s).val, true) =
-      G.intervals.endpoint (s.1, red) := by
-    simpa only [BindingIntervals.vertex, Bool.false_xor] using (G.corners red).edgeBefore_vertex s
+  have hv : V.toClosedWeb.incident (((G.corners red).edgeAfter s).val, false) =
+      G.intervals.endpoint (s.1, !red) := by
+    simpa only [BindingIntervals.vertex, Bool.true_xor] using (G.corners red).edgeAfter_vertex s
   rw [hv] at h
   exact not_congr h
 
@@ -72,18 +72,16 @@ theorem remainingNext_bindingLeft (s : F.intervals.Interval × FacetSide red)
   rw [next_bindingPiece]
   rfl
 
-/-- Reflection sends an external second-side binding corner to its
-actual last residual regular piece (BHPW Figure 1, l.478–487, 616–627). -/
+/-- The successor of an external second-side binding corner is its
+actual first residual regular piece (BHPW Figure 1, l.478–487, 616–627). -/
 theorem remainingNext_bindingRight (s : G.intervals.Interval × FacetSide red)
-    (h : G.intervals.endpoint (s.1, red) ∉ Set.range D.vertexRight) :
+    (h : G.intervals.endpoint (s.1, !red) ∉ Set.range D.vertexRight) :
     (D.sewing red).remainingNext ((D.sewing red).originalBindingPiece (.inr s)).val =
-      (D.sewing red).remainingRight _ ((D.beforeBindingRight_unselected red s).mpr h) := by
+      (D.sewing red).remainingRight _ ((D.afterBindingRight_unselected red s).mpr h) := by
   apply (D.sewing red).remainingNext_of_sewnNext
   rw [(D.sewing red).sewnNext_remaining]
-  change Sum.inr ((next G red _ _).symm (bindingPiece G red _ _ s)) = _
-  rw [show (next G red _ _).symm (bindingPiece G red _ _ s) =
-      (beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s).val from
-    (Equiv.symm_apply_eq _).mpr (next_beforeBinding G red _ _ s).symm]
+  change Sum.inr (next G red _ _ (bindingPiece G red _ _ s)) = _
+  rw [next_bindingPiece]
   rfl
 
 /-- An internal first-side binding corner crosses a selected trivalent
@@ -115,32 +113,32 @@ theorem not_regular_next_bindingLeft (s : F.intervals.Interval × FacetSide red)
   rw [← hb, (D.sewing red).remainingNext_port]
   simp only [MarkedSewing.IsRegular, MarkedSewing.portAfterRemaining,
     MarkedSewing.portAfter_false, Sum.elim_inr]
-  exact mt (prev_regular_iff G red _ _ ((D.sewing red).intervalRight a)).mp hr
+  exact mt (next_regular_iff G red _ _ ((D.sewing red).intervalRight a)).mp hr
 
-/-- An internal reflected second-side corner also continues to a
+/-- An internal second-side corner also continues to a
 binding side across the common vertex (BHPW Figure 1, l.478–487, 616–627). -/
 theorem not_regular_next_bindingRight (s : G.intervals.Interval × FacetSide red)
-    (h : G.intervals.endpoint (s.1, red) ∈ Set.range D.vertexRight) :
+    (h : G.intervals.endpoint (s.1, !red) ∈ Set.range D.vertexRight) :
     ¬ (D.sewing red).IsRegular ((D.sewing red).remainingNext
       ((D.sewing red).originalBindingPiece (.inr s)).val) := by
   classical
-  have hs : beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∈
+  have hs : afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∈
       Set.range (D.sewing red).intervalRight :=
-    Classical.not_not.mp (mt (D.beforeBindingRight_unselected red s).mp (not_not.mpr h))
+    Classical.not_not.mp (mt (D.afterBindingRight_unselected red s).mp (not_not.mpr h))
   obtain ⟨a, ha⟩ := hs
   have he : (D.sewing red).endpointRight a true ≠ none := by
-    change endpoint G red _ _ ((D.sewing red).intervalRight a) true ≠ none
-    rw [ha, endpoint_beforeBinding]
+    change endpoint G red _ _ ((D.sewing red).intervalRight a) false ≠ none
+    rw [ha, endpoint_afterBinding]
     simp
   have hl := mt (D.endpoint_none_iff red a true).mp he
   have hb : (D.sewing red).portBeforeRemaining a true =
       ((D.sewing red).originalBindingPiece (.inr s)).val := by
     apply Subtype.ext
-    change Sum.inr (next G red _ _ ((D.sewing red).rightPiece a)) = _
+    change Sum.inr ((next G red _ _).symm ((D.sewing red).rightPiece a)) = _
     have hv : (D.sewing red).rightPiece a =
-        (beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s).val :=
+        (afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s).val :=
       congrArg Subtype.val ha
-    rw [hv, next_beforeBinding]
+    rw [hv, ← next_bindingPiece, Equiv.symm_apply_apply]
     rfl
   rw [← hb, (D.sewing red).remainingNext_port]
   simp only [MarkedSewing.IsRegular, MarkedSewing.portAfterRemaining,
@@ -162,17 +160,17 @@ theorem beforeBindingLeft_unselected (s : F.intervals.Interval × FacetSide red)
   rw [hv] at h
   exact not_congr h
 
-/-- Reflection makes the first piece after an external second-side
-terminal binding corner incoming (BHPW Figure 1, l.478–487, 616–627). -/
-theorem afterBindingRight_unselected (s : G.intervals.Interval × FacetSide red) :
-    afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∉
+/-- The last piece before an external second-side
+initial binding corner is incoming (BHPW Figure 1, l.478–487, 616–627). -/
+theorem beforeBindingRight_unselected (s : G.intervals.Interval × FacetSide red) :
+    beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∉
       Set.range (D.sewing red).intervalRight ↔
-    G.intervals.endpoint (s.1, !red) ∉ Set.range D.vertexRight := by
-  have h := D.selectedRight_iff red (endpoint_afterBinding G red
+    G.intervals.endpoint (s.1, red) ∉ Set.range D.vertexRight := by
+  have h := D.selectedRight_iff red (endpoint_beforeBinding G red
     (D.sewing red).circleRight (D.sewing red).marksRight s)
-  have hv : V.toClosedWeb.incident (((G.corners red).edgeAfter s).val, false) =
-      G.intervals.endpoint (s.1, !red) := by
-    simpa only [BindingIntervals.vertex, Bool.true_xor] using (G.corners red).edgeAfter_vertex s
+  have hv : V.toClosedWeb.incident (((G.corners red).edgeBefore s).val, true) =
+      G.intervals.endpoint (s.1, red) := by
+    simpa only [BindingIntervals.vertex, Bool.false_xor] using (G.corners red).edgeBefore_vertex s
   rw [hv] at h
   exact not_congr h
 
@@ -190,18 +188,18 @@ theorem remainingPrev_bindingLeft (s : F.intervals.Interval × FacetSide red)
   rw [next_beforeBinding]
   rfl
 
-/-- The actual incoming reflected second-side piece reaches its
+/-- The actual incoming second-side piece reaches its
 external binding side (BHPW Figure 1, l.478–487, 616–627). -/
 theorem remainingPrev_bindingRight (s : G.intervals.Interval × FacetSide red)
-    (h : G.intervals.endpoint (s.1, !red) ∉ Set.range D.vertexRight) :
+    (h : G.intervals.endpoint (s.1, red) ∉ Set.range D.vertexRight) :
     (D.sewing red).remainingNext.symm ((D.sewing red).originalBindingPiece (.inr s)).val =
-      (D.sewing red).remainingRight _ ((D.afterBindingRight_unselected red s).mpr h) := by
+      (D.sewing red).remainingRight _ ((D.beforeBindingRight_unselected red s).mpr h) := by
   apply (Equiv.symm_apply_eq _).mpr
   symm
   apply (D.sewing red).remainingNext_of_sewnNext
   rw [(D.sewing red).sewnNext_remaining]
-  change Sum.inr ((next G red _ _).symm (afterBinding G red _ _ s).val) = _
-  rw [← next_bindingPiece, Equiv.symm_apply_apply]
+  change Sum.inr (next G red _ _ (beforeBinding G red _ _ s).val) = _
+  rw [next_beforeBinding]
   rfl
 
 /-- At a common first-side initial binding corner, the predecessor is
@@ -232,22 +230,22 @@ theorem not_regular_prev_bindingLeft (s : F.intervals.Interval × FacetSide red)
   rw [← hb, ← (D.sewing red).remainingNext_port, Equiv.symm_apply_apply]
   simp only [MarkedSewing.IsRegular, MarkedSewing.portBeforeRemaining,
     MarkedSewing.portBefore, ↓reduceIte, Sum.elim_inr]
-  exact mt (next_regular_iff G red _ _ ((D.sewing red).intervalRight a)).mp hr
+  exact mt (prev_regular_iff G red _ _ ((D.sewing red).intervalRight a)).mp hr
 
-/-- At a common reflected second-side terminal binding corner, the
+/-- At a common second-side initial binding corner, the
 predecessor is a binding side (BHPW Figure 1, l.478–487, 616–627). -/
 theorem not_regular_prev_bindingRight (s : G.intervals.Interval × FacetSide red)
-    (h : G.intervals.endpoint (s.1, !red) ∈ Set.range D.vertexRight) :
+    (h : G.intervals.endpoint (s.1, red) ∈ Set.range D.vertexRight) :
     ¬ (D.sewing red).IsRegular ((D.sewing red).remainingNext.symm
       ((D.sewing red).originalBindingPiece (.inr s)).val) := by
   classical
-  have hs : afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∈
+  have hs : beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight s ∈
       Set.range (D.sewing red).intervalRight :=
-    Classical.not_not.mp (mt (D.afterBindingRight_unselected red s).mp (not_not.mpr h))
+    Classical.not_not.mp (mt (D.beforeBindingRight_unselected red s).mp (not_not.mpr h))
   obtain ⟨a, ha⟩ := hs
   have he : (D.sewing red).endpointRight a false ≠ none := by
-    change endpoint G red _ _ ((D.sewing red).intervalRight a) false ≠ none
-    rw [ha, endpoint_afterBinding]
+    change endpoint G red _ _ ((D.sewing red).intervalRight a) true ≠ none
+    rw [ha, endpoint_beforeBinding]
     simp
   have hl := mt (D.endpoint_none_iff red a false).mp he
   have hb : (D.sewing red).portAfterRemaining a false =
@@ -256,7 +254,7 @@ theorem not_regular_prev_bindingRight (s : G.intervals.Interval × FacetSide red
     simp only [MarkedSewing.portAfterRemaining, MarkedSewing.portAfter_false]
     have hv := congrArg Subtype.val ha
     change (D.sewing red).rightPiece a = _ at hv
-    rw [hv, ← next_bindingPiece, Equiv.symm_apply_apply]
+    rw [hv, next_beforeBinding]
     rfl
   rw [← hb, ← (D.sewing red).remainingNext_port, Equiv.symm_apply_apply]
   simp only [MarkedSewing.IsRegular, MarkedSewing.portBeforeRemaining,
@@ -269,7 +267,7 @@ endpoint (BHPW Figure 1, l.478–487, 616–627). -/
 def SideExternal (terminal : Bool) (s : (D.sewing red).OriginalSide) : Prop :=
   match s with
   | .inl s => F.intervals.endpoint (s.1, terminal ^^ red) ∉ Set.range D.vertexLeft
-  | .inr s => G.intervals.endpoint (s.1, (!terminal) ^^ red) ∉ Set.range D.vertexRight
+  | .inr s => G.intervals.endpoint (s.1, terminal ^^ red) ∉ Set.range D.vertexRight
 
 /-- The sum presentation retains the actual original side and its
 external endpoint (BHPW Figure 1, l.478–487). -/
@@ -298,8 +296,8 @@ theorem regular_next_binding_iff (s : (D.sewing red).OriginalSide) :
     · rw [D.remainingNext_bindingLeft red s h]
       exact iff_of_true trivial h
   | inr s =>
-    simp only [SideExternal, Bool.not_true, Bool.false_xor]
-    by_cases h : G.intervals.endpoint (s.1, red) ∈ Set.range D.vertexRight
+    simp only [SideExternal, Bool.true_xor]
+    by_cases h : G.intervals.endpoint (s.1, !red) ∈ Set.range D.vertexRight
     · exact iff_of_false (D.not_regular_next_bindingRight red s h) (not_not.mpr h)
     · rw [D.remainingNext_bindingRight red s h]
       exact iff_of_true trivial h
@@ -318,15 +316,15 @@ theorem regular_prev_binding_iff (s : (D.sewing red).OriginalSide) :
     · rw [D.remainingPrev_bindingLeft red s h]
       exact iff_of_true trivial h
   | inr s =>
-    simp only [SideExternal, Bool.not_false, Bool.true_xor]
-    by_cases h : G.intervals.endpoint (s.1, !red) ∈ Set.range D.vertexRight
+    simp only [SideExternal, Bool.false_xor]
+    by_cases h : G.intervals.endpoint (s.1, red) ∈ Set.range D.vertexRight
     · exact iff_of_false (D.not_regular_prev_bindingRight red s h) (not_not.mpr h)
     · rw [D.remainingPrev_bindingRight red s h]
       exact iff_of_true trivial h
 
 /-- Exhaustive bijection from actual ordered external outgoing sides
 to the initial pieces of the continued regular intervals. The first-side
-endpoint is `(i,!red)` and the reflected second-side endpoint is `(j,red)`
+endpoints are `(i,!red)` and `(j,!red)`
 (BHPW Figure 1, l.478–487, (2.19), l.616–620). -/
 def regularInitialEquiv : D.ExternalOriginalSide red true ≃ (D.sewing red).RegularInitial :=
   (D.externalOriginalSideEquiv red true).trans
@@ -337,7 +335,7 @@ def regularInitialEquiv : D.ExternalOriginalSide red true ≃ (D.sewing red).Reg
 
 /-- Exhaustive bijection from actual ordered external incoming sides
 to the terminal pieces of the continued regular intervals. The first-side
-endpoint is `(i,red)` and the reflected second-side endpoint is `(j,!red)`
+endpoints are `(i,red)` and `(j,red)`
 (BHPW Figure 1, l.478–487, (2.19), l.616–620). -/
 def regularTerminalEquiv : D.ExternalOriginalSide red false ≃ (D.sewing red).RegularTerminal :=
   (D.externalOriginalSideEquiv red false).trans

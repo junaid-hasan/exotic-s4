@@ -93,7 +93,7 @@ theorem endpointLeft_external
   exact h (D.endpointLeft_common_selected red x b v k
     (hx.trans (congrArg some hk.symm)))
 
-/-- Any original trivalent endpoint reached by a reflected second-side
+/-- Any original trivalent endpoint reached by a second-side
 residual regular piece is external (BHPW Figure 1, l.458–487, 616–620). -/
 theorem endpointRight_external
     (x : RegularPiece G red (D.sewing red).circleRight (D.sewing red).marksRight)

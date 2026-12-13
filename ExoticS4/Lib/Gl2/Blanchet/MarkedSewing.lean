@@ -74,7 +74,7 @@ local instance : Fintype (Segment G red D.circleRight D.marksRight) := Fintype.o
 boundary attachments retained (BHPW (2.18)–(2.19), l.597–620). -/
 abbrev leftSurface := surface F red D.circleLeft D.marksLeft
 
-/-- The second-side cut surface before reflection and sewing
+/-- The original second-side cut surface before sewing
 (BHPW (2.18)–(2.20), l.597–627). -/
 abbrev rightSurface := surface G red D.circleRight D.marksRight
 
@@ -88,7 +88,7 @@ cut-boundary permutation (BHPW (2.19), l.616–620). -/
 def rightPiece : D.Interval ↪ Segment G red D.circleRight D.marksRight :=
   D.intervalRight.trans (Function.Embedding.subtype _)
 
-/-- Sewn boundary continuation, with the second cut boundary reflected
+/-- Sewn boundary continuation, retaining both original boundary orientations
 (BHPW (2.18)–(2.20), l.597–627). -/
 abbrev sewnNext := PartialSewing.next (next F red D.circleLeft D.marksLeft)
   (next G red D.circleRight D.marksRight) D.leftPiece D.rightPiece
@@ -148,13 +148,11 @@ used here (BHPW (2.18)–(2.19), l.597–620). -/
 theorem next_left_not_selected (e : D.Interval) :
     D.sewnNext (.inl (D.leftPiece e)) ∉ Set.range (D.leftPiece.sumMap D.rightPiece) := by
   rw [show D.sewnNext (.inl (D.leftPiece e)) =
-    .inr ((next G red D.circleRight D.marksRight).symm (D.rightPiece e)) from
+    .inr (next G red D.circleRight D.marksRight (D.rightPiece e)) from
       by simp [sewnNext, PartialSewing.next]]
   rintro ⟨a | b, h⟩
   · exact Sum.inl_ne_inr h
-  · have hh := congrArg (next G red D.circleRight D.marksRight) (Sum.inr.inj h)
-    exact D.separatedRight b e (hh.trans
-      ((next G red D.circleRight D.marksRight).apply_symm_apply (D.rightPiece e)))
+  · exact D.separatedRight e b (Sum.inr.inj h).symm
 
 /-- After crossing a selected second-side interval, boundary continuation
 reaches an unselected segment. Disjointness on the first surface is

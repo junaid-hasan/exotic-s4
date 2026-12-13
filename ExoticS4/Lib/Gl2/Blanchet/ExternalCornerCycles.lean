@@ -16,7 +16,7 @@ F l.1213–1219).
 namespace ExoticS4.Gl2.Blanchet.PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- Classical equality on the original cut-boundary segments (BHPW l.458–487). -/
 local instance {A : BicoloredWeb} (P : WebPrefoam A) (red : Bool) :
@@ -34,7 +34,7 @@ theorem next_external_left (red : Bool) (e : {e : V.Edge // V.redEdge e = red})
     (he : e.val ∉ Set.range ι.edge) :
     next F G ι κ red (.inl (.inr e)) = .inl ((F.corners red).next (.inr e)) := by
   classical
-  change (Equiv.sumCongr (F.corners red).next (G.corners red).next.symm)
+  change (Equiv.sumCongr (F.corners red).next (G.corners red).next)
     (PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red) (.inl (.inr e))) = _
   have hx : PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red)
       (.inl (.inr e)) = .inl (.inr e) := by
@@ -47,13 +47,13 @@ theorem next_external_left (red : Bool) (e : {e : V.Edge // V.redEdge e = red})
   rw [hx]
   rfl
 
-/-- An unselected edge retains the reversed second corner step
+/-- An unselected edge retains the original second corner step
 (BHPW l.458–487, 597–627). -/
 theorem next_external_right (red : Bool) (e : {e : U.Edge // U.redEdge e = red})
     (he : e.val ∉ Set.range κ.edge) :
-    next F G ι κ red (.inr (.inr e)) = .inr ((G.corners red).next.symm (.inr e)) := by
+    next F G ι κ red (.inr (.inr e)) = .inr ((G.corners red).next (.inr e)) := by
   classical
-  change (Equiv.sumCongr (F.corners red).next (G.corners red).next.symm)
+  change (Equiv.sumCongr (F.corners red).next (G.corners red).next)
     (PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red) (.inr (.inr e))) = _
   have hx : PartialSewing.exchange (F.partialEdge ι red) (G.partialEdge κ red)
       (.inr (.inr e)) = .inr (.inr e) := by
@@ -78,8 +78,8 @@ theorem bindingSide_label_next {X : Type} (h : Compatible F G ι κ) (red : Bool
       l (bindingClass F G ι κ (.inl b.1), b.2) =
         l (bindingClass F G ι κ (.inl a.1), a.2))
     (hr : ∀ a b : G.intervals.Interval × FacetSide red,
-      (G.corners red).edgeBefore a = (G.corners red).edgeAfter b →
-      ((G.corners red).edgeBefore a).val ∉ Set.range κ.edge →
+      (G.corners red).edgeAfter a = (G.corners red).edgeBefore b →
+      ((G.corners red).edgeAfter a).val ∉ Set.range κ.edge →
       l (bindingClass F G ι κ (.inr b.1), b.2) =
         l (bindingClass F G ι κ (.inr a.1), a.2))
     (a : BindingSegment F G red) :
@@ -112,12 +112,12 @@ theorem bindingSide_label_next {X : Type} (h : Compatible F G ι κ) (red : Bool
       rw [heq]
       exact hl _ _ ((F.corners red).edgeBeforeEquiv.apply_symm_apply _).symm he
   · cases ha
-  · by_cases hv : G.intervals.endpoint (j, red) ∈ Set.range κ.vertex
+  · by_cases hv : G.intervals.endpoint (j, !red) ∈ Set.range κ.vertex
     · obtain ⟨v, hv⟩ := hv
       have hj : G.intervals.intervalAt (κ.vertex v) = j := by
         rw [hv, BindingIntervals.intervalAt_endpoint]
       have hn := next_next_common_right F G ι κ h red v s
-        (by rw [terminalAt_common F G ι κ, hv, BindingIntervals.terminalAt_endpoint])
+        (by rw [terminalAt_common F G ι κ, hv, BindingIntervals.terminalAt_endpoint, Bool.not_not])
       have heq : bindingNext F G ι κ red ⟨.inr (.inl (j, s)), ha⟩ =
           ⟨.inl (.inl (F.intervals.intervalAt (ι.vertex v), s)), rfl⟩ := by
         apply Subtype.ext
@@ -126,22 +126,17 @@ theorem bindingSide_label_next {X : Type} (h : Compatible F G ι κ) (red : Bool
       rw [heq]
       exact congrArg l (Prod.ext (by simpa only [bindingSegmentSide, hj] using
         (bindingClass_common F G ι κ v)) rfl)
-    · have he := (G.corners red).edgeBefore_not_selected κ j s hv
-      have hbefore : (G.corners red).next.symm (.inl (j, s)) =
-          .inr ((G.corners red).edgeBefore (j, s)) := by
-        rw [← (G.corners red).next_edgeBefore (j, s), Equiv.symm_apply_apply]
-      have hafter : (G.corners red).next.symm (.inr ((G.corners red).edgeBefore (j, s))) =
-          .inl ((G.corners red).sideBefore ((G.corners red).edgeBefore (j, s))) := by
-        rw [← (G.corners red).next_sideBefore ((G.corners red).edgeBefore (j, s)),
-          Equiv.symm_apply_apply]
+    · have he := (G.corners red).edgeAfter_not_selected κ j s hv
+      have hbefore := (G.corners red).next_edgeAfter (j, s)
+      have hafter := (G.corners red).next_sideAfter ((G.corners red).edgeAfter (j, s))
       have hn : next F G ι κ red (next F G ι κ red (.inr (.inl (j, s)))) =
-          .inr (.inl ((G.corners red).sideBefore ((G.corners red).edgeBefore (j, s)))) := by
+          .inr (.inl ((G.corners red).sideAfter ((G.corners red).edgeAfter (j, s)))) := by
         rw [next_binding_right, hbefore, next_external_right F G ι κ red _ he, hafter]
       have heq : bindingNext F G ι κ red ⟨.inr (.inl (j, s)), ha⟩ =
-          ⟨.inr (.inl ((G.corners red).sideBefore ((G.corners red).edgeBefore (j, s)))), rfl⟩ :=
+          ⟨.inr (.inl ((G.corners red).sideAfter ((G.corners red).edgeAfter (j, s)))), rfl⟩ :=
         Subtype.ext hn
       rw [heq]
-      exact hr _ _ ((G.corners red).edgeAfterEquiv.apply_symm_apply _).symm he
+      exact hr _ _ ((G.corners red).edgeBeforeEquiv.apply_symm_apply _).symm he
   · cases ha
 
 /-- Boundary cycles after contracting the original binding intervals:
@@ -235,12 +230,12 @@ theorem continuedSideCycle_next (h : Compatible F G ι κ) (red : Bool)
     exact hy.trans ((congrArg Sum.inr
       (externalCorners_circle_eq F G ι κ red _ _ hh)).symm.trans hx.symm)
   · intro a b hab he
-    have ha : G.intervals.endpoint (a.1, false ^^ red) ∉ Set.range κ.vertex := by
-      rw [← (G.corners red).edgeAtEquiv_vertex false a, κ.incident_mem_range_iff]
+    have ha : G.intervals.endpoint (a.1, true ^^ red) ∉ Set.range κ.vertex := by
+      rw [← (G.corners red).edgeAtEquiv_vertex true a, κ.incident_mem_range_iff]
       exact he
-    have hb : G.intervals.endpoint (b.1, true ^^ red) ∉ Set.range κ.vertex := by
-      rw [← (G.corners red).edgeAtEquiv_vertex true b, κ.incident_mem_range_iff]
-      change ((G.corners red).edgeAfter b).val ∉ Set.range κ.edge
+    have hb : G.intervals.endpoint (b.1, false ^^ red) ∉ Set.range κ.vertex := by
+      rw [← (G.corners red).edgeAtEquiv_vertex false b, κ.incident_mem_range_iff]
+      change ((G.corners red).edgeBefore b).val ∉ Set.range κ.edge
       rw [← hab]
       exact he
     let x : ExternalOriginalSide F G ι κ red true := .inr ⟨a, ha⟩
@@ -249,9 +244,9 @@ theorem continuedSideCycle_next (h : Compatible F G ι κ) (red : Bool)
         externalEdgeEquiv F G ι κ red false (externalSideAt F G ι κ red false y) := by
       rw [externalEdgeEquiv_sideAt, externalEdgeEquiv_sideAt]
       apply Subtype.ext
-      change Sum.inr (⟨((G.corners red).edgeBefore a).val, _⟩ :
+      change Sum.inr (⟨((G.corners red).edgeAfter a).val, _⟩ :
         {e : U.Edge // e ∉ Set.range κ.edge}) =
-          Sum.inr ⟨((G.corners red).edgeAfter b).val, _⟩
+          Sum.inr ⟨((G.corners red).edgeBefore b).val, _⟩
       exact congrArg Sum.inr (Subtype.ext
         (congrArg (fun e : {e : U.Edge // U.redEdge e = red} => e.val) hab))
     have hx := continuedSideCycle_external F G ι κ red true x
@@ -302,7 +297,7 @@ theorem externalSegment_isExternal (red : Bool)
   rcases e with ⟨e | e, he⟩ <;> exact e.property
 
 /-- Both original corners of an unsewn edge have the sewn cycle of
-the adjacent continued side, with the second boundary reflected
+the adjacent continued side on either original boundary
 (BHPW Figure 1, l.478–487, 597–627). -/
 theorem externalEdgeEquiv_segmentCycle (h : Compatible F G ι κ) (red terminal : Bool)
     (s : OpenContinuedBinding F G ι κ × FacetSide red) :
@@ -328,20 +323,18 @@ theorem externalEdgeEquiv_segmentCycle (h : Compatible F G ι κ) (red terminal 
         continuedCycle F G ι κ h red x.val.2 (bindingClass F G ι κ (.inl x.val.1))
     exact segmentCycle_edgeAfter_left F G ι κ h red _ _
   · change segmentCycle F G ι κ red
-      (.inr (.inr ((G.corners red).edgeAfter x.val))) =
-        continuedCycle F G ι κ h red x.val.2 (bindingClass F G ι κ (.inr x.val.1))
-    have he : ((G.corners red).edgeAfter x.val).val ∉ Set.range κ.edge :=
-      ((G.corners red).externalEdgeAtEquiv κ true x).property
-    have hn := segmentCycle_next F G ι κ red
-      (.inr (.inr ((G.corners red).edgeAfter x.val)))
-    rw [next_external_right F G ι κ red _ he, ← (G.corners red).next_edgeAfter x.val,
-      Equiv.symm_apply_apply] at hn
-    rw [(G.corners red).next_edgeAfter] at hn
-    exact hn.symm
-  · change segmentCycle F G ι κ red
       (.inr (.inr ((G.corners red).edgeBefore x.val))) =
         continuedCycle F G ι κ h red x.val.2 (bindingClass F G ι κ (.inr x.val.1))
-    exact segmentCycle_edgeBefore_right F G ι κ h red _ _
+    have he : ((G.corners red).edgeBefore x.val).val ∉ Set.range κ.edge :=
+      ((G.corners red).externalEdgeAtEquiv κ false x).property
+    have hn := segmentCycle_next F G ι κ red
+      (.inr (.inr ((G.corners red).edgeBefore x.val)))
+    rw [next_external_right F G ι κ red _ he, (G.corners red).next_edgeBefore] at hn
+    exact hn.symm
+  · change segmentCycle F G ι κ red
+      (.inr (.inr ((G.corners red).edgeAfter x.val))) =
+        continuedCycle F G ι κ h red x.val.2 (bindingClass F G ι κ (.inr x.val.1))
+    exact segmentCycle_edgeAfter_right F G ι κ h red _ _
 
 /-- The original sewn cycle attached to each external segment or side
 (BHPW Figure 1, l.478–487, 597–627). -/

@@ -13,6 +13,7 @@ boundary equivalences used by `closedWebComposite`
 
 @[expose] public noncomputable section
 
+
 namespace ExoticS4.Gl2.Blanchet.FacetSurface
 
 /-- Relabeling boundary circles transports the independent blue
@@ -49,20 +50,23 @@ the computed interval-sewing boundary circles, with every original and
 new binding retained (BHPW Figure 1, l.478–487, 597–627, 728–747). -/
 def wholeSewnBoundaryEquiv (h : F.BlueCornersCompatible G) (red : Bool) :
     (F.closedWebComposite G h).Binding × FacetSide red ≃
-      PartialComposition.Boundary F G (.refl W) (.refl W) red :=
-  ((PartialComposition.webPrefoam F G (.refl W) (.refl W)
+      PartialComposition.Boundary F G.reverse (.refl W) (.refl W.reverse) red :=
+  ((PartialComposition.webPrefoam F G.reverse (.refl W) (.refl W.reverse)
     ((PartialComposition.compatible_whole_iff F G).mpr h)).emptyBoundaryEquiv red).symm.trans
-      ((PartialComposition.compositeBoundaryEquiv F G (.refl W) (.refl W)
+      ((PartialComposition.compositeBoundaryEquiv F G.reverse (.refl W) (.refl W.reverse)
         ((PartialComposition.compatible_whole_iff F G).mpr h) red).trans
-          (PartialComposition.bindingBoundaryEquiv F G (.refl W) (.refl W) red).symm)
+          (PartialComposition.bindingBoundaryEquiv F G.reverse (.refl W) (.refl
+            W.reverse) red).symm)
 
 /-- The closed blue surface is the general interval-sewn surface with
 its actual ordered binding sides as boundary labels
 (BHPW l.458–487, 597–627, 728–747). -/
 theorem closedWebComposite_blue_eq (h : F.BlueCornersCompatible G) :
     (F.closedWebComposite G h).blue =
-      (PartialSewing.sew (F.partialEdge (.refl W) false) (G.partialEdge (.refl W) false)
-        (F.partialCutSurface (.refl W) false) (G.partialCutSurface (.refl W) false)).reindexBoundary
+      (PartialSewing.sew (F.partialEdge (.refl W) false) (G.reverse.partialEdge (.refl
+        W.reverse) false)
+        (F.partialCutSurface (.refl W) false) (G.reverse.partialCutSurface (.refl
+          W.reverse) false)).reindexBoundary
         (F.wholeSewnBoundaryEquiv G h false) := by
   rfl
 
@@ -70,8 +74,10 @@ theorem closedWebComposite_blue_eq (h : F.BlueCornersCompatible G) :
 boundary labels (BHPW l.710–714, 728–747). -/
 theorem closedWebComposite_red_eq (h : F.BlueCornersCompatible G) :
     (F.closedWebComposite G h).red =
-      (PartialSewing.sew (F.partialEdge (.refl W) true) (G.partialEdge (.refl W) true)
-        (F.partialCutSurface (.refl W) true) (G.partialCutSurface (.refl W) true)).reindexBoundary
+      (PartialSewing.sew (F.partialEdge (.refl W) true) (G.reverse.partialEdge (.refl
+        W.reverse) true)
+        (F.partialCutSurface (.refl W) true) (G.reverse.partialCutSurface (.refl
+          W.reverse) true)).reindexBoundary
         ((Equiv.prodPUnit _).symm.trans (F.wholeSewnBoundaryEquiv G h true)) := by
   rfl
 
@@ -111,12 +117,54 @@ theorem wholeCutStateMap_cutState :
   rw [cutState_apply, partialCutSurface_blueState]
   rfl
 
+/-- Reflection identifies every actual cut-boundary circle with its
+original circle (BHPW (2.20), l.621–627). -/
+def reverseBoundaryEquiv (red : Bool) :
+    (F.reverse.corners red).Boundary F.BindingCircle ≃
+      (F.corners red).Boundary F.BindingCircle :=
+  Equiv.sumCongr (Equiv.refl _)
+    (Equiv.sumCongr (Equiv.refl _) (F.corners red).reverseCircleEquiv)
+
+/-- Original cut-circle labels on the reflected and reordered surface
+(BHPW (2.20), l.621–627). -/
+def reflectedPartialBoundaryEquiv (red : Bool) :
+    F.reverse.WholeCutBoundary red ≃ (F.corners red).Boundary F.BindingCircle :=
+  (F.reverse.partialBoundaryEquiv (.refl W.reverse) red).trans (F.reverseBoundaryEquiv red)
+
+/-- The reflected input state uses the actual reversed boundary labels
+(BHPW (2.20), l.621–627). -/
+def wholeReflectedCutStateMap : (WebCutBoundary.ofPrefoam F).State R →ₗ[Coeff R]
+    CircleState R (F.reverse.WholeCutBoundary false) :=
+  LinearMap.pi fun a => Finsupp.lapply
+    (a ∘ (F.reverse.partialBoundaryEquiv (.refl W.reverse) false).symm ∘
+      (F.reverseBoundaryEquiv false).symm)
+
+/-- The reflection adapter retains the independent original coefficients
+(BHPW (2.20), l.621–627). -/
+theorem wholeReflectedCutStateMap_cutState :
+    F.wholeReflectedCutStateMap R (cutState R F) =
+      (F.surface true).redState R •
+        (F.reverse.partialCutSurface (.refl W.reverse) false).blueState R F.dots := by
+  funext a
+  change cutState R F (a ∘ (F.reverse.partialBoundaryEquiv (.refl W.reverse) false).symm ∘
+    (F.reverseBoundaryEquiv false).symm) = _
+  rw [cutState_apply]
+  change (F.surface true).redState R * _ = (F.surface true).redState R * _
+  let e := (F.reverseBoundaryEquiv false).symm.trans
+    (F.reverse.partialBoundaryEquiv (.refl W.reverse) false).symm
+  exact congrArg ((F.surface true).redState R * ·)
+    (FacetSurface.blueState_congr R (S := F.surface false)
+      (T := F.reverse.partialCutSurface (.refl W.reverse) false) e (Equiv.refl _)
+      (fun z => congrArg (F.surface false).boundary (e.symm_apply_apply z).symm)
+      (fun _ => rfl) (fun _ => rfl) a)
+
 /-- The red coefficient of the elementary interval sewing, independent
 of all original facet components and genera (BHPW l.710–714, 728–747). -/
 def wholeDiskRedState : Coeff R :=
-  (PartialSewing.diskSewing (p := (F.corners true).next) (q := (G.corners true).next)
-    (B := F.UnsewnCircle (.refl W) true) (D := G.UnsewnCircle (.refl W) true)
-    (C := W.CircleOf true) (F.partialEdge (.refl W) true) (G.partialEdge (.refl W) true)).redState R
+  (PartialSewing.diskSewing (p := (F.corners true).next) (q := (G.corners true).next.symm)
+    (B := F.UnsewnCircle (.refl W) true) (D := G.reverse.UnsewnCircle (.refl W.reverse) true)
+    (C := W.CircleOf true) (F.partialEdge (.refl W) true) (G.reverse.partialEdge (.refl
+      W.reverse) true)).redState R
 
 /-- The actual closed red surface factors into the original red states
 and the elementary sewing coefficient (BHPW l.710–714, 728–747). -/
@@ -135,19 +183,22 @@ theorem closedWebComposite_blueState (h : F.BlueCornersCompatible G)
     (k : (F.closedWebComposite G h).Binding × Fin 2 → Fin 2) :
     (F.closedWebComposite G h).blue.blueState R (F.closedWebComposite G h).dots k =
       PartialSewing.intervalBluePairing (F.partialEdge (.refl W) false)
-        (G.partialEdge (.refl W) false) R (k ∘ (F.wholeSewnBoundaryEquiv G h false).symm)
+        (G.reverse.partialEdge (.refl W.reverse) false) R (k ∘ (F.wholeSewnBoundaryEquiv
+          G h false).symm)
         ((F.partialCutSurface (.refl W) false).blueState R F.dots)
-        ((G.partialCutSurface (.refl W) false).blueState R G.dots) :=
+        ((G.reverse.partialCutSurface (.refl W.reverse) false).blueState R G.dots) :=
   (FacetSurface.blueState_reindexBoundary R
-    (PartialSewing.sew (F.partialEdge (.refl W) false) (G.partialEdge (.refl W) false)
-      (F.partialCutSurface (.refl W) false) (G.partialCutSurface (.refl W) false))
+    (PartialSewing.sew (F.partialEdge (.refl W) false) (G.reverse.partialEdge (.refl
+      W.reverse) false)
+      (F.partialCutSurface (.refl W) false) (G.reverse.partialCutSurface (.refl W.reverse) false))
     (F.wholeSewnBoundaryEquiv G h false)
-    (PartialSewing.facetSum (F.partialEdge (.refl W) false) (G.partialEdge (.refl W) false)
-      (F.partialCutSurface (.refl W) false) (G.partialCutSurface (.refl W) false)
+    (PartialSewing.facetSum (F.partialEdge (.refl W) false) (G.reverse.partialEdge (.refl
+      W.reverse) false)
+      (F.partialCutSurface (.refl W) false) (G.reverse.partialCutSurface (.refl W.reverse) false)
       F.dots G.dots) k).trans
     (PartialSewing.intervalBluePairing_states (F.partialEdge (.refl W) false)
-      (G.partialEdge (.refl W) false) (F.partialCutSurface (.refl W) false)
-      (G.partialCutSurface (.refl W) false) R F.dots G.dots
+      (G.reverse.partialEdge (.refl W.reverse) false) (F.partialCutSurface (.refl W) false)
+      (G.reverse.partialCutSurface (.refl W.reverse) false) R F.dots G.dots
       (k ∘ (F.wholeSewnBoundaryEquiv G h false).symm)).symm
 
 open Classical in
@@ -161,8 +212,9 @@ def closedCutPairing (h : F.BlueCornersCompatible G) :
     (F.wholeDiskRedState G R * ∏ s, seam R (RankTwo.basis R (k (s, 0)))
       (RankTwo.basis R (k (s, 1))) 1) •
         (PartialSewing.intervalBluePairing (F.partialEdge (.refl W) false)
-          (G.partialEdge (.refl W) false) R (k ∘ (F.wholeSewnBoundaryEquiv G h false).symm)).compl₁₂
-            (F.wholeCutStateMap R) (G.wholeCutStateMap R)
+          (G.reverse.partialEdge (.refl W.reverse) false) R (k ∘
+            (F.wholeSewnBoundaryEquiv G h false).symm)).compl₁₂
+            (F.wholeCutStateMap R) (G.wholeReflectedCutStateMap R)
 
 /-- General closed interval-sewing evaluation is the bilinear collar
 contraction of the independently assigned cut states. This comparison
@@ -174,6 +226,8 @@ theorem closedWebComposite_eval_closedCutPairing (h : F.BlueCornersCompatible G)
   classical
   simp only [closedCutPairing, LinearMap.sum_apply, LinearMap.smul_apply,
     LinearMap.compl₁₂_apply, wholeCutStateMap_cutState, map_smul, smul_eq_mul]
+  rw [G.wholeReflectedCutStateMap_cutState R]
+  simp only [map_smul, smul_eq_mul]
   rw [ClosedPrefoam.eval, closedWebComposite_redState]
   simp_rw [closedWebComposite_blueState]
   rw [Finset.mul_sum]
@@ -214,8 +268,8 @@ theorem closedCutPairing_elementary (h : F.BlueCornersCompatible G)
     exact Finset.prod_congr (Finset.ext fun z =>
       ⟨fun _ => Finset.mem_univ z, fun _ => Finset.mem_univ z⟩) fun _ _ => rfl
   · refine congrArg (fun l => PartialSewing.intervalBluePairing
-      (F.partialEdge (.refl W) false) (G.partialEdge (.refl W) false) R l
-      (F.wholeCutStateMap R x) (G.wholeCutStateMap R y)) ?_
+      (F.partialEdge (.refl W) false) (G.reverse.partialEdge (.refl W.reverse) false) R l
+      (F.wholeCutStateMap R x) (G.wholeReflectedCutStateMap R y)) ?_
     exact congrArg (fun e => k ∘ e.symm)
       (F.wholeSewnBoundaryEquiv_elementary G h a b false)
 

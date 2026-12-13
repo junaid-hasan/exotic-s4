@@ -37,7 +37,7 @@ end BicoloredWeb.Embedding
 namespace PartialComposition
 
 variable {W V U : BicoloredWeb} (F : WebPrefoam V) (G : WebPrefoam U)
-  (ι : W.Embedding V) (κ : W.Embedding U)
+  (ι : W.Embedding V) (κ : W.reverse.Embedding U)
 
 /-- The reduced sewn cut boundary is finite (BHPW l.458–487, 728–740). -/
 local instance (red : Bool) : Fintype (BindingBoundary F G ι κ red) := Fintype.ofFinite _

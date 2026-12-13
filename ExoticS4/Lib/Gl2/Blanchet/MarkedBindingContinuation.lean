@@ -7,7 +7,7 @@ public import ExoticS4.Lib.Gl2.Blanchet.PartialBoundaryCycles
 # Ordered binding continuation after marked regular sewing
 
 At a common trivalent flag, suppression joins the actual original
-ordered binding sides. The second input is reflected; positive and
+ordered binding sides. The common induced orientations are opposite; positive and
 negative blue sides are compared using the given local compatibility
 (BHPW Figure 1, l.458–487, (2.19)–(2.20), l.616–627;
 F l.1213–1219, 1272–1283).
@@ -40,19 +40,19 @@ open WebPrefoam.MarkedBoundary
 variable {W V : BicoloredWeb} {F : WebPrefoam W} {G : WebPrefoam V}
   (D : MarkedWebSewing F G) (red : Bool)
 
-/-- At the initial end of a selected regular interval, the two actual
-outgoing binding corners continue into one another
+/-- At the initial end of a selected regular interval, opposite induced
+binding corners continue into one another
 (BHPW Figure 1, l.478–487, 616–627). -/
 theorem remainingNext_common_after (a : (D.sewing red).Interval)
     (s : F.intervals.Interval × FacetSide red) (t : G.intervals.Interval × FacetSide red)
     (hl : (D.sewing red).endpointLeft a false = some (((F.corners red).edgeAfter s).val, false))
-    (hr : (D.sewing red).endpointRight a false = some (((G.corners red).edgeAfter t).val, false)) :
+    (hr : (D.sewing red).endpointRight a false = some (((G.corners red).edgeBefore t).val, true)) :
     (D.sewing red).remainingNext ((D.sewing red).originalBindingPiece (.inl s)).val =
       ((D.sewing red).originalBindingPiece (.inr t)).val := by
   have hla := (endpoint_injective F red _ _ hl
     (endpoint_afterBinding F red (D.sewing red).circleLeft (D.sewing red).marksLeft s)).1
   have hra := (endpoint_injective G red _ _ hr
-    (endpoint_afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight t)).1
+    (endpoint_beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight t)).1
   have hb : (D.sewing red).portBeforeRemaining a false =
       ((D.sewing red).originalBindingPiece (.inl s)).val := by
     apply Subtype.ext
@@ -67,30 +67,30 @@ theorem remainingNext_common_after (a : (D.sewing red).Interval)
     simp only [MarkedSewing.portAfterRemaining, MarkedSewing.portAfter_false]
     have hv := congrArg Subtype.val hra
     change (D.sewing red).rightPiece a = _ at hv
-    rw [hv, ← next_bindingPiece, Equiv.symm_apply_apply]
+    rw [hv, next_beforeBinding]
     rfl
   rw [← hb, (D.sewing red).remainingNext_port, ha]
 
-/-- At the terminal end of a selected regular interval, reflection
+/-- At the terminal end of a selected regular interval, sewing
 continues from the second binding side to the first
 (BHPW Figure 1, l.478–487, 616–627). -/
 theorem remainingNext_common_before (a : (D.sewing red).Interval)
     (s : F.intervals.Interval × FacetSide red) (t : G.intervals.Interval × FacetSide red)
     (hl : (D.sewing red).endpointLeft a true = some (((F.corners red).edgeBefore s).val, true))
-    (hr : (D.sewing red).endpointRight a true = some (((G.corners red).edgeBefore t).val, true)) :
+    (hr : (D.sewing red).endpointRight a true = some (((G.corners red).edgeAfter t).val, false)) :
     (D.sewing red).remainingNext ((D.sewing red).originalBindingPiece (.inr t)).val =
       ((D.sewing red).originalBindingPiece (.inl s)).val := by
   have hla := (endpoint_injective F red _ _ hl
     (endpoint_beforeBinding F red (D.sewing red).circleLeft (D.sewing red).marksLeft s)).1
   have hra := (endpoint_injective G red _ _ hr
-    (endpoint_beforeBinding G red (D.sewing red).circleRight (D.sewing red).marksRight t)).1
+    (endpoint_afterBinding G red (D.sewing red).circleRight (D.sewing red).marksRight t)).1
   have hb : (D.sewing red).portBeforeRemaining a true =
       ((D.sewing red).originalBindingPiece (.inr t)).val := by
     apply Subtype.ext
-    change Sum.inr (next G red _ _ ((D.sewing red).rightPiece a)) = _
+    change Sum.inr ((next G red _ _).symm ((D.sewing red).rightPiece a)) = _
     have hv := congrArg Subtype.val hra
     change (D.sewing red).rightPiece a = _ at hv
-    rw [hv, next_beforeBinding]
+    rw [hv, ← next_bindingPiece, Equiv.symm_apply_apply]
     rfl
   have ha : (D.sewing red).portAfterRemaining a true =
       ((D.sewing red).originalBindingPiece (.inl s)).val := by
@@ -125,15 +125,17 @@ theorem remainingNext_common_left (h : D.Compatible) (v : D.Vertex) (s : FacetSi
       (.inl (F.intervals.intervalAt (D.vertexLeft v), s))).val =
     ((D.sewing red).originalBindingPiece
       (.inr (G.intervals.intervalAt (D.vertexRight v), s))).val := by
-  have htr : G.intervals.terminalAt (D.vertexRight v) = !red :=
-    (D.terminalAt_common v).symm.trans ht
+  have htr : G.intervals.terminalAt (D.vertexRight v) = red := by
+    simpa only [Bool.not_not] using
+      (D.terminalAt_common_right v).trans (congrArg Bool.not ht)
   have hk : ∃ k : Fin 3, (D.ends (v, k)).1 = red ∧
       ((F.corners red).edgeAfter (F.intervals.intervalAt (D.vertexLeft v), s)).val =
         (W.ends (D.vertexLeft v, k)).1 ∧
-      ((G.corners red).edgeAfter (G.intervals.intervalAt (D.vertexRight v), s)).val =
+      ((G.corners red).edgeBefore (G.intervals.intervalAt (D.vertexRight v), s)).val =
         (V.ends (D.vertexRight v, k)).1 := by
     cases red
-    · simpa only [WebPrefoam.blueEdgeAt, ht, htr, Bool.not_false, ↓reduceIte] using h v s
+    · simpa only [WebPrefoam.blueEdgeAt, ht, htr, Bool.not_false, Bool.false_eq_true,
+        ↓reduceIte] using h v s
     · cases s
       refine ⟨0, D.ends_color v 0, ?_, ?_⟩
       · rw [FacetCorners.red_edgeAfter]
@@ -141,10 +143,10 @@ theorem remainingNext_common_left (h : D.Compatible) (v : D.Vertex) (s : FacetSi
           D.vertexLeft v from by
             simpa only [ht, Bool.not_true] using F.intervals.endpoint_at (D.vertexLeft v)]
         rfl
-      · rw [FacetCorners.red_edgeAfter]
-        rw [show G.intervals.endpoint (G.intervals.intervalAt (D.vertexRight v), false) =
+      · rw [FacetCorners.red_edgeBefore]
+        rw [show G.intervals.endpoint (G.intervals.intervalAt (D.vertexRight v), true) =
           D.vertexRight v from by
-            simpa only [htr, Bool.not_true] using G.intervals.endpoint_at (D.vertexRight v)]
+            simpa only [htr] using G.intervals.endpoint_at (D.vertexRight v)]
         rfl
   obtain ⟨k, hc, hl, hr⟩ := hk
   have hb : (D.flagAt red v k hc).2 = false := by
@@ -168,24 +170,26 @@ theorem remainingNext_common_right (h : D.Compatible) (v : D.Vertex) (s : FacetS
       (.inr (G.intervals.intervalAt (D.vertexRight v), s))).val =
     ((D.sewing red).originalBindingPiece
       (.inl (F.intervals.intervalAt (D.vertexLeft v), s))).val := by
-  have htr : G.intervals.terminalAt (D.vertexRight v) = red :=
-    (D.terminalAt_common v).symm.trans ht
+  have htr : G.intervals.terminalAt (D.vertexRight v) = !red :=
+    (D.terminalAt_common_right v).trans (congrArg Bool.not ht)
   have hk : ∃ k : Fin 3, (D.ends (v, k)).1 = red ∧
       ((F.corners red).edgeBefore (F.intervals.intervalAt (D.vertexLeft v), s)).val =
         (W.ends (D.vertexLeft v, k)).1 ∧
-      ((G.corners red).edgeBefore (G.intervals.intervalAt (D.vertexRight v), s)).val =
+      ((G.corners red).edgeAfter (G.intervals.intervalAt (D.vertexRight v), s)).val =
         (V.ends (D.vertexRight v, k)).1 := by
     cases red
-    · simpa only [WebPrefoam.blueEdgeAt, ht, htr, Bool.false_eq_true, ↓reduceIte] using h v s
+    · simpa only [WebPrefoam.blueEdgeAt, ht, htr, Bool.false_eq_true, Bool.not_false,
+        ↓reduceIte] using h v s
     · cases s
       refine ⟨0, D.ends_color v 0, ?_, ?_⟩
       · rw [FacetCorners.red_edgeBefore]
         rw [show F.intervals.endpoint (F.intervals.intervalAt (D.vertexLeft v), true) =
           D.vertexLeft v from by simpa only [ht] using F.intervals.endpoint_at (D.vertexLeft v)]
         rfl
-      · rw [FacetCorners.red_edgeBefore]
-        rw [show G.intervals.endpoint (G.intervals.intervalAt (D.vertexRight v), true) =
-          D.vertexRight v from by simpa only [htr] using G.intervals.endpoint_at (D.vertexRight v)]
+      · rw [FacetCorners.red_edgeAfter]
+        rw [show G.intervals.endpoint (G.intervals.intervalAt (D.vertexRight v), false) =
+          D.vertexRight v from by
+            simpa only [htr, Bool.not_true] using G.intervals.endpoint_at (D.vertexRight v)]
         rfl
   obtain ⟨k, hc, hl, hr⟩ := hk
   have hb : (D.flagAt red v k hc).2 = true := by
@@ -212,7 +216,7 @@ theorem bindingNext_common_left (h : D.Compatible) (v : D.Vertex) (s : FacetSide
       (.inr (G.intervals.intervalAt (D.vertexRight v), s)) :=
   (D.sewing red).bindingNext_of_remainingNext (D.remainingNext_common_left red h v s ht)
 
-/-- Regular contraction retains the reflected common-vertex continuation
+/-- Regular contraction retains the second-side common-vertex continuation
 (BHPW Figure 1, l.478–487, 616–627). -/
 theorem bindingNext_common_right (h : D.Compatible) (v : D.Vertex) (s : FacetSide red)
     (ht : F.intervals.terminalAt (D.vertexLeft v) = red) :

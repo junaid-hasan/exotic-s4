@@ -28,7 +28,7 @@ def originalSideEndpoint (red terminal : Bool)
     (x : ExternalOriginalSide D red terminal) : D.ExternalVertex :=
   match x with
   | .inl s => .inl ⟨F.intervals.endpoint (s.val.1, terminal ^^ red), s.property⟩
-  | .inr s => .inr ⟨G.intervals.endpoint (s.val.1, (!terminal) ^^ red), s.property⟩
+  | .inr s => .inr ⟨G.intervals.endpoint (s.val.1, terminal ^^ red), s.property⟩
 
 /-- Its external orientation is the specified binding-side endpoint
 (BHPW Figure 1, l.478–487). -/
@@ -39,7 +39,6 @@ theorem orientation_originalSideEndpoint (red terminal : Bool)
   cases x <;> simp only [originalSideEndpoint, externalOrientation,
     BindingGluing.externalOrientation, Sum.elim_inl,
     Sum.elim_inr, BindingIntervals.terminalAt_endpoint]
-  cases terminal <;> cases red <;> rfl
 
 /-- Retain the positive or negative side at the original endpoint
 (BHPW Figure 1, l.478–487). -/
@@ -111,13 +110,11 @@ theorem externalSideAt_bijective (red terminal : Bool) :
           BindingGluing.openBindingAt,
           externalBinding, BindingGluing.externalBinding, Sum.elim_inl, Sum.elim_inr] using hb
       · rfl
-    · have ht : G.intervals.terminalAt v.val = ((!terminal) ^^ red) := by
-        have hh : Bool.not (G.intervals.terminalAt v.val) = (terminal ^^ red) := by
-          simpa only [ha, externalOrientation, BindingGluing.externalOrientation, Sum.elim_inr]
-            using ho
-        cases terminal <;> cases red <;> cases h : G.intervals.terminalAt v.val <;> simp_all
+    · have ht : G.intervals.terminalAt v.val = (terminal ^^ red) := by
+        simpa only [ha, externalOrientation, BindingGluing.externalOrientation, Sum.elim_inr]
+          using ho
       have he : G.intervals.endpoint
-          (G.intervals.intervalAt v.val, (!terminal) ^^ red) = v.val := by
+          (G.intervals.intervalAt v.val, terminal ^^ red) = v.val := by
         rw [← ht, G.intervals.endpoint_at]
       refine ⟨.inr ⟨(G.intervals.intervalAt v.val, s), he.symm ▸ v.property⟩, ?_⟩
       apply Prod.ext

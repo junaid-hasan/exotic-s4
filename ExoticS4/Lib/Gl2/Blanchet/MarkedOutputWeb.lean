@@ -8,7 +8,7 @@ public import ExoticS4.Lib.Gl2.Blanchet.MarkedBindingCycles
 
 The output edges are actual maximal regular intervals and its circles
 are actual closed regular components. Its trivalent flags retain the
-original cyclic orders; the second boundary is reflected
+original cyclic orders and original directions on both boundaries
 (BHPW Figure 1, l.458–487, (2.19)–(2.20), l.616–627;
 F l.1213–1219, 1272–1283).
 -/
@@ -62,7 +62,7 @@ def outputCircleEquiv (red : Bool) : D.outputWeb.CircleOf red ≃ (D.sewing red)
   right_inv _ := rfl
 
 /-- External orientation is precisely the direction of the retained
-odd flag, including reflection (BHPW Figure 1, l.478–487, 616–627). -/
+odd flag on either original boundary (BHPW Figure 1, l.478–487, 616–627). -/
 theorem outputWeb_odd_orientation (v : D.ExternalVertex) :
     (D.outputWeb.ends (v, 0)).2 = D.externalOrientation v := by
   cases v with
@@ -70,8 +70,8 @@ theorem outputWeb_odd_orientation (v : D.ExternalVertex) :
     change (W.ends (v.val, 0)).2 = F.intervals.terminalAt v.val
     exact (F.intervals.terminalAt_eq_orientation v.val).symm
   | inr v =>
-    change (!(V.ends (v.val, 0)).2) = (!G.intervals.terminalAt v.val)
-    exact congrArg Bool.not (G.intervals.terminalAt_eq_orientation v.val).symm
+    change (V.ends (v.val, 0)).2 = G.intervals.terminalAt v.val
+    exact (G.intervals.terminalAt_eq_orientation v.val).symm
 
 /-- Actual continued intervals attach once to every output vertex with
 the prescribed orientation (BHPW Figure 1, l.478–487, 616–627). -/
@@ -107,8 +107,8 @@ theorem externalFlag_vertex_side (red b : Bool) (x : D.ExternalOriginalSide red 
   | inr s =>
     apply congrArg Sum.inr
     apply Subtype.ext
-    change V.toClosedWeb.incident (((G.corners red).edgeAtEquiv b s.val).val, !b) = _
-    simpa only [Bool.not_not] using (G.corners red).edgeAtEquiv_vertex b s.val
+    change V.toClosedWeb.incident (((G.corners red).edgeAtEquiv (!b) s.val).val, b) = _
+    simpa only [Bool.not_not] using (G.corners red).edgeAtEquiv_vertex (!b) s.val
 
 /-- The initial interface meets the actual outgoing external binding
 endpoint (BHPW Figure 1, l.478–487, 616–620). -/
