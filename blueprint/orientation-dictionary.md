@@ -74,6 +74,10 @@ coordinates this is `c (a₁ b₀ - a₀ b₁)`. The matrix in `(1,x)` is
 It gives the theta evaluations `0,+1,-1`, including Example 2.12's negative
 dotted cup, and proves dot-moving with `x` replaced by `h-x`. Two cup tests
 reconstruct an arbitrary blue state. Here `h=e₁` and `t=-e₂`, before any
+specialization. This is the local algebra of the binding. The finite cut
+surface contraction below uses it, but the embedded foam-relation quotient
+and the comparison foams `Iω` remain unconstructed. Thus the general event
+phases of F **1272–1283** remain open.
 specialization. This is the local algebra of the binding; it does not yet
 construct cut surfaces, embedded foams, the local-relation quotient or the
 comparison foams `Iω`. Thus it does not determine the general event phases
@@ -93,6 +97,36 @@ construct `Iω` for general completed webs or identify arbitrary oriented
 Morse or Reidemeister placements, recuts, or geometric framing transport
 with the reference comparisons of F **1272–1283**.
 
+[`Blanchet/ClosedPrefoam.lean`](../ExoticS4/Lib/Gl2/Blanchet/ClosedPrefoam.lean)
+defines the general finite cut-surface contraction of BHPW (2.23), **730–747**.
+An abstract closed prefoam records the genus and boundary attachment of every
+oriented facet, blue dots, and the positive/negative blue boundary at each
+binding. The cut surfaces map to TauCeti's `NilPreFoam` with the correct Euler
+characteristic. The blue handle element is computed from the actual Frobenius
+coproduct. Closed blue/red genus formulas, sphere values `0,1,-1`, the
+one-binding coefficient expansion, and boundary-index reordering are proved.
+The data allow abstract prefoams without asserting embeddability in a ball.
+The evaluation is not yet proved invariant under the embedded red-facet
+relations. The circle sewing below is a partial extension, so this evaluation
+cannot yet construct arbitrary `Iω` or identify the geometric movie moves.
+
+[`Blanchet/FacetSewing.lean`](../ExoticS4/Lib/Gl2/Blanchet/FacetSewing.lean)
+proves separating and nonseparating sewing for both facet colors. Regular
+blue circle sewing uses `ε(ab)`; regular red circle sewing uses `-ab`.
+These pairings differ from the alternating ordered-binding pairing. Blue
+nonseparating sewing inserts `2x-e₁`; red nonseparating sewing raises the
+genus with the negative red pairing. The genus formulas hold with arbitrary
+remaining boundary factors, without specializing the equivariant parameters.
+[`Blanchet/OpenPrefoam.lean`](../ExoticS4/Lib/Gl2/Blanchet/OpenPrefoam.lean)
+defines the cut-surface state with external regular blue and red circles,
+and the corresponding circle contractions. Sewing connected blue facets adds
+the genera and dots and retains all remaining boundary circles. Connected
+red coefficients satisfy the analogous sewing law. These are calculations
+on regular facet circles, not gluing along web vertices: binding intervals
+and their corners are still absent, and no embedded-relation quotient is
+asserted. The source is BHPW §2.5, **702–740**; its use in the foam category
+is F **1213–1219**, before the movie functor in F **1272–1283**.
+
 BHPW §4.2, **1136–1196**, chooses comparison foams `Iω`. For an event `S`, its
 shaded sign is specified by the equality
 
@@ -101,8 +135,9 @@ S I_source = sign(S) I_target E(S_blue).
 ```
 
 BHPW computes it by gluing a detecting cup and taking the ratio of two nonzero
-closed-foam evaluations (**1150–1161**). Neither these `Iω` nor oriented
-red-facet detachment/evaluation data are constructed in the current model.
+closed-foam evaluations (**1150–1161**). General `Iω` and invariance under
+red-facet detachments are not constructed in the current model. The finite
+closed-prefoam contraction above does not supply those categorical comparisons.
 The sign cannot be defined by an arbitrary field while claiming it is derived.
 Bicolored isotopy itself only gives agreement *up to sign and dualizing dots*
 (BHPW Lemma 3.6, **926–953**). Example 4.4 (**1172–1189**) already shows the
