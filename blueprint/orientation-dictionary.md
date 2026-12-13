@@ -23,6 +23,20 @@ facet and prove that it acts on its marked dot by this convention. **That
 red-foam realization is still missing.** Merely attaching these charts as
 extra fields to `FramedDiagram` would not prove it.
 
+[`BoundaryDotComparison.lean`](../ExoticS4/Lib/Gl2/Tangle/Movie/BoundaryDotComparison.lean)
+proves a constraint on this construction: every matrix supported on the existing
+shaded webs which preserves a marked pigment and intertwines its dot with the
+negative target dot is zero. At incoming and outgoing boundary ends, pigment
+preservation follows from support. Thus no shaded isomorphism with fixed boundary
+pigments reverses a boundary dot over a nonzero pigment ring. This holds with
+zero divisors and requires no injectivity of ground coefficients. It uses the unit
+eigenvalues in the pigment ring; it does not assert the same statement for
+arbitrary matrices after specialization to `T = 0`. A red/blue comparison must
+retain the boundary convention and distinguish the oriented dot from the shaded
+dot. The theorem neither excludes such comparisons nor constructs them. It also
+does not apply to the existing closed-circle membrane comparison, which has no
+marked boundary end.
+
 The dot translation is `X ↦ X` for ordinary and `X ↦ h-X` for dual; at the
 project's `h=0`, dual means `-X`. This is BHPW (2.12), **532–536**. Existing
 `DotDictionary.lean` identifies dual-dot evaluation with pigment complementation.
