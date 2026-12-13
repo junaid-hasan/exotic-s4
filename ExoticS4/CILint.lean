@@ -424,6 +424,11 @@ import ExoticS4.Lib.ArcGroup.WeightInverse
 import ExoticS4.Lib.Gl2.Arc
 import ExoticS4.Lib.Gl2.ArcDiskSaddleAssembly
 import ExoticS4.Lib.Gl2.Basis
+import ExoticS4.Lib.Gl2.Blanchet.CircleMembrane
+import ExoticS4.Lib.Gl2.Blanchet.ClosedPrefoam
+import ExoticS4.Lib.Gl2.Blanchet.FacetSewing
+import ExoticS4.Lib.Gl2.Blanchet.OpenPrefoam
+import ExoticS4.Lib.Gl2.Blanchet.SeamEvaluation
 import ExoticS4.Lib.Gl2.BrundanStroppel.AllArityBound
 import ExoticS4.Lib.Gl2.BrundanStroppel.CanonicalCups
 import ExoticS4.Lib.Gl2.BrundanStroppel.ClosedDiagrams
@@ -474,6 +479,7 @@ import ExoticS4.Lib.Gl2.Tangle.CxExpand
 import ExoticS4.Lib.Gl2.Tangle.CxNatural
 import ExoticS4.Lib.Gl2.Tangle.CxTensor
 import ExoticS4.Lib.Gl2.Tangle.Diagram
+import ExoticS4.Lib.Gl2.Tangle.DiagramBaseChange
 import ExoticS4.Lib.Gl2.Tangle.DiagramChecks
 import ExoticS4.Lib.Gl2.Tangle.DiagramCrossings
 import ExoticS4.Lib.Gl2.Tangle.DiagramDifferential
@@ -485,6 +491,7 @@ import ExoticS4.Lib.Gl2.Tangle.DiagramTable
 import ExoticS4.Lib.Gl2.Tangle.Dual
 import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
+import ExoticS4.Lib.Gl2.Tangle.FoamBaseChange
 import ExoticS4.Lib.Gl2.Tangle.FoamComplexCategoryAssembly
 import ExoticS4.Lib.Gl2.Tangle.FoamConeTrace
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
@@ -669,6 +676,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalStack
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalTurn
 import ExoticS4.Lib.Gl2.Tangle.Movie.VerticalUnit
 import ExoticS4.Lib.Gl2.Tangle.Movie.ZeroHom
+import ExoticS4.Lib.Gl2.Tangle.MovieBaseChange
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidHom
 import ExoticS4.Lib.Gl2.Tangle.OutsideBraidWord
 import ExoticS4.Lib.Gl2.Tangle.Parameter
@@ -676,6 +684,7 @@ import ExoticS4.Lib.Gl2.Tangle.Planar
 import ExoticS4.Lib.Gl2.Tangle.Quantum
 import ExoticS4.Lib.Gl2.Tangle.QuantumFibre
 import ExoticS4.Lib.Gl2.Tangle.ReducedBend
+import ExoticS4.Lib.Gl2.Tangle.ReducedHomBaseChange
 import ExoticS4.Lib.Gl2.Tangle.Reflection
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
@@ -858,6 +867,7 @@ import ExoticS4.Lib.Gluing.BandSlideLocalizationAssembly
 import ExoticS4.Lib.Gluing.BandSlidePrimitive
 import ExoticS4.Lib.Gluing.BandSlideTuple
 import ExoticS4.Lib.Gluing.BankOrder
+import ExoticS4.Lib.Gluing.BaseChange
 import ExoticS4.Lib.Gluing.CollarPathCategory
 import ExoticS4.Lib.Gluing.CollarTransport
 import ExoticS4.Lib.Gluing.CollaredCut
@@ -2605,6 +2615,7 @@ import ExoticS4.Paper.PageEstimate.Braid
 import ExoticS4.Paper.PageEstimate.CapCoend
 import ExoticS4.Paper.PageEstimate.CounitEntry
 import ExoticS4.Paper.PageEstimate.ElementaryBound
+import ExoticS4.Paper.PageEstimate.ExceptionalTube
 import ExoticS4.Paper.PageEstimate.FirstPage
 import ExoticS4.Paper.PageEstimate.FourHoledPageTraceAssembly
 import ExoticS4.Paper.PageEstimate.FourHoledSkein
@@ -2646,6 +2657,7 @@ import ExoticS4.Paper.PageEstimate.TestSupport
 import ExoticS4.Paper.PageEstimate.TestedShift
 import ExoticS4.Paper.PageEstimate.TraceSupport
 import ExoticS4.Paper.PageEstimate.TranslatedBar
+import ExoticS4.Paper.PageEstimate.TwistCrossingStacks
 import ExoticS4.Paper.PageEstimate.TwistSpanningSwitch
 import ExoticS4.Paper.PageEstimate.UnitClassCube
 import ExoticS4.Paper.PageEstimate.UpperSeries

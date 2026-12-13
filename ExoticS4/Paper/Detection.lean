@@ -19,7 +19,7 @@ public import ExoticS4.Paper.Characters.ComplexPinData
 sphere, the pin, the vacuum sewing, the polygon module and the page estimate.
 `DetectionInputs G` names the dependent C6–C11 construction inputs on the local C3 theory.
 `DetectionInputs.toSetup` and `exists_detectionSetup_of_inputs` assemble them without
-admissions. The unconditional `exists_detectionSetup` obtains C3 and then admits only
+admissions. `exists_detectionSetup` obtains C3 and then admits (by `sorry`) only the
 existence of these named inputs; constructing that joint witness remains open.
 
 The independent ordinary/first-jet trace comparison is stated in `DetectionComparison.lean`.
@@ -303,7 +303,7 @@ def ReducedKnotBarSphere.toKnotBarSphere {p₁ p₂ : ℕ}
   euler := s.eulerCover.eulerChar4_eq_two
 
 /-- Reduced C6 manifold inputs on fixed knot primes `(p₁, p₂)`, replacing `KnotBarSphere.euler`
-by `KnotBarEulerCover`. The prime pair itself is chosen unconditionally by
+by `KnotBarEulerCover`. The prime pair itself is constructed by
 `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (X 815–963, 1103–1116). -/
 structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
   /-- The marked knot-bar sphere with its Mayer–Vietoris cover. -/
@@ -311,8 +311,8 @@ structure ReducedDetectionManifold (p₁ p₂ : ℕ) where
   /-- Based exterior and bar-group comparisons (X 816–963). -/
   groups : SphereGroupMarking sphere.toKnotBarSphere
 
-/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the unconditionally chosen
-prime witnesses. -/
+/-- Assemble `DetectionManifold` from `ReducedDetectionManifold` and the prime
+witnesses constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`. -/
 def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
     (m : ReducedDetectionManifold p₁ p₂) (hp₁ : p₁.Prime) (hp₂ : p₂.Prime)
     (hne : p₁ ≠ p₂) (h5₁ : 5 ≤ p₁) (h5₂ : 5 ≤ p₂) :
@@ -327,8 +327,9 @@ def ReducedDetectionManifold.toDetectionManifold {p₁ p₂ : ℕ}
   sphere := m.sphere.toKnotBarSphere
   groups := m.groups
 
-/-- Reduced C7 pin inputs: given an unconditionally constructed affine-rigid complex pin `pin₀` on
-`satelliteBarGroups`, assembling `DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
+/-- Reduced C7 pin inputs: given the affine-rigid complex pin `pin₀` on `satelliteBarGroups`
+constructed by `Characters.exists_two_prime_rigid_matchedPin_complex_rat`, assembling
+`DetectionPin (k := ℂ) m` reduces purely to placed-bar narrow
 Heegaard/pants markings and page-loop basepoints and basing tails (Proposition 3.4, X 1330–1468,
 1998–2004). `MatchedPinData`, `AffineRigid`, and `pin_bar` are discharged automatically. -/
 structure ReducedDetectionPin (m : DetectionManifold)
@@ -590,7 +591,7 @@ Composes only the genuine, satisfiable, zero-unconsumed-obligation reductions av
 below `Detection.lean`:
 * C6: `KnotBarEulerCover` discharges `eulerChar4 X = 2` via Mayer–Vietoris;
 * C7: `Characters.exists_two_prime_rigid_matchedPin_complex_rat` (`ComplexPinData.lean`)
-  unconditionally supplies `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
+  constructs `(p₁, p₂)` and a rigid complex `MatchedPinData ℂ`, discharging
   `MatchedPinData`, `AffineRigid`, and `pin_bar` and leaving only `PlacedBarNarrowMarking` and
   `BasedPageLoops` (`ReducedDetectionPin`);
 * C8: `RationalFillingComparison.ofBallComparison` discharges `fillings` and `filling_eq`;
@@ -647,7 +648,7 @@ one local theory over `ℂ` has the named, compatible detection inputs.
 The conditional assembly and the existence of distinct odd primes `5 ≤ p₁ < p₂` with an
 affine-rigid complex matched pin `pin₀` on `satelliteBarGroups p₁ p₂` are proved above; the
 remaining admission is joint existence of `ReducedDetectionInputs` on the theory obtained from C3
-and the unconditionally chosen primes and complex pin. Local C3 data alone do not construct the
+and the primes and complex pin constructed above. Local C3 data alone do not construct the
 chosen evaluation or the nonvanishing comparisons (review `blueprint/astra-skeleton-review.md`,
 item 4). This scaffolding does not establish their geometric existence or certify a numerical good
 prime. The field is `ℂ` because C7 needs eigenvalue ratios multiplicatively independent modulo
