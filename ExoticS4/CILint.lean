@@ -1129,6 +1129,7 @@ import ExoticS4.Lib.Homological.KoszulComplex
 import ExoticS4.Lib.Homological.Kunneth
 import ExoticS4.Lib.Homological.MultilinearBaseChange
 import ExoticS4.Lib.Homological.PantsLocalHomology
+import ExoticS4.Lib.Homological.PerturbationLemma
 import ExoticS4.Lib.Homological.PolynomialKoszulExtAlgebra
 import ExoticS4.Lib.Homological.PolynomialKoszulExterior
 import ExoticS4.Lib.Homological.PolynomialKoszulResolution
@@ -1138,6 +1139,7 @@ import ExoticS4.Lib.Homological.RayReduction
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.RootExtension
 import ExoticS4.Lib.Homological.SkeletalConvergence
+import ExoticS4.Lib.Homological.SpecialDeformationRetract
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
 import ExoticS4.Lib.Homological.TensorEndHomotopy
