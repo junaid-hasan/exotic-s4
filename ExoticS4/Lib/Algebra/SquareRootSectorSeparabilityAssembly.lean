@@ -1135,9 +1135,9 @@ theorem mem_sectorSubmodule_iff [Fintype σ] [Invertible (2 : R)] (u : σ → R)
 
 /-- Every element of an `R`-module decomposes as `m = ∑ χ, p_χ • m`. -/
 theorem sum_sectorIdempotent_smul [Fintype σ] [DecidableEq σ] [Invertible (2 : R)]
-    (u : σ → R) (hu : ∀ s, u s * u s = 1) {M : Type*} [AddCommGroup M] [Module R M] (m : M) :
+    (u : σ → R) {M : Type*} [AddCommGroup M] [Module R M] (m : M) :
     ∑ χ : σ → ℤˣ, SectorIdempotents.sectorIdempotent u χ • m = m := by
-  rw [← Finset.sum_smul, SectorIdempotents.sum_sectorIdempotent u hu, one_smul]
+  rw [← Finset.sum_smul, SectorIdempotents.sum_sectorIdempotent u, one_smul]
 
 /-- The simultaneous eigenspaces `sectorSubmodule u M χ` form an internal direct sum
 decomposition of `M`. -/
@@ -1164,7 +1164,7 @@ theorem isInternal_sectorSubmodule [Fintype σ] [Invertible (2 : R)]
       exact hle hsup
     exact hp.symm.trans hzero
   · refine eq_top_iff.mpr fun m _ => ?_
-    rw [← sum_sectorIdempotent_smul u hu m]
+    rw [← sum_sectorIdempotent_smul u m]
     refine sum_mem fun χ _ => Submodule.mem_iSup_of_mem χ ?_
     rw [mem_sectorSubmodule_iff u hu χ, ← mul_smul,
       SectorIdempotents.sectorIdempotent_mul_self u hu χ]
@@ -1290,7 +1290,7 @@ theorem idem_mul_eq_ite (χ χ' : ι → ℤˣ) :
 theorem sum_idem : ∑ χ : ι → ℤˣ, P.idem χ = 1 := by
   let _ := invertibleTwoCenter R
   have h := congrArg Subtype.val
-    (SectorIdempotents.sum_sectorIdempotent P.uCenter P.uCenter_mul_self)
+    (SectorIdempotents.sum_sectorIdempotent P.uCenter)
   simpa [idem, centerIdem] using h
 
 theorem u_mul_idem (i : ι) (χ : ι → ℤˣ) :
@@ -2252,7 +2252,7 @@ theorem support_eq_iUnion_sectorSubmodule [Finite ι] {R : Type*} [CommRing R] [
       obtain ⟨χ, -, hχ⟩ := hfin
       exact hrp χ hχ
     have hrprod_ann : rprod • m = 0 := by
-      rw [← sum_sectorIdempotent_smul u hu m, Finset.smul_sum]
+      rw [← sum_sectorIdempotent_smul u m, Finset.smul_sum]
       refine Finset.sum_eq_zero fun χ _ => ?_
       rw [show rprod = (∏ χ' ∈ Finset.univ.erase χ, r χ') * r χ by
         rw [mul_comm, Finset.mul_prod_erase _ _ (Finset.mem_univ χ)]]

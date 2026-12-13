@@ -24,7 +24,7 @@ public import ExoticS4.Lib.ArcGroup.Reduction.ConstantLieInvariants
 # Arc Congruence Kernel, de Rham Comparison, and Lie-Invariance Assembly
 
 This pure-library assembly module unifies the 15 congruence-kernel, cochain-pullback,
-Amitsur-to-de Rham comparison, and constant-conjugation Lie-invariance leaves of
+Amitsur-to-de Rham comparison, and constant-conjugation Lie-invariance modules of
 `ExoticS4/Lib/ArcGroup/Reduction/` implementing the characteristic-zero algebraic
 framework of Paper X Lemma 7.9 (lines 4830–4913):
 
@@ -62,7 +62,7 @@ framework of Paper X Lemma 7.9 (lines 4830–4913):
    and full constant Lie invariance and relative-cochain lifting for `SL₂` and `PGL₂`.
 5. **Master Arc-Kernel de Rham Comparison & Lie-Invariance Assembly
    (`ArcKernelDeRhamComparisonMaster`)**: binds all four packages for both rank-two
-   groups `SL₂` and `PGL₂` over any characteristic-zero field `k`, delivering end-to-end
+   groups `SL₂` and `PGL₂` over any characteristic-zero field `k`, delivering summary
    master theorems connecting polynomial finite-kernel presentations, étale transfer,
    constant Lie invariance, relative finite-weight quasi-isomorphisms, and positive
    rational cohomology vanishing for Paper X Lemma 7.9.
@@ -550,8 +550,8 @@ theorem forPGL2 (k : Type u) [Field k] [CharZero k] :
       (ProjectiveGeneralLinear.linearlyReductiveCommHopfAlgProperty_coordinateHopfAlgebra 2 k))
 
 /-- Semidirect product decomposition of positive loops into constants and congruence kernel. -/
-def semidirectEquiv {k H : Type u} [Field k] [CommRing H] [HopfAlgebra k H]
-    (_P : ArcKernelResolutionPackage k H) (R : CommAlgCat.{u} k) :
+def semidirectEquiv (k H : Type u) [Field k] [CommRing H] [HopfAlgebra k H]
+    (R : CommAlgCat.{u} k) :
     WithConv (HopfAlgebra.positiveLoopHopfAlgebra k H →ₐ[k] R) ≃
       WithConv (H →ₐ[k] R) ×
         HopfAlgebra.congruenceSubgroup k H (Ideal.span {(PowerSeries.X : PowerSeries R)}) :=
@@ -564,8 +564,7 @@ def injectiveResolution {k H : Type u} [Field k] [CommRing H] [HopfAlgebra k H]
   arcKernelInjectiveResolution k H P.linearlyReductive
 
 /-- Cotensor induction identification of each resolution term of `arcKernelComplex k H`. -/
-def termInducedIso {k H : Type u} [Field k] [CommRing H] [HopfAlgebra k H]
-    (_P : ArcKernelResolutionPackage k H) (n : ℕ) :
+def termInducedIso (k H : Type u) [Field k] [CommRing H] [HopfAlgebra k H] (n : ℕ) :
     (arcKernelComplex k H).X n ≅
       (ComoduleCat.inducedFunctor.{u, u, u, u} (constantArc k H).toCoalgHom).obj
         (arcKernelCochainTerm k H n) :=
@@ -1144,8 +1143,7 @@ theorem forPGL2 (k : Type) [Field k] [CharZero k] (N : ℕ) :
       (ProjectiveGeneralLinear.linearlyReductiveCommHopfAlgProperty_coordinateHopfAlgebra 2 k)) N
 
 /-- Step A isomorphism between fixed homogeneous and fixed inhomogeneous arc-kernel complexes. -/
-def fixedHomogeneousIso {k H : Type} [Field k] [CommRing H] [HopfAlgebra k H] {N : ℕ}
-    (_P : KernelRelativeCochainPullbackPackage k H N) :
+def fixedHomogeneousIso (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] :
     fixedComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) (arcKernelComplex k H) ≅
       fixedComplex k H (arcKernelCochainComplex k H) :=
   arcFixedHomogeneousIso k H
@@ -1158,15 +1156,13 @@ def stepACohomologyIso {k H : Type} [Field k] [CommRing H] [HopfAlgebra k H] {N 
   arcStepACohomologyIso k H P.linearlyReductive n
 
 /-- Direct-sum decomposition of `CurrentJet k (N + 1)` into constants and positive currents. -/
-def currentJetDecomp {k H : Type} [Field k] [CommRing H] [HopfAlgebra k H] {N : ℕ}
-    (_P : KernelRelativeCochainPullbackPackage k H N) :
+def currentJetDecomp (k : Type) [Field k] (N : ℕ) :
     CurrentJet k (N + 1) ≃ₗ[k]
       (currentJetConstantSection k N).range × PositiveCurrentJet k N :=
   currentJetDirectSumDecomp k N
 
 /-- Isomorphism between relative current-jet cochains and invariant positive-current cochains. -/
-def currentRelativeComplexIso {k H : Type} [Field k] [CommRing H] [HopfAlgebra k H] {N : ℕ}
-    (_P : KernelRelativeCochainPullbackPackage k H N) :
+def currentRelativeComplexIso (k : Type) [Field k] (N : ℕ) :
     relativeCochainComplex k (TrivialLieModule k (PolyCurrents k) k)
         (currentJetConstantSection k N).range ≅
       SplitRelative.invariantIdealComplex (M := TrivialLieModule k (PolyCurrents k) k)
@@ -2019,7 +2015,7 @@ local notation "CurrCoeff" => TrivialLieModule k (PolyCurrents k) k
 
 attribute [local instance] Comodule.trivial
 
-/-- `ConstantInvariantComparison` holds unconditionally for `SL₂` at every jet cutoff `N` and
+/-- `ConstantInvariantComparison` holds for `SL₂` at every jet cutoff `N` and
 rotation weight `w`, bridging `fixedJetWeightCochain_arcFixed` and
 `sl2JetTangentCE_lie_invariant`. -/
 theorem sl2ConstantInvariantComparison (N w : ℕ) :
@@ -2028,7 +2024,7 @@ theorem sl2ConstantInvariantComparison (N w : ℕ) :
     ((fixedJetWeightToCochains k SL N w).f n x)
     (fixedJetWeightCochain_arcFixed k N w n x)
 
-/-- `ConstantInvariantComparison` holds unconditionally for `PGL₂` at every jet cutoff `N` and
+/-- `ConstantInvariantComparison` holds for `PGL₂` at every jet cutoff `N` and
 rotation weight `w`, bridging `fixedJetWeightCochain_arcFixed` and
 `pgl2JetTangentCE_lie_invariant`. -/
 theorem pgl2ConstantInvariantComparison (N w : ℕ) :
@@ -2158,7 +2154,7 @@ structure FiniteConjugationLieInvariantsPackage (k : Type) [Field k] [CharZero k
 
 namespace FiniteConjugationLieInvariantsPackage
 
-/-- Canonical unconditional constructor of `FiniteConjugationLieInvariantsPackage k N`. -/
+/-- Canonical constructor of `FiniteConjugationLieInvariantsPackage k N`. -/
 theorem canonical (k : Type) [Field k] [CharZero k] (N : ℕ) :
     FiniteConjugationLieInvariantsPackage k N where
   sl2ConjTruncComm := jetKernelConjugation_comm_truncation k _ N
@@ -2176,9 +2172,9 @@ end FiniteConjugationAndLieInvariants
 
 section MasterAssembly
 
-/-- Top-level master assembly unifying all 15 `ArcGroup.Reduction` leaves of the arc congruence
+/-- Combined assembly collecting the 15 `ArcGroup.Reduction` modules of the arc congruence
 kernel, cochain pullback, Amitsur-to-de Rham comparison, and constant-conjugation Lie-invariance
-pipeline for Paper X Lemma 7.9 over any characteristic-zero field `k`. -/
+for Paper X Lemma 7.9 over any characteristic-zero field `k`. -/
 structure ArcKernelDeRhamComparisonMaster (k : Type) [Field k] [CharZero k] : Prop where
   /-- Section 1 arc congruence-kernel and homogeneous resolution package for `SL₂`. -/
   sl2Resolution : ArcKernelResolutionPackage k (SpecialLinear.coordinateHopfAlgebra k 2)
@@ -2210,7 +2206,7 @@ local notation "PGL" => ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k
 
 attribute [local instance] Comodule.trivial
 
-/-- Canonical unconditional constructor of `ArcKernelDeRhamComparisonMaster k` over any
+/-- Canonical constructor of `ArcKernelDeRhamComparisonMaster k` over any
 characteristic-zero field `k`. -/
 theorem canonical (k : Type) [Field k] [CharZero k] : ArcKernelDeRhamComparisonMaster k where
   sl2Resolution := ArcKernelResolutionPackage.forSL2 k
@@ -2221,7 +2217,7 @@ theorem canonical (k : Type) [Field k] [CharZero k] : ArcKernelDeRhamComparisonM
   pgl2Comparison := AmitsurDeRhamComparisonNaturalityPackage.forPGL2 k
   conjugationInvariants := FiniteConjugationLieInvariantsPackage.canonical k
 
-/-- End-to-end `SL₂` finite-jet weight comparison from absolute `hochschildToTangentCE`
+/-- `SL₂` finite-jet weight comparison given absolute `hochschildToTangentCE`
 quasi-isomorphisms at every diagonal cutoff `w`. -/
 theorem sl2_finiteJetWeightComparison_of_abs (M : ArcKernelDeRhamComparisonMaster k)
     [∀ w, QuasiIso (hochschildToTangentCE k (SL2JetKernel k w))] :
@@ -2234,7 +2230,7 @@ theorem sl2_finiteJetWeightComparison_of_abs (M : ArcKernelDeRhamComparisonMaste
       (sl2JetTangent_rescale_positiveMode k w 2)
       ((M.conjugationInvariants w).sl2ConstantInvariant w)⟩
 
-/-- End-to-end `SL₂` finite-jet weight comparison and positive rational cohomology vanishing
+/-- `SL₂` finite-jet weight comparison and positive rational cohomology vanishing
 from finite polynomial presentations of `SL2JetKernel k w`. -/
 theorem sl2_positiveCohomologyVanishes_of_poly (M : ArcKernelDeRhamComparisonMaster k)
     {σ : ℕ → Type*} [∀ w, Finite (σ w)]
@@ -2246,7 +2242,7 @@ theorem sl2_positiveCohomologyVanishes_of_poly (M : ArcKernelDeRhamComparisonMas
   exact ⟨hB, positiveCohomologyVanishes_of_finiteJetWeightComparison k SL
     M.sl2Resolution.linearlyReductive hB⟩
 
-/-- End-to-end `PGL₂` finite-jet weight comparison and positive rational cohomology vanishing
+/-- `PGL₂` finite-jet weight comparison and positive rational cohomology vanishing
 from `SL₂` polynomial presentations (transferred via étale equivalence `pgl2JetKernelEquivSL2`)
 and positive-current rotation eigenvalues for `PGL₂`. -/
 theorem pgl2_positiveCohomologyVanishes_of_sl2Poly (M : ArcKernelDeRhamComparisonMaster k)
@@ -2269,7 +2265,7 @@ theorem pgl2_positiveCohomologyVanishes_of_sl2Poly (M : ArcKernelDeRhamCompariso
 
 /-- Master Paper X Lemma 7.9 theorem: given finite polynomial presentations of `SL2JetKernel k w`
 and the `PGL₂` positive-current rotation eigenvalues, all positive-degree rational cohomology of
-both `SL₂⟦u⟧` and `PGL₂⟦u⟧` vanishes (`CohomologyOfRankTwoArcs k`), uniting all 15 leaves. -/
+both `SL₂⟦u⟧` and `PGL₂⟦u⟧` vanishes (`CohomologyOfRankTwoArcs k`). -/
 theorem cohomologyOfRankTwoArcs_of_sl2Poly_and_pglRotation
     (M : ArcKernelDeRhamComparisonMaster k)
     {σ : ℕ → Type*} [∀ w, Finite (σ w)]
@@ -2286,7 +2282,7 @@ end ArcKernelDeRhamComparisonMaster
 /-- Top-level standalone master theorem for Paper X Lemma 7.9: finite polynomial presentations of
 `SL2JetKernel k w` (automatically transferred to `PGL2JetKernel k w` via étale equivalence) and
 positive-current rotation eigenvalues for `PGL₂` yield `CohomologyOfRankTwoArcs k` over any
-characteristic-zero field `k`, assembling all 15 reduction leaves. -/
+characteristic-zero field `k`, collecting all 15 reduction modules. -/
 theorem cohomologyOfRankTwoArcs_of_sl2PolynomialPresentations (k : Type) [Field k] [CharZero k]
     {σ : ℕ → Type*} [∀ w, Finite (σ w)]
     (pSL : ∀ w, SL2JetKernel k w ≃ₐ[k] MvPolynomial (σ w) k)

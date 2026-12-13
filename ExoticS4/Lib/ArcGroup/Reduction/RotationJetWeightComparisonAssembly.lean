@@ -24,7 +24,7 @@ public import ExoticS4.Lib.ArcGroup.Reduction.FiniteRelativeComparison
 # Rotation, Jet-Weight Stabilization, and Relative Comparison Assembly
 
 This pure-library assembly module unifies the 15 rotation, jet-weight, and finite relative
-comparison leaves of `ExoticS4/Lib/ArcGroup/Reduction/` implementing the characteristic-zero
+comparison modules of `ExoticS4/Lib/ArcGroup/Reduction/` implementing the characteristic-zero
 finite-jet reduction of Paper X Lemma 7.9 (lines 4830–4913):
 
 1. **Kernel Rotation Weights & Conjugation Invariants (`KernelRotationWeightPackage`)**:
@@ -54,7 +54,7 @@ finite-jet reduction of Paper X Lemma 7.9 (lines 4830–4913):
    relative comparison, explicit positive-mode evaluation, and automatic positive-degree homology
    vanishing and quasi-isomorphism criteria from absolute `hochschildToTangentCE` comparisons.
 5. **Unifying Master Assembly (`RotationJetWeightComparisonMaster`)**: binds all four packages
-   for both `SL₂` and `PGL₂`, delivering end-to-end master theorems reducing
+   for both `SL₂` and `PGL₂`, delivering summary theorems reducing
    `CohomologyOfRankTwoArcs` (Paper X Lemma 7.9) to absolute finite tangent comparisons and
    degree-zero checks at any cutoff `N w ≥ w`.
 -/
@@ -445,40 +445,40 @@ theorem canonical (k H : Type) [Field k] [CharZero k] [CommRing H] [HopfAlgebra 
   fixed_d_val := fixedArcKernel_d_val k H
 
 /-- Representation of kernel points into positive loops is injective over every test algebra. -/
-theorem arc_injective (_P : KernelRotationWeightPackage k H) {R : Type} [CommRing R]
-    [Algebra k R] : Function.Injective (kernelArc k H (R := R)) :=
+theorem arc_injective (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] {R : Type}
+    [CommRing R] [Algebra k R] : Function.Injective (kernelArc k H (R := R)) :=
   kernelArc_injective k H
 
 /-- Every coefficient of degree `i ≤ N` pulls back from the `N`-th finite congruence kernel
 for formally smooth `H`. -/
-theorem coefficient_mem_jetRange (_P : KernelRotationWeightPackage k H)
+theorem coefficient_mem_jetRange (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H]
     [Algebra.FormallySmooth k H] (N i : ℕ) (hi : i ≤ N) (h : H) :
     kernelCoefficient k H i h ∈ (kernelJetPullback k H N).toAlgHom.range :=
   kernelCoefficient_mem_jetRange k H N i hi h
 
 /-- Every regular function on the arc kernel is a finite sum of rotation eigenvectors. -/
-theorem rotationWeights_span (_P : KernelRotationWeightPackage k H) :
+theorem rotationWeights_span (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] :
     ⨆ i, rotationWeight (kernelRescale k H 2).toLinearMap i = ⊤ :=
   kernelRotationWeights_span k H
 
 /-- Rescaling by a unit `u : kˣ` defines a bialgebra automorphism of the arc kernel. -/
-def unitBialgEquiv (_P : KernelRotationWeightPackage k H) (u : kˣ) :
+def unitBialgEquiv (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] (u : kˣ) :
     arcKernelHopfAlgebra k H ≃ₐc[k] arcKernelHopfAlgebra k H :=
   kernelRescaleUnitEquiv k H u
 
 /-- Rescaling by a unit `u : kˣ` defines an automorphism of the Step A fixed complex. -/
-def fixedUnitIso (_P : KernelRotationWeightPackage k H) (u : kˣ) :
+def fixedUnitIso (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] (u : kˣ) :
     fixedComplex k H (arcKernelCochainComplex k H) ≅
       fixedComplex k H (arcKernelCochainComplex k H) :=
   fixedArcKernelCochainRescaleUnitIso k H u
 
 /-- The weight-`0` subalgebra of `arcKernelHopfAlgebra k H` under doubling `u ↦ 2u`. -/
-def weightZeroSubalgebra (_P : KernelRotationWeightPackage k H) :
+def weightZeroSubalgebra (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] :
     Subalgebra k (arcKernelHopfAlgebra k H) :=
   rotationWeightZeroSubalgebra (kernelRescale k H 2).toAlgHom
 
 /-- Weight-`w` elements of the Step A fixed complex have underlying weight-`w` kernel cochains. -/
-theorem fixedWeight_coe (_P : KernelRotationWeightPackage k H) (n w : ℕ)
+theorem fixedWeight_coe (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H] (n w : ℕ)
     {x : (fixedComplex k H (arcKernelCochainComplex k H)).X n}
     (hx : x ∈ rotationWeight ((fixedArcKernelCochainRescale k H 2).f n).hom w) :
     x.val ∈ rotationWeight (trivialCochainsMap (kernelRescale k H 2) n) w :=
@@ -853,7 +853,8 @@ theorem fixedHomology_isZero_iff (P : JetWeightStabilizationRetractionPackage k 
     P.fixedWeights_span n
 
 /-- Finite-jet stabilization iso `fixedJetWeightComplex k H N w ≅ rotationWeightComplex T w`. -/
-def stabilizationIso (_P : JetWeightStabilizationRetractionPackage k H) (N w : ℕ) (hw : w ≤ N) :
+def stabilizationIso (k H : Type) [Field k] [CharZero k] [CommRing H] [HopfAlgebra k H]
+    [Algebra.FormallySmooth k H] (N w : ℕ) (hw : w ≤ N) :
     fixedJetWeightComplex k H N w ≅
       rotationWeightComplex (fixedArcKernelCochainRescale k H 2) w :=
   fixedJetWeightIso k H N w hw
@@ -1311,7 +1312,7 @@ theorem pgl2_positiveCurrentRotation (P : FiniteEtaleCurrentRotationPackage k N)
 
 /-- Underlying finite Hochschild cochains of fixed-weight jet complexes are rotation eigenvectors
 for any formally smooth group `H`. -/
-theorem fixedJetWeight_eigenvector (_P : FiniteEtaleCurrentRotationPackage k N)
+theorem fixedJetWeight_eigenvector (k : Type) [Field k] (N : ℕ)
     (H : Type) [CommRing H] [HopfAlgebra k H] [Algebra.FormallySmooth k H] (w n : ℕ)
     (x : (fixedJetWeightComplex k H N w).X n) :
     (fixedJetWeightToCochains k H N w).f n x ∈
@@ -1319,12 +1320,12 @@ theorem fixedJetWeight_eigenvector (_P : FiniteEtaleCurrentRotationPackage k N)
   fixedJetWeight_rotation k H N w n x
 
 /-- Unit rescaling induces a bialgebra automorphism of `SL2JetKernel k N`. -/
-def sl2UnitEquiv (_P : FiniteEtaleCurrentRotationPackage k N) (u : kˣ) :
+def sl2UnitEquiv (k : Type) [Field k] (N : ℕ) (u : kˣ) :
     SL2JetKernel k N ≃ₐc[k] SL2JetKernel k N :=
   jetKernelRescaleUnitEquiv k (SpecialLinear.coordinateHopfAlgebra k 2) N u
 
 /-- Unit rescaling induces a bialgebra automorphism of `PGL2JetKernel k N`. -/
-def pgl2UnitEquiv (_P : FiniteEtaleCurrentRotationPackage k N) (u : kˣ) :
+def pgl2UnitEquiv (k : Type) [Field k] (N : ℕ) (u : kˣ) :
     PGL2JetKernel k N ≃ₐc[k] PGL2JetKernel k N :=
   jetKernelRescaleUnitEquiv k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) N u
 
@@ -1681,7 +1682,7 @@ namespace RotationJetWeightComparisonMaster
 
 variable {k : Type} [Field k] [CharZero k]
 
-/-- Canonical unconditional constructor of the full rank-two rotation and jet-weight comparison
+/-- Canonical constructor of the full rank-two rotation and jet-weight comparison
 master assembly over any characteristic-zero field `k`. -/
 def canonical (k : Type) [Field k] [CharZero k] : RotationJetWeightComparisonMaster k where
   sl2KernelRotation := KernelRotationWeightPackage.canonical k _
@@ -1698,7 +1699,8 @@ def sl2ArcWeightComparison (M : RotationJetWeightComparisonMaster k) (N w : ℕ)
     rotationWeightComplex
         (fixedArcKernelCochainRescale k (SpecialLinear.coordinateHopfAlgebra k 2) 2) w ⟶
       weightRelativeComplex k w :=
-  (M.sl2Stabilization.stabilizationIso N w hw).inv ≫
+  (JetWeightStabilizationRetractionPackage.stabilizationIso k
+      (SpecialLinear.coordinateHopfAlgebra k 2) N w hw).inv ≫
     (M.sl2RelativeComparison N w).comparison ≫
     (jetWeightRelativeIso k (Nat.lt_succ_of_le hw)).hom
 
@@ -1709,7 +1711,8 @@ def pgl2ArcWeightComparison (M : RotationJetWeightComparisonMaster k) (N w : ℕ
         (fixedArcKernelCochainRescale k
           (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) 2) w ⟶
       weightRelativeComplex k w :=
-  (M.pgl2Stabilization.stabilizationIso N w hw).inv ≫
+  (JetWeightStabilizationRetractionPackage.stabilizationIso k
+      (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) N w hw).inv ≫
     (M.pgl2RelativeComparison N w).comparison ≫
     (jetWeightRelativeIso k (Nat.lt_succ_of_le hw)).hom
 
@@ -1745,8 +1748,12 @@ theorem rankTwo_arcRotationWeight_pos_homology_isZero (M : RotationJetWeightComp
         (m + 1)) := by
   let P := HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) (m + 1)
   obtain ⟨hSL, hPGL⟩ := M.rankTwo_fixedJetWeight_pos_homology_isZero N w m hw
-  exact ⟨hSL.of_iso (P.mapIso (M.sl2Stabilization.stabilizationIso N w hw).symm),
-    hPGL.of_iso (P.mapIso (M.pgl2Stabilization.stabilizationIso N w hw).symm)⟩
+  exact ⟨hSL.of_iso (P.mapIso
+      (JetWeightStabilizationRetractionPackage.stabilizationIso k
+        (SpecialLinear.coordinateHopfAlgebra k 2) N w hw).symm),
+    hPGL.of_iso (P.mapIso
+      (JetWeightStabilizationRetractionPackage.stabilizationIso k
+        (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k) N w hw).symm)⟩
 
 /-- `FiniteJetWeightComparison` for `SL₂` from absolute finite tangent CE quasi-isomorphisms and
 degree-`0` checks at arbitrary cutoffs `N w ≥ w`. -/
@@ -1772,7 +1779,7 @@ theorem pgl2_finiteJetWeightComparison (M : RotationJetWeightComparisonMaster k)
       (M.pgl2RelativeComparison (N w) w).quasiIso_comparison
         M.pgl2Stabilization.linearlyReductive (hN w) (h0 w)⟩
 
-/-- End-to-end master theorem at arbitrary cutoffs `N w ≥ w`: absolute finite tangent CE
+/-- Summary theorem at arbitrary cutoffs `N w ≥ w`: absolute finite tangent CE
 quasi-isomorphisms plus degree-`0` comparison checks yield Paper X Lemma 7.9
 (`CohomologyOfRankTwoArcs k`) for both `SL₂⟦u⟧` and `PGL₂⟦u⟧`. -/
 theorem cohomologyOfRankTwoArcs_of_cutoff (M : RotationJetWeightComparisonMaster k)
@@ -1786,7 +1793,7 @@ theorem cohomologyOfRankTwoArcs_of_cutoff (M : RotationJetWeightComparisonMaster
     (M.sl2_finiteJetWeightComparison N hN hSL0)
     (M.pgl2_finiteJetWeightComparison N hN hPGL0)
 
-/-- End-to-end master theorem at the minimal diagonal cutoff `N = w`, without requiring degree-`0`
+/-- Summary theorem at the minimal diagonal cutoff `N = w`, without requiring degree-`0`
 checks: positive-degree rational cohomology of both `L⁺SL₂` and `L⁺PGL₂` vanishes directly from
 absolute finite tangent CE quasi-isomorphisms at every level `w`. -/
 theorem cohomologyOfRankTwoArcs_of_absolute (M : RotationJetWeightComparisonMaster k)
@@ -1811,7 +1818,7 @@ end RotationJetWeightComparisonMaster
 
 /-- Top-level standalone master theorem: absolute finite tangent CE quasi-isomorphisms for
 `SL2JetKernel k w` and `PGL2JetKernel k w` at every weight `w` imply `CohomologyOfRankTwoArcs k`
-(Paper X Lemma 7.9) over any characteristic-zero field `k`, assembling all 15 reduction leaves. -/
+(Paper X Lemma 7.9) over any characteristic-zero field `k`, collecting all 15 reduction modules. -/
 theorem cohomologyOfRankTwoArcs_of_finiteTangentCE (k : Type) [Field k] [CharZero k]
     [∀ w, QuasiIso (hochschildToTangentCE k (SL2JetKernel k w))]
     [∀ w, QuasiIso (hochschildToTangentCE k (PGL2JetKernel k w))] :

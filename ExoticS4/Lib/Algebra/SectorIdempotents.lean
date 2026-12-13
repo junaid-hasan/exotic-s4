@@ -129,7 +129,7 @@ variable {R : Type*} [CommRing R] [Invertible (2 : R)]
 variable (u : ι → R)
 
 /-- The sum of all sector idempotents is `1`. -/
-theorem sum_sectorIdempotent (_hu : ∀ i, u i * u i = 1) :
+theorem sum_sectorIdempotent :
     ∑ χ : ι → ℤˣ, sectorIdempotent u χ = 1 := by
   classical
   unfold sectorIdempotent

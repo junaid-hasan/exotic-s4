@@ -30,7 +30,7 @@ import TauCeti.Algebra.AlgebraicGroup.ProjectiveGeneralLinear.SmoothConnected
 /-!
 # Current cohomology, finite-jet flag generation, and congruence density assembly
 
-This pure-library assembly module unifies the 15 leaf modules of `ExoticS4/Lib/ArcGroup/`
+This pure-library assembly module collects the 15 modules of `ExoticS4/Lib/ArcGroup/`
 implementing Paper X §7 (lines 4755–4826, and the characteristic-zero algebraic Lie cohomology
 input to Lemma 7.9):
 
@@ -49,16 +49,16 @@ input to Lemma 7.9):
    deduce primitive uniqueness modulo coboundaries, split cocycle projections, compute
    `H⁰(𝔰𝔩₂[u], 𝔰𝔩₂; k) ≃ₗ[k] k`, and establish `H^{>0}(𝔰𝔩₂[u], 𝔰𝔩₂; k) = 0`.
 3. **Finite-Jet Flag & Constant-Torus Generation (`FiniteJetFlagGenerationPackage`)**: unifies
-   `ElementaryJets`, `FlagGeneration`, and `JetNormalGeneration` into end-to-end surjectivity
+   `ElementaryJets`, `FlagGeneration`, and `JetNormalGeneration` into surjectivity
    theorems onto every finite `SL₂`- and `PGL₂`-jet truncation from Iwahori flag reflection and
    constant-torus normal generation.
 4. **Congruence Density, Rational Fixed-Vector Detection, and Faithful Flatness
-   (`ArcJetDensityFaithfulFlatnessBridge`)**: wires `JetDensity` and `JetFaithfulFlatness`
+   (`ArcJetDensityFaithfulFlatnessBridge`)**: combines `JetDensity` and `JetFaithfulFlatness`
    (together with rational loop-group comodule detection) into simultaneous finite-jet
    surjectivity, constant-torus triviality detection for rational `L⁺PGL₂`-comodules, and faithful
    flatness (plus coordinate injectivity) of the moving-wire morphism `f : L⁺PGL₂ ⟶ P`.
 5. **Master Assembly (`CurrentCohomologyJetDensityMaster`)**: connects all four packages over any
-   algebraically closed characteristic-zero field, alongside unconditional and `ℚ`-algebra
+   algebraically closed characteristic-zero field, alongside `ℚ`-algebra
    master theorems.
 -/
 
@@ -1213,7 +1213,7 @@ private lemma mul_weyl_injective {A : Type*} [CommRing A] [IsDomain A] {d : A} (
   · apply mul_right_cancel₀ hd
     simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrArg (fun B ↦ B i 0) h
 
-/-- **End-to-end `SL₂`/`PGL₂` subgroup jet-surjectivity from the constant diagonal torus and
+/-- `SL₂`/`PGL₂` subgroup jet-surjectivity from the constant diagonal torus and
 Iwahori flag reflection**: over an algebraically closed field `k`, any subgroup `H ≤ SL(2, k⟦X⟧)`
 that contains the constant diagonal torus, one nonzero constant upper root, the constant Weyl
 element `slWeyl`, and is stable under Iwahori flag reflection for `c : kˣ`, surjects onto every
@@ -1577,7 +1577,7 @@ theorem faithfullyFlat_of_normalClosure_constantArcDiagonal {k : Type u} [Field 
   obtain ⟨z, hz⟩ := hD d hd
   exact ⟨z, by dsimp only; rw [hz, hdy]⟩
 
-/-- End-to-end faithful flatness directly from a `FiniteJetFlagGenerationPackage`: Iwahori flag
+/-- Faithful flatness from a `FiniteJetFlagGenerationPackage`: Iwahori flag
 reflection implies finite-jet surjectivity, which implies faithful flatness of the moving-wire
 morphism `f : L⁺PGL₂ ⟶ P`. -/
 theorem faithfullyFlat_of_flag_reflection {k : Type u} [Field k] [IsAlgClosed k]
@@ -1620,7 +1620,7 @@ theorem projectiveLoop_coact_trivial_iff_constant_torus {k V : Type*} [Field k] 
     | add x₁ x₂ h₁ h₂ =>
       rw [_root_.map_add, h₁, h₂]
 
-/-- Bundled bridge connecting congruence density of the constant diagonal torus (`JetDensity`),
+/-- Bundled inputs connecting congruence density of the constant diagonal torus (`JetDensity`),
 rational fixed-vector detection (`RationalFixedVectors`), and faithful flatness of the
 moving-wire morphism `f : L⁺PGL₂ ⟶ P` (`JetFaithfulFlatness`) in Paper X §7 (l.4755–4826). -/
 structure ArcJetDensityFaithfulFlatnessBridge {k : Type u} [Field k] [IsAlgClosed k]
@@ -1704,7 +1704,7 @@ theorem jetProjection_surjective (B : ArcJetDensityFaithfulFlatnessBridge P Γ) 
   jetProjection_surjective_of_projective_matrix_jets B.f B.points B.matrices B.hpoints B.hjets N
 
 /-- Every positive projective jet projection `PGL₂(k⟦X⟧) → PGL₂(k[X]/X^{N+1})` is surjective. -/
-theorem projectiveJet_surjective_all (_B : ArcJetDensityFaithfulFlatnessBridge P Γ) (N : ℕ) :
+theorem projectiveJet_surjective_all (k : Type) [Field k] (N : ℕ) :
     Function.Surjective (projectiveJet k (N + 1)) :=
   projectiveJet_surjective k (N + 1)
 
@@ -1759,7 +1759,7 @@ structure CurrentCohomologyJetDensityMaster (k : Type) [Field k] [IsAlgClosed k]
   acyclicity : RelativeCurrentAcyclicityPackage k
   /-- Finite-jet flag-generation package for `(G, ν, I, σ, c)`. -/
   flagGen : FiniteJetFlagGenerationPackage k G
-  /-- Congruence-density and faithful-flatness bridge for the moving-wire morphism. -/
+  /-- Congruence-density and faithful-flatness data for the moving-wire morphism. -/
   densityBridge : ArcJetDensityFaithfulFlatnessBridge P G
 
 namespace CurrentCohomologyJetDensityMaster
@@ -1812,7 +1812,7 @@ theorem master_summary (M : CurrentCohomologyJetDensityMaster k G P) :
 
 end CurrentCohomologyJetDensityMaster
 
-/-- **Unconditional master theorem over an algebraically closed field of characteristic zero**:
+/-- Summary theorem over an algebraically closed field of characteristic zero:
 without any external group or morphism data, establishes simultaneously:
 1. The Casimir–Euler Laplacian identity `d ∂ + ∂ d = 2 L_E - ½ Ω` on `vanishOnConst k n`,
 2. The explicit contracting homotopy `d h + h d = id` on positive-degree relative cochains,
