@@ -2463,6 +2463,9 @@ import ExoticS4.Paper.Manifold.SatellitePhysicalPolarLimit
 import ExoticS4.Paper.Manifold.SatellitePolarCollarMarking
 import ExoticS4.Paper.Manifold.SatellitePreferredPolarCollar
 import ExoticS4.Paper.Manifold.SatellitePreferredSixLegs
+import ExoticS4.Paper.Manifold.SatelliteRadialAngle
+import ExoticS4.Paper.Manifold.SatelliteRadialAngleSlopes
+import ExoticS4.Paper.Manifold.SatelliteRadialCollar
 import ExoticS4.Paper.Manifold.SatelliteRegularExterior
 import ExoticS4.Paper.Manifold.SatelliteRegularPants
 import ExoticS4.Paper.Manifold.SatelliteRelativeCylinderLocalToGlobal
@@ -2488,7 +2491,9 @@ import ExoticS4.Paper.Manifold.SatelliteSlitBicollar
 import ExoticS4.Paper.Manifold.SatelliteSmoothCuffParam
 import ExoticS4.Paper.Manifold.SatelliteSmoothEmbeddedCuff
 import ExoticS4.Paper.Manifold.SatelliteSmoothExternalCollar
+import ExoticS4.Paper.Manifold.SatelliteSmoothHalfAnnulus
 import ExoticS4.Paper.Manifold.SatelliteSmoothNormalFrame
+import ExoticS4.Paper.Manifold.SatelliteSmoothRadialModel
 import ExoticS4.Paper.Manifold.SatelliteSmoothTube
 import ExoticS4.Paper.Manifold.SatelliteStandardBoundary
 import ExoticS4.Paper.Manifold.SatelliteStandardSelfBands
